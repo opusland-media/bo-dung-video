@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lớp phủ Live</title>
+<!--
+  LỚP PHỦ LIVESTREAM: mắt xem + thả tim (Opus Land)
+  Cách dùng trong OBS: Nguồn → Browser (Trình duyệt) → "Local file" chọn file này,
+  Width 1080, Height 1920 (live dọc) hoặc 1920×1080 (live ngang).
+  Điều khiển: chuột phải nguồn → Interact (Tương tác), rồi:
+    Bấm chuột / phím Space / H  → thả tim
+    Phím ↑ / ↓                 → tăng / giảm số mắt 1
+    Phím PageUp / PageDown      → tăng / giảm 10
+    Phím A                      → bật/tắt tim tự bay nhẹ (trang trí)
+    Phím M                      → ẩn/hiện ô mắt
+    Phím P                      → hiện/ẩn bảng điều khiển
+  Tham số trên đường dẫn (tùy chọn): ?mat=120&ten=GREEN%20SKYLINE&ngang=1&nen=1&bang=1
+    mat   = số mắt ban đầu    ten  = chữ cạnh nút LIVE
+    ngang = live ngang 16:9    nen  = nền tối để xem thử (OBS thì bỏ)
+    bang  = hiện bảng điều khiển ngay khi mở
+-->
+<style>
+  :root {
+    --gold: #C9A227; --gold-hi: #E8C547; --ink: #F0EAD6;
+    --pill: rgba(13,17,23,.62); --red: #E8344E;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
+    font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; user-select: none; }
+  body.nen { background: radial-gradient(circle at 50% 40%, #1d3a2c, #0b1410); }
+  /* Khung chuẩn 1080x1920, co giãn theo cửa sổ */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px;
+    transform-origin: center; }
+  body.ngang #stage { width: 1920px; height: 1080px; }
+
+  /* Ô LIVE + mắt: trong vùng an toàn TikTok (x≥108, y≥150) */
+  #badge { position: absolute; left: 120px; top: 170px; display: flex; gap: 14px;
+    align-items: center; transition: opacity .3s; }
+  body.ngang #badge { left: 48px; top: 40px; }
+  .live { background: var(--red); color: #fff; font-weight: 800; font-size: 34px;
+    letter-spacing: 2px; padding: 10px 22px; border-radius: 14px; display: flex;
+    align-items: center; gap: 12px; box-shadow: 0 6px 18px rgba(232,52,78,.45); }
+  .live i { width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .eye { background: var(--pill); backdrop-filter: blur(6px); color: var(--ink);
+    font-weight: 700; font-size: 36px; padding: 10px 24px 10px 18px; border-radius: 14px;
+    display: flex; align-items: center; gap: 14px; border: 2px solid rgba(201,162,39,.55); }
+  .eye svg { width: 44px; height: 44px; }
+  .eye b { font-variant-numeric: tabular-nums; min-width: 2ch; display: inline-block; }
+  .eye b.bump { animation: bump .35s; }
+  @keyframes bump { 40% { transform: scale(1.25); color: var(--gold-hi); } }
+  .name { color: var(--gold-hi); font-weight: 800; font-size: 30px; letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+
+  /* Cột tim: góc phải dưới, trong vùng an toàn (x≤972, y≤1770) */
+  #hearts { position: absolute; left: 760px; top: 700px; width: 200px; height: 1060px;
+    pointer-events: none; }
+  body.ngang #hearts { left: 1680px; top: 120px; width: 200px; height: 900px; }
+  .heart { position: absolute; bottom: 0; left: 50%; width: 76px; height: 76px;
+    margin-left: -38px; will-change: transform, opacity; }
+  #count { position: absolute; left: 790px; top: 1690px; width: 140px; text-align: center;
+    color: #fff; font-weight: 800; font-size: 30px; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+  body.ngang #count { left: 1710px; top: 1010px; }
+
+  /* Bảng điều khiển */
+  #panel { position: fixed; left: 12px; bottom: 12px; background: rgba(13,17,23,.92);
+    color: var(--ink); font-size: 14px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid #30363D; display: none; max-width: calc(100vw - 48px); z-index: 9; }
+  #panel.on { display: block; }
+  #panel button, #panel input { font: inherit; margin: 3px 2px; padding: 6px 10px;
+    border-radius: 8px; border: 1px solid #484F58; background: #21262D; color: var(--ink);
+    cursor: pointer; }
+  #panel input { width: 80px; cursor: text; }
+  #panel .hint { color: #8B949E; font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="badge">
+    <div class="live"><i></i>LIVE</div>
+    <div class="eye">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+      <b id="viewers">0</b>
+    </div>
+    <div class="name" id="name"></div>
+  </div>
+  <div id="hearts"></div>
+  <div id="count"></div>
+</div>
+
+<div id="panel">
+  <b>Điều khiển live</b><br>
+  Mắt: <button data-v="-10">−10</button><button data-v="-1">−1</button>
+  <input id="setv" type="number" min="0"><button id="apply">Đặt</button>
+  <button data-v="1">+1</button><button data-v="10">+10</button><br>
+  Tim: <button id="h1">❤ 1</button><button id="h10">❤ x10</button>
+  <button id="auto">Tim tự bay: TẮT</button><button id="hideEye">Ẩn/hiện mắt</button>
+  <div class="hint">Phím: Space/H tim · ↑↓ mắt ±1 · PgUp/PgDn ±10 · A tim tự bay · M ẩn mắt · P ẩn bảng</div>
+</div>
+
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("ngang") === "1") document.body.classList.add("ngang");
+  if (q.get("nen") === "1") document.body.classList.add("nen");
+  const panel = document.getElementById("panel");
+  if (q.get("bang") === "1") panel.classList.add("on");
+  document.getElementById("name").textContent = q.get("ten") || "";
+
+  // Co khung theo cửa sổ
+  const stage = document.getElementById("stage");
+  const fit = () => {
+    const w = stage.offsetWidth, h = stage.offsetHeight;
+    const s = Math.min(innerWidth / w, innerHeight / h);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  };
+  addEventListener("resize", fit); fit();
+
+  // Lưu số mắt để mở lại không mất (bọc try vì có thể bị chặn)
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+
+  // ---- Mắt xem ----
+  const vEl = document.getElementById("viewers");
+  let viewers = Math.max(0, parseInt(q.get("mat") ?? store.get("live_mat") ?? "0", 10) || 0);
+  const fmt = n => n >= 10000 ? (n / 1000).toFixed(1).replace(".", ",") + "K" : n.toLocaleString("vi-VN");
+  const setViewers = n => {
+    viewers = Math.max(0, Math.round(n));
+    vEl.textContent = fmt(viewers);
+    vEl.classList.remove("bump"); void vEl.offsetWidth; vEl.classList.add("bump");
+    store.set("live_mat", viewers);
+  };
+  setViewers(viewers);
+
+  // ---- Thả tim ----
+  const box = document.getElementById("hearts");
+  const countEl = document.getElementById("count");
+  const COLORS = [["#FF4D6D", "#C9184A"], ["#FF8FAB", "#FB6F92"], ["#E8C547", "#C9A227"],
+                  ["#FF6B6B", "#E03131"], ["#B197FC", "#7950F2"], ["#63E6BE", "#20C997"]];
+  let total = 0;
+  const heartSVG = ([a, b], id) => `<svg viewBox="0 0 32 30" width="100%" height="100%">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <path d="M16 29S1 19.5 1 9.6C1 4.8 4.7 1 9.2 1c2.8 0 5.3 1.5 6.8 3.8C17.5 2.5 20 1 22.8 1 27.3 1 31 4.8 31 9.6 31 19.5 16 29 16 29z"
+      fill="url(#${id})" stroke="#fff" stroke-width="1.6"/>
+    <ellipse cx="9.5" cy="8" rx="3.2" ry="2" fill="#fff" opacity=".45" transform="rotate(-30 9.5 8)"/></svg>`;
+
+  const dropHeart = (count = true) => {
+    const el = document.createElement("div");
+    el.className = "heart";
+    const id = "g" + Math.random().toString(36).slice(2);
+    el.innerHTML = heartSVG(COLORS[Math.floor(Math.random() * COLORS.length)], id);
+    box.appendChild(el);
+    const H = box.offsetHeight, drift = (Math.random() - .5) * 120;
+    const wob = 25 + Math.random() * 30, dur = 2600 + Math.random() * 1400;
+    const size = .75 + Math.random() * .5;
+    const frames = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      frames.push({
+        transform: `translate(${drift * t + Math.sin(t * Math.PI * 2.2) * wob}px, ${-H * t}px)
+                    scale(${(t < .12 ? t / .12 : 1) * size}) rotate(${Math.sin(t * 6) * 12}deg)`,
+        opacity: t < .7 ? 1 : 1 - (t - .7) / .3,
+      });
+    }
+    el.animate(frames, { duration: dur, easing: "cubic-bezier(.25,.6,.4,1)" }).onfinish = () => el.remove();
+    if (count) { total++; countEl.textContent = total > 0 ? "❤ " + fmt(total) : ""; }
+  };
+  const burst = n => { for (let i = 0; i < n; i++) setTimeout(dropHeart, i * 90); };
+
+  // Tim tự bay nhẹ (trang trí, không cộng vào bộ đếm)
+  let autoTimer = null;
+  const autoBtn = document.getElementById("auto");
+  const toggleAuto = () => {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    else { const loop = () => { dropHeart(false); autoTimer = setTimeout(loop, 700 + Math.random() * 1500); }; loop(); }
+    autoBtn.textContent = "Tim tự bay: " + (autoTimer ? "BẬT" : "TẮT");
+  };
+
+  const badge = document.getElementById("badge");
+  const toggleEye = () => badge.style.opacity = badge.style.opacity === "0" ? "1" : "0";
+
+  // ---- Điều khiển ----
+  panel.addEventListener("click", e => {
+    e.stopPropagation();
+    const v = e.target.dataset.v;
+    if (v) setViewers(viewers + +v);
+  });
+  document.getElementById("apply").onclick = () => {
+    const n = parseInt(document.getElementById("setv").value, 10);
+    if (!isNaN(n)) setViewers(n);
+  };
+  document.getElementById("h1").onclick = () => dropHeart();
+  document.getElementById("h10").onclick = () => burst(10);
+  autoBtn.onclick = toggleAuto;
+  document.getElementById("hideEye").onclick = toggleEye;
+  document.addEventListener("click", () => dropHeart());
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") { if (e.key === "Enter") document.getElementById("apply").click(); return; }
+    const k = e.key.toLowerCase();
+    if (k === " " || k === "h") { e.preventDefault(); dropHeart(); }
+    else if (k === "arrowup") setViewers(viewers + 1);
+    else if (k === "arrowdown") setViewers(viewers - 1);
+    else if (k === "pageup") setViewers(viewers + 10);
+    else if (k === "pagedown") setViewers(viewers - 10);
+    else if (k === "a") toggleAuto();
+    else if (k === "m") toggleEye();
+    else if (k === "p") panel.classList.toggle("on");
+  });
+})();
+</script>
+</body>
+</html>
