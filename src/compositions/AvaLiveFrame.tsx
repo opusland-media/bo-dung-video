@@ -53,24 +53,23 @@ const CTA = "BÌNH LUẬN ĐỂ ĐƯỢC TƯ VẤN TRỰC TIẾP";
  * Chữ trong vùng an toàn x108–972, y150–1770. */
 export const AvaLiveFrameDoc: React.FC = () => (
   <AbsoluteFill style={{ background: "transparent" }}>
-    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(8,20,40,0.92) 0%, rgba(8,20,40,0.82) 26%, rgba(8,20,40,0.35) 38%, rgba(8,20,40,0) 46%)" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(8,20,40,0.92) 0%, rgba(8,20,40,0.82) 20%, rgba(8,20,40,0.35) 30%, rgba(8,20,40,0) 38%)" }} />
     <Border inset={24} />
 
-    <div style={{ position: "absolute", left: 0, right: 0, top: 168, display: "flex", justifyContent: "center", alignItems: "center", gap: 22 }}>
-      <LivePill size={30} />
-      <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 44, color: "#fff", letterSpacing: 3, textShadow: `0 4px 0 ${DEEP}, 0 8px 20px rgba(0,0,0,0.6)` }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", alignItems: "center" }}>
+      <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 38, color: "#fff", letterSpacing: 3, textShadow: `0 4px 0 ${DEEP}, 0 8px 20px rgba(0,0,0,0.6)` }}>
         DỰ ÁN <span style={{ color: "#F5D27A" }}>AVA CENTER</span>
       </div>
     </div>
-    <div style={{ position: "absolute", left: 150, right: 150, top: 250, height: 4, background: GOLD_LINE }} />
+    <div style={{ position: "absolute", left: 200, right: 200, top: 212, height: 4, background: GOLD_LINE }} />
 
-    <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center" }}>
-      <Brush color="#E0262B" w={700} h={130} rot={-2.5} seed={7}>
-        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 96, color: "#fff", letterSpacing: 1, textShadow: "0 4px 0 #7A0E10" }}>MUA NHÀ</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 248, display: "flex", justifyContent: "center" }}>
+      <Brush color="#E0262B" w={560} h={104} rot={-2.5} seed={7}>
+        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 76, color: "#fff", letterSpacing: 1, textShadow: "0 4px 0 #7A0E10" }}>MUA NHÀ</div>
       </Brush>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 440, display: "flex", justifyContent: "center" }}>
-      <GoldText size={204} ls={-6}>0 ĐỒNG</GoldText>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 358, display: "flex", justifyContent: "center" }}>
+      <GoldText size={160} ls={-5}>0 ĐỒNG</GoldText>
     </div>
   </AbsoluteFill>
 );
