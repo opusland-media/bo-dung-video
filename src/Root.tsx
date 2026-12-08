@@ -40,6 +40,7 @@ import { GSLBangTinhVay, BTV_W, BTV_H } from "./compositions/GSLBangTinhVay";
 import { TitleFXDemo, TFX_FRAMES } from "./compositions/TitleFXDemo";
 import { KineticOpenDemo, KOD_FRAMES } from "./compositions/KineticOpenDemo";
 import { GSLThumbMatBang } from "./compositions/GSLThumbMatBang";
+import { AvaLiveFrameDoc, AvaLiveFrameNgang } from "./compositions/AvaLiveFrame";
 import { GSLThumbChinhSach } from "./compositions/GSLThumbChinhSach";
 import { GSLThumbSoHong } from "./compositions/GSLThumbSoHong";
 import { GSLMatBang, MB_FRAMES } from "./compositions/GSLMatBang";
@@ -269,6 +270,8 @@ export const Root: React.FC = () => {
       <Composition id="GSLBangTinhNgangT11704" component={GSLBangTinhNgang} durationInFrames={1} fps={30} width={BTN_W} height={BTN_H} defaultProps={{ unit: "2pnp-t1" }} />
       <Composition id="TitleFXDemo" component={TitleFXDemo} durationInFrames={TFX_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="KineticOpenDemo" component={KineticOpenDemo} durationInFrames={KOD_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="AvaLiveFrameDoc" component={AvaLiveFrameDoc} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="AvaLiveFrameNgang" component={AvaLiveFrameNgang} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="GSLThumbChinhSach" component={GSLThumbChinhSach} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="GSLThumbSoHong" component={GSLThumbSoHong} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="GSLThumbMatBang" component={GSLThumbMatBang} durationInFrames={1} fps={30} width={1080} height={1920} />
