@@ -1,0 +1,273 @@
+import React from "react";
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, Easing } from "remotion";
+import { loadFont } from "@remotion/google-fonts/BeVietnamPro";
+import { TDM_TIMING } from "./CBDSTdmTiming";
+
+/**
+ * Chuyện BĐS — video "tuyến metro trên ảnh vệ tinh" (dọc 1080×1920).
+ * Bản đồ: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0). Hướng tuyến vẽ minh hoạ theo mô tả của Ban QLĐSĐT TP.HCM.
+ * Số liệu: phương án hướng tuyến TP.HCM duyệt 05/10/2026 (VTC/CafeF) và QĐ bồi thường (Báo Đầu tư).
+ */
+const { fontFamily: F } = loadFont("normal", { weights: ["500", "700", "800"], subsets: ["vietnamese", "latin"] });
+const GOLD = "#F4C542", CYAN = "#5FE3FF", DARK = "#0E1A14", WHITE = "#fff";
+const FPS = 30, W = 1080, H = 1920;
+const SAFE = { l: 108, r: 972, t: 150, b: 1770 };
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const ease = Easing.bezier(0.25, 0.7, 0.25, 1);
+const prog = (f: number, a: number, d: number) => interpolate(f, [a, a + d], [0, 1], { ...clamp, easing: ease });
+
+/* toạ độ điểm trên ảnh vệ tinh (px), tính từ kinh/vĩ độ */
+const P: Record<string, [number, number]> = {
+  C0: [1397, 395], pnt: [1172, 738], PK: [1031, 1178], C2: [1091, 1193], d1: [1110, 1250], d2: [1150, 1395], d3: [1265, 1470],
+  C10: [1500, 2210], VP: [1680, 2420], C13: [1873, 2640], C14: [1801, 2732], C16: [1714, 2921], OD: [1708, 3053], C17: [1760, 3206],
+  C18: [1684, 3364], HX: [1679, 3448], C20: [1621, 3499], C21: [1564, 3611], C22: [1513, 3688], C23: [1461, 3770],
+};
+const ROUTE = ["C0", "pnt", "PK", "C2", "d1", "d2", "d3", "C10", "VP", "C13", "C14", "C16", "OD", "C17", "C18", "HX", "C20", "C21", "C22", "C23"];
+const UNDER_FROM = ROUTE.indexOf("C10");
+const STATIONS = ["C0", "C2", "C10", "C13", "C14", "C17", "C18", "C20", "C21", "C22", "C23"];
+
+type Cam = { cx: number; cy: number; s: number };
+type Card = { big: string; small: string; color?: string };
+type Beat = {
+  k: string; cam: Cam; to?: string; // tàu chạy tới điểm này trong câu
+  pin?: string; info?: { t: string; sub?: string; tag?: string; color?: string };
+  cards?: Card[]; cap: string[];
+  head?: { kicker: string; h1: string; h2: string };
+};
+const WIDE: Cam = { cx: 1450, cy: 2080, s: 0.5 };
+const BEATS: Beat[] = [
+  { k: "hook", cam: WIDE, head: { kicker: "VỪA DUYỆT HƯỚNG TUYẾN · 05/10/2026", h1: "METRO 113.000 TỶ", h2: "Bình Dương → Tao Đàn" },
+    cap: ["Metro *113.000 tỷ* Bình Dương → Tao Đàn", "Có đi qua *nhà bạn* không?"] },
+  { k: "tong", cam: { cx: 1450, cy: 2080, s: 0.54 }, cards: [{ big: "33,2", small: "km" }, { big: "24", small: "nhà ga" }, { big: "16", small: "phường" }],
+    cap: ["Dài khoảng *33,2 km*, *24 nhà ga*", "đi qua *16 phường*"] },
+  { k: "c0", cam: { cx: 1300, cy: 640, s: 1.0 }, to: "C0", pin: "C0", info: { t: "Ga C0 · đường Hùng Vương", sub: "Phường Bình Dương", tag: "NỐI METRO SỐ 1 (GA S5)" },
+    cap: ["Ga đầu *C0* trên đường Hùng Vương", "nối *metro số 1* Bình Dương – Suối Tiên"] },
+  { k: "pnt", cam: { cx: 1120, cy: 1050, s: 0.95 }, to: "C2", pin: "PK", info: { t: "Ngã năm Phước Kiến", sub: "Nhập vào Đại lộ Bình Dương", tag: "ĐI TRÊN CAO", color: GOLD },
+    cap: ["Chạy *trên cao*, rẽ vào Phạm Ngọc Thạch", "rồi nhập *Đại lộ Bình Dương*"] },
+  { k: "dlbd", cam: { cx: 1320, cy: 1720, s: 0.72 }, to: "C10", cards: [{ big: "11", small: "ga trên cao", color: GOLD }, { big: "C0→C10", small: "dọc Đại lộ Bình Dương", color: GOLD }],
+    cap: ["*11 ga đầu* từ C0 đến C10", "nằm *trên cao* dọc Đại lộ Bình Dương"] },
+  { k: "c10", cam: { cx: 1520, cy: 2230, s: 1.05 }, to: "C10", pin: "C10", info: { t: "Ga C10 · Thuận An", sub: "Trước BV Quốc tế Becamex, Lotte Mart", tag: "BẮT ĐẦU ĐI NGẦM ↓", color: CYAN },
+    cap: ["Tới ga *C10*, vượt Quốc lộ 13", "rồi *chui xuống đất*"] },
+  { k: "ngam", cam: WIDE, cards: [{ big: "17,7 km", small: "trên cao", color: GOLD }, { big: "15,5 km", small: "đi ngầm · 13 ga", color: CYAN }],
+    cap: ["*13 ga ngầm* về tới Tao Đàn", "*15,5 km* ngầm · *17,7 km* trên cao"] },
+  { k: "c13", cam: { cx: 1760, cy: 2500, s: 1.0 }, to: "C13", pin: "C13", info: { t: "Ga C13 · Chợ đầu mối Thủ Đức", sub: "Đi ngầm qua khu dân cư Vĩnh Phú", tag: "NỐI METRO SỐ 10", color: CYAN },
+    cap: ["Đi ngầm qua *Vĩnh Phú*", "tới chợ đầu mối Thủ Đức, nối *metro số 10*"] },
+  { k: "depot", cam: { cx: 1790, cy: 2740, s: 1.1 }, to: "C14", pin: "C14", info: { t: "Depot Hiệp Bình Phước", sub: "Bảo dưỡng, đậu tàu qua đêm", tag: "KHOẢNG 26 HA", color: GOLD },
+    cap: ["*Depot Hiệp Bình Phước*", "rộng khoảng *26 ha*"] },
+  { k: "c17", cam: { cx: 1730, cy: 3080, s: 1.1 }, to: "C17", pin: "C17", info: { t: "Ga C17 · Phạm Văn Đồng", sub: "Giao đường sắt Bắc – Nam", tag: "NỐI METRO SỐ 6", color: CYAN },
+    cap: ["Qua Vạn Phúc, *cầu Ông Dầu*", "ga *C17* nối *metro số 6*"] },
+  { k: "song", cam: { cx: 1690, cy: 3300, s: 1.15 }, to: "C18", pin: "C18", info: { t: "Ga C18 · Ngã năm Đài Liệt sĩ", sub: "Vượt ngầm sông Sài Gòn", tag: "NỐI METRO SỐ 5", color: CYAN },
+    cap: ["*Vượt ngầm sông Sài Gòn*", "ga *C18* nối *metro số 5*"] },
+  { k: "nh", cam: { cx: 1590, cy: 3570, s: 1.15 }, to: "C22", pin: "C22", info: { t: "Hàng Xanh → Nguyễn Thị Minh Khai", sub: "Ga Hoa Lư, Nhà văn hóa Thanh niên", tag: "NỐI METRO SỐ 4", color: CYAN },
+    cap: ["Qua *Hàng Xanh*, theo Nguyễn Thị Minh Khai", "ga Nhà văn hóa Thanh niên nối *metro số 4*"] },
+  { k: "tao", cam: { cx: 1470, cy: 3740, s: 1.25 }, to: "C23", pin: "C23", info: { t: "Ga cuối C23 · Công viên Tao Đàn", sub: "Phường Bến Thành", tag: "NỐI METRO SỐ 2 VÀ SỐ 3", color: GOLD },
+    cap: ["Ga cuối *C23* ở công viên *Tao Đàn*", "nối *metro số 2* và *số 3*"] },
+  { k: "tien", cam: WIDE, cards: [{ big: "113.000 tỷ", small: "vốn dự kiến" }, { big: "36.586 tỷ", small: "bồi thường, GPMB" }, { big: "85,8 ha", small: "đất thu hồi" }],
+    cap: ["Vốn dự kiến khoảng *113.000 tỷ*", "riêng GPMB gần *36.600 tỷ*"] },
+  { k: "tiendo", cam: { cx: 1450, cy: 2080, s: 0.54 }, cards: [{ big: "2026", small: "khởi công (cuối năm)", color: GOLD }, { big: "2030", small: "hoàn thành (cuối năm)", color: CYAN }],
+    cap: ["Khởi công *cuối 2026*", "hoàn thành *cuối 2030*"] },
+  { k: "cta", cam: WIDE, head: { kicker: "CHUYỆN BĐS", h1: "NHÀ BẠN GẦN", h2: "GA NÀO?" }, cap: ["Bình luận để mình *xem giúp* nhé"] },
+];
+
+/* ---------- thời gian ---------- */
+const startOf = (k: string) => Math.round((TDM_TIMING.starts as Record<string, number>)[k] * FPS);
+export const CBDS_TUYEN_FRAMES = Math.round(TDM_TIMING.total * FPS) + 45;
+
+/* ---------- hình học ---------- */
+type Pt = [number, number];
+const segLen = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const cum: number[] = [0];
+for (let i = 1; i < ROUTE.length; i++) cum.push(cum[i - 1] + segLen(P[ROUTE[i - 1]], P[ROUTE[i]]));
+const pointAt = (d: number): Pt => {
+  d = Math.max(0, Math.min(cum[cum.length - 1], d));
+  let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
+  const a = P[ROUTE[i - 1]], b = P[ROUTE[i]], t = (d - cum[i - 1]) / Math.max(1, cum[i] - cum[i - 1]);
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+};
+const pathTo = (d: number, fromIdx = 0, toIdx = ROUTE.length - 1): string => {
+  const pts: Pt[] = [];
+  const d0 = cum[fromIdx];
+  if (d <= d0) return "";
+  for (let i = fromIdx; i <= toIdx && cum[i] <= d; i++) pts.push(P[ROUTE[i]]);
+  if (d < cum[toIdx]) pts.push(pointAt(d)); else pts.push(P[ROUTE[toIdx]]);
+  return "M" + pts.map((p) => p.join(" ")).join(" L");
+};
+const fullPath = (a: number, b: number) => "M" + ROUTE.slice(a, b + 1).map((k) => P[k].join(" ")).join(" L");
+
+/* ---------- kiểm tra vùng an toàn ---------- */
+const useSafeCheck = (on: boolean, f: number) => {
+  React.useEffect(() => {
+    if (!on) return;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const bad: string[] = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const txt = (n.textContent ?? "").trim();
+      if (!txt) continue;
+      const el = n.parentElement as HTMLElement;
+      if (!el || el.closest("[data-nosafe]") || getComputedStyle(el).opacity === "0") continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      const r = rg.getBoundingClientRect();
+      if (r.width < 1 || r.top < -5000) continue;
+      if (r.left < SAFE.l - 0.5 || r.right > SAFE.r + 0.5 || r.top < SAFE.t || r.bottom > SAFE.b)
+        bad.push(`"${txt.slice(0, 40)}" [${Math.round(r.left)},${Math.round(r.top)} → ${Math.round(r.right)},${Math.round(r.bottom)}]`);
+    }
+    if (bad.length) console.log(`SAFE_FAIL f=${f} :: ` + bad.join(" | "));
+  });
+};
+
+const Rich: React.FC<{ t: string; hi?: string }> = ({ t, hi = GOLD }) => (
+  <>{t.split("*").map((p, i) => (i % 2 ? <span key={i} style={{ color: hi }}>{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>))}</>
+);
+const shadow = "0 2px 4px rgba(0,0,0,0.8), 0 4px 22px rgba(0,0,0,0.6)";
+
+/* ---------- gốc ---------- */
+export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ safeCheck = false, sfx = true }) => {
+  const f = useCurrentFrame();
+  useSafeCheck(safeCheck, f);
+  // câu hiện tại
+  let bi = 0; BEATS.forEach((b, i) => { if (f >= startOf(b.k)) bi = i; });
+  const beat = BEATS[bi];
+  const bs = startOf(beat.k);
+  const be = bi + 1 < BEATS.length ? startOf(BEATS[bi + 1].k) : CBDS_TUYEN_FRAMES;
+  const lf = Math.max(0, f - bs);
+
+  // camera: chuyển từ camera câu trước sang câu này trong 24 khung
+  const prev = BEATS[Math.max(0, bi - 1)].cam;
+  const t = bi === 0 ? 1 : prog(lf, 0, 24);
+  const drift = 1 + 0.03 * Math.min(1, lf / Math.max(1, be - bs));
+  const cam = { cx: prev.cx + (beat.cam.cx - prev.cx) * t, cy: prev.cy + (beat.cam.cy - prev.cy) * t, s: (prev.s + (beat.cam.s - prev.s) * t) * drift };
+
+  // tàu chạy: vị trí theo câu có "to"
+  const reach = (k?: string) => (k ? cum[ROUTE.indexOf(k)] : undefined);
+  let dPrev = 0, dNow = 0;
+  for (let i = 0; i <= bi; i++) { const r = reach(BEATS[i].to); if (r != null) { dPrev = dNow; dNow = r; } }
+  const curTo = reach(beat.to);
+  const trainD = curTo != null ? dPrev + (dNow - dPrev) * prog(lf, 6, Math.min(be - bs - 10, 90)) : dNow;
+  const showTrain = bi >= 2 && bi <= 12;
+
+  // giữ khung nhìn trong ảnh (không lộ nền đen)
+  const hw = W / 2 / cam.s, hh = H / 2 / cam.s;
+  cam.cx = Math.min(2816 - hw, Math.max(hw, cam.cx));
+  cam.cy = Math.min(4096 - hh, Math.max(hh, cam.cy));
+  const tx = W / 2 - cam.cx * cam.s, ty = H / 2 - cam.cy * cam.s;
+  const sw = 1 / cam.s; // độ dày nét không đổi theo zoom
+
+  return (
+    <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+      {/* bản đồ + tuyến */}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 2816, height: 4096, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${cam.s})` }}>
+        <Img src={staticFile("cbds_metro_tdm/sat.jpg")} style={{ width: 2816, height: 4096, filter: "saturate(0.85) brightness(0.8)" }} />
+        <svg width={2816} height={4096} style={{ position: "absolute", left: 0, top: 0 }}>
+          {/* tuyến nền mờ */}
+          <path d={fullPath(0, UNDER_FROM)} stroke={GOLD} strokeOpacity={0.45} strokeWidth={10 * sw} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={fullPath(UNDER_FROM, ROUTE.length - 1)} stroke={CYAN} strokeOpacity={0.45} strokeWidth={10 * sw} strokeDasharray={`${22 * sw} ${14 * sw}`} fill="none" strokeLinejoin="round" />
+          {/* đoạn tàu đã đi qua */}
+          {showTrain && <>
+            <path d={pathTo(trainD, 0, UNDER_FROM)} stroke={GOLD} strokeWidth={14 * sw} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+            <path d={pathTo(trainD, UNDER_FROM)} stroke={CYAN} strokeWidth={14 * sw} strokeDasharray={`${24 * sw} ${12 * sw}`} fill="none" strokeLinejoin="round" />
+          </>}
+          {!showTrain && <>
+            <path d={fullPath(0, UNDER_FROM)} stroke={GOLD} strokeWidth={14 * sw} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+            <path d={fullPath(UNDER_FROM, ROUTE.length - 1)} stroke={CYAN} strokeWidth={14 * sw} strokeDasharray={`${24 * sw} ${12 * sw}`} fill="none" strokeLinejoin="round" />
+          </>}
+          {/* ga */}
+          {STATIONS.map((k) => (
+            <circle key={k} cx={P[k][0]} cy={P[k][1]} r={11 * sw} fill={ROUTE.indexOf(k) >= UNDER_FROM && k !== "C10" ? CYAN : GOLD} stroke={DARK} strokeWidth={4 * sw} />
+          ))}
+          {/* depot */}
+          {beat.k === "depot" && <circle cx={P.C14[0] - 40} cy={P.C14[1] - 10} r={(70 + 10 * Math.sin(lf / 6)) } fill="rgba(244,197,66,0.18)" stroke={GOLD} strokeWidth={4 * sw} strokeDasharray={`${10 * sw} ${8 * sw}`} />}
+          {/* ga đang nói */}
+          {beat.pin && (() => {
+            const [x, y] = P[beat.pin]; const pulse = (lf % 30) / 30;
+            return <>
+              <circle cx={x} cy={y} r={(18 + 40 * pulse) * sw} fill="none" stroke={WHITE} strokeOpacity={1 - pulse} strokeWidth={4 * sw} />
+              <circle cx={x} cy={y} r={16 * sw} fill={WHITE} stroke={DARK} strokeWidth={5 * sw} />
+            </>;
+          })()}
+          {/* tàu */}
+          {showTrain && (() => { const [x, y] = pointAt(trainD); return <circle cx={x} cy={y} r={13 * sw} fill={WHITE} stroke={trainD > cum[UNDER_FROM] ? CYAN : GOLD} strokeWidth={6 * sw} />; })()}
+        </svg>
+      </div>
+      {/* tối trên/dưới cho chữ */}
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.15) 30%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.2) 70%, rgba(0,0,0,0.7) 100%)" }} />
+
+      {/* chú giải trên cao / ngầm */}
+      <div style={{ position: "absolute", left: 108, top: 170, display: "flex", gap: 26, fontFamily: F, fontWeight: 700, fontSize: 26, color: WHITE, textShadow: shadow }}>
+        <span><span style={{ display: "inline-block", width: 40, height: 8, background: GOLD, verticalAlign: "middle", marginRight: 10 }} />Trên cao</span>
+        <span><span style={{ display: "inline-block", width: 40, height: 8, background: `repeating-linear-gradient(90deg, ${CYAN} 0 12px, transparent 12px 18px)`, verticalAlign: "middle", marginRight: 10 }} />Đi ngầm</span>
+      </div>
+
+      {/* tiêu đề lớn */}
+      {beat.head && (() => {
+        const a = bi === 0 ? 1 : prog(lf, 0, 8);
+        return (
+          <div style={{ position: "absolute", left: 108, top: 230, width: 864, opacity: a, transform: `translateY(${(1 - a) * 30}px)`, textShadow: shadow }}>
+            <div style={{ fontFamily: F, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: GOLD }}>{beat.head.kicker}</div>
+            <div style={{ fontFamily: F, fontWeight: 800, fontSize: beat.k === "cta" ? 108 : 92, lineHeight: 1.08, letterSpacing: -2, color: WHITE, whiteSpace: "nowrap", marginTop: 10 }}>{beat.head.h1}</div>
+            <div style={{ fontFamily: F, fontWeight: 800, fontSize: beat.k === "cta" ? 108 : 76, lineHeight: 1.1, letterSpacing: -1, color: GOLD, whiteSpace: "nowrap" }}>{beat.head.h2}</div>
+          </div>
+        );
+      })()}
+
+      {/* thẻ thông tin ga */}
+      {beat.info && (() => {
+        const a = prog(lf, 4, 10);
+        const col = beat.info.color ?? WHITE;
+        return (
+          <div style={{ position: "absolute", left: 108, top: 250, width: 864, opacity: a, transform: `translateY(${(1 - a) * 24}px)` }}>
+            {beat.info.tag && <div style={{ display: "inline-block", fontFamily: F, fontWeight: 800, fontSize: 30, letterSpacing: 2, color: DARK, background: col === WHITE ? GOLD : col, borderRadius: 10, padding: "6px 16px" }}>{beat.info.tag}</div>}
+            <div style={{ fontFamily: F, fontWeight: 800, fontSize: 64, lineHeight: 1.12, color: WHITE, marginTop: 16, textShadow: shadow }}>{beat.info.t}</div>
+            {beat.info.sub && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 38, color: "rgba(255,255,255,0.9)", marginTop: 8, textShadow: shadow }}>{beat.info.sub}</div>}
+          </div>
+        );
+      })()}
+
+      {/* thẻ số */}
+      {beat.cards && (
+        <div style={{ position: "absolute", left: 108, top: 250, width: 864, display: "flex", gap: 20 }}>
+          {beat.cards.map((c, i) => {
+            const a = prog(lf, 4 + i * 8, 10);
+            return (
+              <div key={i} style={{ flex: 1, minWidth: 0, background: "rgba(10,18,14,0.78)", border: `3px solid ${c.color ?? GOLD}`, borderRadius: 22, padding: "18px 16px", opacity: a, transform: `translateY(${(1 - a) * 30}px)` }}>
+                <div style={{ fontFamily: F, fontWeight: 800, fontSize: beat.cards!.length > 2 ? 46 : 70, lineHeight: 1.05, color: c.color ?? GOLD, whiteSpace: "nowrap" }}>{c.big}</div>
+                <div style={{ fontFamily: F, fontWeight: 600, fontSize: 28, color: WHITE, marginTop: 8 }}>{c.small}</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* phụ đề */}
+      {(() => {
+        const n = beat.cap.length;
+        const half = Math.floor((be - bs) / n);
+        const ci = Math.max(0, Math.min(n - 1, Math.floor(lf / Math.max(1, half))));
+        const k = bi === 0 && ci === 0 ? 1 : prog(lf - ci * half, 0, 5);
+        return (
+          <div style={{ position: "absolute", left: 108, top: 1440, width: 864, display: "flex", justifyContent: "center" }}>
+            <div style={{ fontFamily: F, fontWeight: 800, fontSize: 54, lineHeight: 1.22, color: WHITE, textAlign: "center", textShadow: shadow, opacity: k, transform: `translateY(${(1 - k) * 12}px)` }}>
+              <Rich t={beat.cap[ci]} />
+            </div>
+          </div>
+        );
+      })()}
+      {beat.k === "cta" && (
+        <div style={{ position: "absolute", left: 108, top: 1600, width: 864, display: "flex", justifyContent: "center", opacity: prog(lf, 20, 10) }}>
+          <div style={{ fontFamily: F, fontWeight: 800, fontSize: 42, color: DARK, background: GOLD, borderRadius: 60, padding: "16px 36px" }}>Theo dõi @chuyen..bds</div>
+        </div>
+      )}
+
+      {/* ghi nguồn */}
+      <div style={{ position: "absolute", left: 108, top: 1712, width: 864, fontFamily: F, fontWeight: 500, fontSize: 18, lineHeight: 1.35, color: "rgba(255,255,255,0.75)" }}>
+        Ảnh vệ tinh: Sentinel-2 cloudless 2016 by EOX (Copernicus Sentinel data 2016) · Hướng tuyến minh hoạ theo phương án Ban QLĐSĐT TP.HCM, 10/2026
+      </div>
+
+      <Audio src={staticFile("cbds_metro_tdm/voice.wav")} />
+      {sfx && BEATS.map((b, i) => (
+        <Sequence key={b.k} from={Math.max(0, startOf(b.k) - (i > 0 && (b.cam === WIDE || b.k === "c0") ? 6 : 0))} durationInFrames={40}>
+          <Audio src={staticFile(`audio/cs_cut/${i === 0 ? "hit" : b.cam === WIDE || b.k === "c0" ? "swoosh" : b.cards ? "snap" : "tick"}.wav`)} volume={0.6} />
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+};

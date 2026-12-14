@@ -49,6 +49,7 @@ import { GSLChinhSachMau, GSLCSToanBo, csFrames } from "./compositions/GSLCSToan
 import { VOICE_WORDS, VOICE_END } from "./compositions/GSLCSVoice";
 import { GSLCachTT, GSL_CACHTT_FRAMES } from "./compositions/GSLCachTT";
 import { CBDSMetro, METRO2, cbdsFrames } from "./compositions/CBDSMetro";
+import { CBDSTuyen, CBDS_TUYEN_FRAMES } from "./compositions/CBDSTuyen";
 import { VIDEO } from "./design/tokens";
 
 /**
@@ -247,6 +248,7 @@ export const Root: React.FC = () => {
       <Composition id="BanGiao2PN" component={BanGiaoTour} durationInFrames={bangiaoFrames("2pn")} fps={30} width={3840} height={2160} defaultProps={{ unit: "2pn" }} />
       <Composition id="BanGiaoThumb" component={BanGiaoThumb} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ unit: "1pn" }} />
       <Composition id="BanGiaoCoverV" component={BanGiaoCoverV} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ unit: "1pn" }} />
+      <Composition id="CBDSTuyenTDM" component={CBDSTuyen} durationInFrames={CBDS_TUYEN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSMetro2" component={CBDSMetro} durationInFrames={cbdsFrames(METRO2)} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="GSLCachTT" component={GSLCachTT} durationInFrames={GSL_CACHTT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="GSLMapVertical" component={GSLMapVertical} durationInFrames={GSL_MAP_FRAMES} fps={30} width={1080} height={1920} />
