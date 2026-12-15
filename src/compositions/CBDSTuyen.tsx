@@ -191,6 +191,47 @@ const RouteLine: React.FC<{ d: string; sw: number; color: string; under?: boolea
   </>;
 };
 
+/* ---------- vòng đi bộ quanh ga ---------- */
+// Ảnh nền: ô Sentinel-2 zoom 14, vĩ độ ~10,9° → khoảng 9,38 m mỗi px ảnh.
+const M_PER_PX = 156543.03 * Math.cos(10.9 * Math.PI / 180) / 2 ** 14;
+const RINGS = [
+  { m: 500, min: 6 },   // đi bộ ~5 km/h
+  { m: 1000, min: 12 },
+];
+const WalkRings: React.FC<{ at: [number, number]; sw: number; t: number; label?: boolean; faint?: boolean }> = ({ at, sw, t, label = true, faint }) => {
+  const [x, y] = at;
+  return (
+    <g>
+      {RINGS.map((r, i) => {
+        const R = r.m / M_PER_PX;
+        const a = Math.max(0, Math.min(1, t * 1.6 - i * 0.6));
+        const C = 2 * Math.PI * R;
+        return (
+          <g key={i} opacity={faint ? 0.55 : 1}>
+            <circle cx={x} cy={y} r={R} fill={WHITE} fillOpacity={(i === 0 ? 0.1 : 0.05) * a} />
+            <circle cx={x} cy={y} r={R} fill="none" stroke="#0B1410" strokeOpacity={0.6} strokeWidth={4.5 * sw}
+              strokeDasharray={`${C * a} ${C}`} transform={`rotate(-90 ${x} ${y})`} />
+            <circle cx={x} cy={y} r={R} fill="none" stroke={WHITE} strokeWidth={2 * sw}
+              strokeDasharray={i === 0 ? `${C * a} ${C}` : `${C * a} ${C}`} transform={`rotate(-90 ${x} ${y})`} />
+            {label && a > 0.95 && (
+              <g transform={`translate(${x + R * 0.71} ${y - R * 0.71})`} opacity={Math.min(1, (a - 0.95) * 20)}>
+                <rect x={-10 * sw} y={-21 * sw} width={256 * sw} height={42 * sw} rx={21 * sw} fill="#0B1410" fillOpacity={0.88} stroke={WHITE} strokeOpacity={0.6} strokeWidth={1.2 * sw} />
+                <text x={118 * sw} y={8 * sw} textAnchor="middle" fontFamily={F} fontWeight={700} fontSize={23 * sw} fill={WHITE}>
+                  {r.m >= 1000 ? `${r.m / 1000} km` : `${r.m} m`} ≈ {r.min} phút đi bộ
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+const RING_ZOOM = 2.2;
+const ringOf = (b: Beat) => (b.pin && STATIONS.includes(b.pin) && b.k !== "depot" ? b.pin : undefined);
+const zoomCam = (b: Beat): Cam => { const [x, y] = P[ringOf(b)!]; return { cx: x, cy: y + 40, s: RING_ZOOM }; };
+
 /* ---------- kiểm tra vùng an toàn ---------- */
 const useSafeCheck = (on: boolean, f: number) => {
   React.useEffect(() => {
@@ -229,10 +270,16 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
   const lf = Math.max(0, f - bs);
 
   // camera: chuyển từ camera câu trước sang câu này trong 24 khung
-  const prev = BEATS[Math.max(0, bi - 1)].cam;
+  const prevB = BEATS[Math.max(0, bi - 1)];
+  const prev = bi > 0 && ringOf(prevB) ? zoomCam(prevB) : prevB.cam;
   const t = bi === 0 ? 1 : prog(lf, 0, 24);
   const drift = 1 + 0.03 * Math.min(1, lf / Math.max(1, be - bs));
   const cam = { cx: prev.cx + (beat.cam.cx - prev.cx) * t, cy: prev.cy + (beat.cam.cy - prev.cy) * t, s: (prev.s + (beat.cam.s - prev.s) * t) * drift };
+  // giai đoạn 2 của câu: zoom sát vào ga, hiện vòng đi bộ
+  const ring = ringOf(beat);
+  const zStart = Math.round((be - bs) * 0.42);
+  const zt = ring ? prog(lf, zStart, 26) : 0;
+  if (ring) { const z = zoomCam(beat); cam.cx += (z.cx - cam.cx) * zt; cam.cy += (z.cy - cam.cy) * zt; cam.s += (z.s - cam.s) * zt; }
 
   // tàu chạy: vị trí theo câu có "to"
   const reach = (k?: string) => (k ? cum[ROUTE.indexOf(k)] : undefined);
@@ -273,6 +320,12 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
           })}
           {/* depot */}
           {beat.k === "depot" && <circle cx={P.C14[0] - 40} cy={P.C14[1] - 10} r={(70 + 10 * Math.sin(lf / 6)) } fill="rgba(244,197,66,0.18)" stroke={GOLD} strokeWidth={4 * sw} strokeDasharray={`${10 * sw} ${8 * sw}`} />}
+          {/* vòng đi bộ quanh ga đang nói */}
+          {ring && <WalkRings at={P[ring]} sw={sw} t={prog(lf, zStart + 10, 34)} />}
+          {/* kết: vòng 1 km quanh mọi ga */}
+          {beat.k === "cta" && STATIONS.filter((k) => k !== "C14").map((k, i) => (
+            <WalkRings key={k} at={P[k]} sw={sw} t={prog(lf, 4 + i * 3, 30)} label={false} faint />
+          ))}
           {/* ga đang nói */}
           {beat.pin && (() => {
             const [x, y] = P[beat.pin]; const pulse = (lf % 30) / 30;
