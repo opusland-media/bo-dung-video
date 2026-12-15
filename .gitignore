@@ -10,3 +10,4 @@ inbox/
 *.log
 
 !zalo-bot/.env.example
+__pycache__/
