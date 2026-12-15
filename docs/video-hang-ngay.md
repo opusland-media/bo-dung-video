@@ -10,7 +10,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 
 | # | Chủ đề | Trạng thái |
 |---|--------|------------|
-| 0 | Metro Bình Dương – Tao Đàn (mẫu) | xong 12/2026 |
+| 0 | Metro Bình Dương – Tao Đàn (mẫu) | đã đăng FB 15/12/2026 (facebook.com/reel/3051478758552435) |
 | 1 | Vành đai 3: đi qua đâu, khu nào hưởng lợi | |
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | |
 | 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | |
@@ -51,5 +51,10 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
     Nếu hôm đó làm hỏng, vẫn báo vào nhóm là chưa xong và vì sao.
 
 ## Sau khi anh duyệt
-- **Facebook**: đăng Reels/video lên trang "Chuyện BĐS" (id 154488524414527) bằng Graph API với `FB_PAGE_TOKEN`, rồi báo link bài đăng.
+- **Facebook**: đăng lên trang "Chuyện BĐS" (id 154488524414527) bằng Graph API với `FB_PAGE_TOKEN`, rồi báo link bài đăng.
+  - Dùng `graph-video.facebook.com/v21.0/<page>/videos` **tải từng phần** (upload_phase start → transfer → finish). Proxy của phiên đám mây chặn request lớn (413), nên mỗi phần ≤ 1–3 MB.
+  - API Reels chỉ nhận video ≤ 90 giây. Đăng qua /videos thì video dọc vẫn hiện dạng reel.
+  - Ảnh bìa: POST `/<video_id>/thumbnails` (JPG, `is_preferred=true`).
+  - Theo dõi `fields=status` đến khi `publishing_phase` = complete.
+  - Mô tả lấy phần FACEBOOK trong `noi_dung_dang_bai.txt`.
 - **TikTok, YouTube**: anh tự đăng từ file trên Drive. Đăng tự động cần ứng dụng được duyệt, chưa có.
