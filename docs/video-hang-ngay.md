@@ -28,7 +28,7 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
 
 1. **Chủ đề**: lấy dòng đầu tiên chưa có trạng thái.
 2. **Tra cứu**: chỉ dùng báo chính thống, cổng thông tin nhà nước, quyết định phê duyệt (VnExpress, Tuổi Trẻ, Thanh Niên, báo Chính phủ, Sở GTVT…). Ghi lại nguồn cho từng con số. Không bịa; số nào không chắc thì bỏ. Ngày đầu mỗi video ghi rõ mốc "theo quy hoạch / dự kiến".
-3. **Kịch bản**: khoảng 80–100 giây, 12–16 nhịp như `CBDSTdmTiming.ts`. Câu hook mở đầu bằng "Vì sao…" hoặc một con số gây tò mò. Chỉ nói lợi ích (`docs/feedback-video-chi-noi-loi-ich.md`). Kết bằng lời mời theo dõi kênh, không có số điện thoại.
+3. **Kịch bản**: nếu `docs/kich-ban/` đã có kịch bản cho chủ đề này thì dùng nó (bản anh đã duyệt được ưu tiên), chỉ cập nhật tin mới nhất. Nếu chưa có thì tự viết: khoảng 80–100 giây, 12–16 nhịp như `CBDSTdmTiming.ts`. Câu hook mở đầu bằng "Vì sao…" hoặc một con số gây tò mò. Chỉ nói lợi ích (`docs/feedback-video-chi-noi-loi-ich.md`). Kết bằng lời mời theo dõi kênh, không có số điện thoại.
 4. **Giọng đọc**: Gemini TTS, mô hình `gemini-3.8-flash-tts`, giọng `Orus`. Đặt trước lời: "Đọc bằng tiếng Việt, giọng nam miền Nam, tự tin, nhịp hơi nhanh như kênh tin tức hạ tầng trên TikTok: ". Trả về PCM 24 kHz mono 16-bit, ghi thành wav. Gói miễn phí chỉ khoảng 10 lượt mỗi ngày mỗi mô hình, nên đọc cả bài trong 1 lượt.
 5. **Mốc thời gian**: faster-whisper (`pip install faster-whisper` nếu thiếu) với word timestamps để lấy mốc từng nhịp, tạo file `src/compositions/CBDS<Ten>Timing.ts`.
 6. **Bản đồ**: ảnh vệ tinh EOX Sentinel-2 cloudless (CC BY 4.0, ghi nguồn), zoom 14, cách làm như `public/cbds_metro_tdm/sat.jpg`. Vẽ tuyến theo toạ độ thật (OpenStreetMap / quyết định quy hoạch).
