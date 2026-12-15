@@ -1,6 +1,6 @@
 # Kịch bản 01: Vành đai 3 TP.HCM
 
-Trạng thái: **chờ anh Hoàng duyệt** (viết ngày 15/12/2026).
+Trạng thái: anh Hoàng bảo dựng luôn (15/12/2026). Đã dựng `CBDSVanhDai3`, video chờ duyệt đăng.
 Thời lượng: khoảng 85–90 giây, khoảng 230 chữ.
 
 Sáng ngày làm video, tra lại tin mới nhất. Nếu đoạn 17 km **đã thông xe**, đổi câu mở đầu thành "Vừa thông xe…" và bỏ chữ "dự kiến".
