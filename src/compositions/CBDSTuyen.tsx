@@ -95,8 +95,8 @@ const pathTo = (d: number, fromIdx = 0, toIdx = ROUTE.length - 1): string => {
 const fullPath = (a: number, b: number) => "M" + ROUTE.slice(a, b + 1).map((k) => P[k].join(" ")).join(" L");
 
 /* ---------- đoàn tàu metro (nhìn từ trên xuống, kiểu ảnh vệ tinh) ---------- */
-const CAR = 92; // chiều dài 1 toa, px màn hình (toa thật ~20 m × 3 m → tỉ lệ ~6,5:1)
-const NCAR = 3;
+const CAR = 46; // chiều dài 1 toa, px màn hình (toa thật ~20 m × 3 m → tỉ lệ ~6,5:1)
+const NCAR = 6;
 const angleAt = (d: number) => { const a = pointAt(d - 6), b = pointAt(d + 6); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; };
 const TrainDefs: React.FC = () => (
   <defs>
@@ -119,7 +119,7 @@ const TrainDefs: React.FC = () => (
   </defs>
 );
 const MetroTrain: React.FC<{ d: number; sw: number }> = ({ d, sw }) => {
-  const L = CAR * sw, Wd = 16 * sw, gap = 2 * sw;
+  const L = CAR * sw, Wd = 16 * sw, gap = 1.6 * sw;
   const under = d > cum[UNDER_FROM];
   const accent = under ? CYAN : GOLD;
   const cars = Array.from({ length: NCAR }, (_, i) => Math.max(0, d - i * (L + gap) - L / 2));
@@ -148,10 +148,10 @@ const MetroTrain: React.FC<{ d: number; sw: number }> = ({ d, sw }) => {
             {/* sọc nhận diện mảnh dọc thân */}
             <rect x={-L / 2 + k(tail ? 12 : 2)} y={Wd / 2 - k(5)} width={L - k(head || tail ? 14 : 4)} height={k(1.3)} fill={accent} opacity={0.9} />
             {/* thiết bị trên mái: điều hoà 2 cụm + bộ lấy điện */}
-            {[-0.27, 0.22].map((p, j) => (
-              <rect key={j} x={L * p - k(11)} y={-k(5.5)} width={k(22)} height={k(11)} rx={k(1.5)} fill="url(#tRoofBox)" stroke="#6B7479" strokeWidth={k(0.6)} />
+            {[-0.2, 0.2].map((p, j) => (
+              <rect key={j} x={L * p - k(6)} y={-k(5.5)} width={k(12)} height={k(11)} rx={k(1.5)} fill="url(#tRoofBox)" stroke="#6B7479" strokeWidth={k(0.6)} />
             ))}
-            {[-0.27, 0.22].map((p, j) => [-6, -2, 2, 6].map((q) => (
+            {[-0.2, 0.2].map((p, j) => [-3, 0, 3].map((q) => (
               <line key={`${j}${q}`} x1={L * p + k(q)} y1={-k(4)} x2={L * p + k(q)} y2={k(4)} stroke="#7D868B" strokeWidth={k(0.6)} />
             )))}
             <line x1={-L / 2 + k(1)} y1={-Wd / 2 + k(1)} x2={-L / 2 + k(1)} y2={Wd / 2 - k(1)} stroke="#2A3135" strokeWidth={k(1.2)} />
