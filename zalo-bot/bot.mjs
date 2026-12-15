@@ -118,9 +118,13 @@ api.listener.on("error", (e) => log("Lỗi listener:", e?.message || e));
 api.listener.start({ retryOnClose: true });
 
 /* ---------- cổng nhận thông báo ---------- */
-async function notifyAll({ text, image }) {
+async function notifyAll({ text, image, imageBase64 }) {
   let imgPath = null;
-  if (image) {
+  if (imageBase64) {
+    const data = Buffer.from(imageBase64, "base64");
+    imgPath = `data/thong-bao.${data[0] === 0x89 ? "png" : "jpg"}`;
+    fs.writeFileSync(imgPath, data);
+  } else if (image) {
     const r = await fetch(image);
     if (r.ok) {
       const ext = (r.headers.get("content-type") || "").includes("png") ? "png" : "jpg";
@@ -142,7 +146,7 @@ http.createServer(async (req, res) => {
     if (req.method === "GET" && req.url === "/suc-khoe") return send(200, { ok: true, bot: ME, nhom: config.notifyGroups.length });
     if (req.method !== "POST" || req.url !== "/thong-bao") return send(404, { ok: false });
     if (!NOTIFY_TOKEN || req.headers["x-token"] !== NOTIFY_TOKEN) return send(401, { ok: false, loi: "sai token" });
-    let body = ""; for await (const c of req) { body += c; if (body.length > 100000) return send(413, { ok: false }); }
+    let body = ""; for await (const c of req) { body += c; if (body.length > 8e6) return send(413, { ok: false }); }
     const data = JSON.parse(body || "{}");
     if (!data.text) return send(400, { ok: false, loi: "thiếu text" });
     if (!config.notifyGroups.length) return send(409, { ok: false, loi: "chưa có nhóm nào đăng ký nhận thông báo" });

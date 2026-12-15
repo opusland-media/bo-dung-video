@@ -1,0 +1,55 @@
+# Video hằng ngày kênh Chuyện BĐS (TikTok, Facebook, YouTube)
+
+Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyết định ngày 15/12/2026:
+- Mỗi ngày 1 video **hạ tầng "Vì sao…"** trên **bản đồ vệ tinh**, cùng kiểu video mẫu `CBDSTuyenTDM` (metro Bình Dương – Tao Đàn).
+- **Duyệt trước rồi đăng**: không bao giờ tự đăng lên nền tảng nào khi anh chưa nói "duyệt".
+- Báo vào nhóm Zalo nội bộ lúc **9h30 sáng** qua bot (`zalo-bot/`, VPS 103.98.152.62).
+- Không để số điện thoại trong video và nội dung đăng bài.
+
+## Hàng chủ đề (làm theo thứ tự, đánh dấu khi xong)
+
+| # | Chủ đề | Trạng thái |
+|---|--------|------------|
+| 0 | Metro Bình Dương – Tao Đàn (mẫu) | xong 12/2026 |
+| 1 | Vành đai 3: đi qua đâu, khu nào hưởng lợi | |
+| 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | |
+| 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | |
+| 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | |
+| 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | |
+| 6 | Đường sắt Thủ Thiêm – Long Thành | |
+| 7 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
+| 8 | Đường sắt tốc độ cao Bắc – Nam: ga phía Nam đặt ở đâu | |
+| 9 | Bình Dương về chung TP.HCM: thay đổi gì cho người mua nhà | |
+| 10 | Cảng và logistics Bình Dương – Cái Mép | |
+
+Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự làm chủ đề chưa duyệt.
+
+## Các bước mỗi ngày (bắt đầu khoảng 6h sáng)
+
+1. **Chủ đề**: lấy dòng đầu tiên chưa có trạng thái.
+2. **Tra cứu**: chỉ dùng báo chính thống, cổng thông tin nhà nước, quyết định phê duyệt (VnExpress, Tuổi Trẻ, Thanh Niên, báo Chính phủ, Sở GTVT…). Ghi lại nguồn cho từng con số. Không bịa; số nào không chắc thì bỏ. Ngày đầu mỗi video ghi rõ mốc "theo quy hoạch / dự kiến".
+3. **Kịch bản**: khoảng 80–100 giây, 12–16 nhịp như `CBDSTdmTiming.ts`. Câu hook mở đầu bằng "Vì sao…" hoặc một con số gây tò mò. Chỉ nói lợi ích (`docs/feedback-video-chi-noi-loi-ich.md`). Kết bằng lời mời theo dõi kênh, không có số điện thoại.
+4. **Giọng đọc**: Gemini TTS, mô hình `gemini-3.8-flash-tts`, giọng `Orus`. Đặt trước lời: "Đọc bằng tiếng Việt, giọng nam miền Nam, tự tin, nhịp hơi nhanh như kênh tin tức hạ tầng trên TikTok: ". Trả về PCM 24 kHz mono 16-bit, ghi thành wav. Gói miễn phí chỉ khoảng 10 lượt mỗi ngày mỗi mô hình, nên đọc cả bài trong 1 lượt.
+5. **Mốc thời gian**: faster-whisper (`pip install faster-whisper` nếu thiếu) với word timestamps để lấy mốc từng nhịp, tạo file `src/compositions/CBDS<Ten>Timing.ts`.
+6. **Bản đồ**: ảnh vệ tinh EOX Sentinel-2 cloudless (CC BY 4.0, ghi nguồn), zoom 14, cách làm như `public/cbds_metro_tdm/sat.jpg`. Vẽ tuyến theo toạ độ thật (OpenStreetMap / quyết định quy hoạch).
+7. **Dựng**: tạo `src/compositions/CBDS<Ten>.tsx` dựa trên `CBDSTuyen.tsx`. Giữ nguyên phong cách đã duyệt: tuyến có viền tối + glow, vật thể chuyển động thật (không hoạt hình), vòng bán kính 500 m / 1 km ở các điểm quan trọng nếu hợp chủ đề, thẻ số liệu, chú thích nguồn. Đăng ký trong `src/Root.tsx`.
+8. **Kiểm tra**:
+   - vùng an toàn TikTok bằng `--props='{"safeCheck":true}'` (0 SAFE_FAIL);
+   - xem 4–6 khung hình bằng `npx remotion still`;
+   - nghe lại xem giọng có đọc sai số hay tên riêng không.
+9. **Xuất**:
+   - video 1080×1920, nén `ffmpeg -crf 24 -preset slow -c:a copy -movflags +faststart` cho dưới khoảng 120 MB;
+   - bìa dọc PNG (TikTok/FB) và JPG < 2 MB (YouTube Shorts), bìa ngang 1280×720 cho YouTube, theo `CBDSThumbMetro.tsx`;
+   - `noi_dung_dang_bai.txt` gồm caption TikTok, Facebook, YouTube (tiêu đề + mô tả + hashtag), có ghi nguồn số liệu.
+   - Tất cả để trong `outputs/hang-ngay/<yyyy-mm-dd>/`.
+10. **Gửi Drive**: chạy `bash tools/gui-drive.sh <các file>`. Che khoá khi in log. Giữ lại các link.
+11. **Commit** mã nguồn (composition, timing, ảnh vệ tinh, giọng) lên nhánh đang làm, đánh dấu chủ đề "đã làm <ngày>" trong bảng trên. Không commit `outputs/`.
+12. **Báo Zalo lúc 9h30** (bước riêng, do lịch 9h30 gọi): POST `http://103.98.152.62/thong-bao` với header `x-token`. Body JSON gồm:
+    - `text`: tên chủ đề, link video Drive, link bìa, caption gợi ý ngắn, và dòng "Anh duyệt trong chat Claude để em đăng Facebook";
+    - `imageBase64`: ảnh bìa JPG (tuỳ chọn).
+
+    Nếu hôm đó làm hỏng, vẫn báo vào nhóm là chưa xong và vì sao.
+
+## Sau khi anh duyệt
+- **Facebook**: đăng Reels/video lên trang "Chuyện BĐS" (id 154488524414527) bằng Graph API với `FB_PAGE_TOKEN`, rồi báo link bài đăng.
+- **TikTok, YouTube**: anh tự đăng từ file trên Drive. Đăng tự động cần ứng dụng được duyệt, chưa có.
