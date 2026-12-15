@@ -94,47 +94,101 @@ const pathTo = (d: number, fromIdx = 0, toIdx = ROUTE.length - 1): string => {
 };
 const fullPath = (a: number, b: number) => "M" + ROUTE.slice(a, b + 1).map((k) => P[k].join(" ")).join(" L");
 
-/* ---------- đoàn tàu metro (nhìn từ trên xuống) ---------- */
-const CAR = 108; // chiều dài 1 toa, px màn hình
-const angleAt = (d: number) => { const a = pointAt(d - 4), b = pointAt(d + 4); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; };
-const MetroTrain: React.FC<{ d: number; sw: number; f: number }> = ({ d, sw, f }) => {
-  const L = CAR * sw, Wd = 40 * sw, gap = 7 * sw;
+/* ---------- đoàn tàu metro (nhìn từ trên xuống, kiểu ảnh vệ tinh) ---------- */
+const CAR = 92; // chiều dài 1 toa, px màn hình (toa thật ~20 m × 3 m → tỉ lệ ~6,5:1)
+const NCAR = 3;
+const angleAt = (d: number) => { const a = pointAt(d - 6), b = pointAt(d + 6); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; };
+const TrainDefs: React.FC = () => (
+  <defs>
+    {/* thân nhôm: sáng ở giữa mái, tối dần ra hai mép (khối trụ) */}
+    <linearGradient id="tBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#8E979C" /><stop offset="0.18" stopColor="#D5DADC" />
+      <stop offset="0.5" stopColor="#F4F6F6" /><stop offset="0.82" stopColor="#C9CFD2" /><stop offset="1" stopColor="#7C868B" />
+    </linearGradient>
+    <linearGradient id="tGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#0E1A22" /><stop offset="0.45" stopColor="#2B4250" /><stop offset="1" stopColor="#0B141A" />
+    </linearGradient>
+    <linearGradient id="tRoofBox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#9AA3A8" /><stop offset="0.5" stopColor="#C4CACD" /><stop offset="1" stopColor="#8A9398" />
+    </linearGradient>
+    <radialGradient id="tBeam" cx="0" cy="0.5" r="1">
+      <stop offset="0" stopColor="#FFF6D8" stopOpacity="0.28" /><stop offset="1" stopColor="#FFF6D8" stopOpacity="0" />
+    </radialGradient>
+    <filter id="tShadow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3" /></filter>
+    <filter id="lineGlow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="6" /></filter>
+  </defs>
+);
+const MetroTrain: React.FC<{ d: number; sw: number }> = ({ d, sw }) => {
+  const L = CAR * sw, Wd = 16 * sw, gap = 2 * sw;
   const under = d > cum[UNDER_FROM];
-  const body = under ? "#E8FBFF" : "#FFFFFF", stripe = under ? CYAN : GOLD;
-  const cars = [0, 1, 2].map((i) => Math.max(0, d - i * (L + gap) - L / 2));
-  const blink = 0.6 + 0.4 * Math.sin(f / 4);
+  const accent = under ? CYAN : GOLD;
+  const cars = Array.from({ length: NCAR }, (_, i) => Math.max(0, d - i * (L + gap) - L / 2));
+  const k = (n: number) => n * sw;
   return (
-    <g>
+    <g opacity={under ? 0.92 : 1}>
+      {/* bóng đổ mềm (trên cao bóng xa hơn, đi ngầm bóng sát) */}
+      {cars.map((c, i) => { const [x, y] = pointAt(c), a = angleAt(c);
+        return <rect key={"s" + i} transform={`translate(${x + k(under ? 2 : 7)} ${y + k(under ? 3 : 10)}) rotate(${a})`} x={-L / 2} y={-Wd / 2} width={L} height={Wd} rx={k(4)} fill="#000" opacity={0.55} filter="url(#tShadow)" />; })}
       {cars.map((c, i) => {
         const [x, y] = pointAt(c), a = angleAt(c);
-        const lead = i === 0;
+        const head = i === 0, tail = i === NCAR - 1;
+        const nose = k(14);
+        const shape = head
+          ? `M ${-L / 2} ${-Wd / 2} H ${L / 2 - nose} C ${L / 2 - k(3)} ${-Wd / 2} ${L / 2} ${-Wd * 0.3} ${L / 2} 0 C ${L / 2} ${Wd * 0.3} ${L / 2 - k(3)} ${Wd / 2} ${L / 2 - nose} ${Wd / 2} H ${-L / 2} Z`
+          : tail
+          ? `M ${L / 2} ${-Wd / 2} H ${-L / 2 + nose} C ${-L / 2 + k(3)} ${-Wd / 2} ${-L / 2} ${-Wd * 0.3} ${-L / 2} 0 C ${-L / 2} ${Wd * 0.3} ${-L / 2 + k(3)} ${Wd / 2} ${-L / 2 + nose} ${Wd / 2} H ${L / 2} Z`
+          : `M ${-L / 2} ${-Wd / 2} H ${L / 2} V ${Wd / 2} H ${-L / 2} Z`;
         return (
           <g key={i} transform={`translate(${x} ${y}) rotate(${a})`}>
-            {/* bóng đổ */}
-            <rect x={-L / 2 + 3 * sw} y={-Wd / 2 + 5 * sw} width={L} height={Wd} rx={Wd / 2.6} fill="rgba(0,0,0,0.45)" />
-            {/* thân toa, toa đầu có mũi vát */}
-            {lead
-              ? <path d={`M ${-L / 2} ${-Wd / 2} H ${L / 2 - Wd * 0.7} Q ${L / 2 + Wd * 0.35} 0 ${L / 2 - Wd * 0.7} ${Wd / 2} H ${-L / 2} Z`} fill={body} stroke="#1B2A24" strokeWidth={2.5 * sw} />
-              : <rect x={-L / 2} y={-Wd / 2} width={L} height={Wd} rx={4 * sw} fill={body} stroke="#1B2A24" strokeWidth={2.5 * sw} />}
-            {/* sọc màu tuyến */}
-            <rect x={-L / 2 + 3 * sw} y={-4 * sw} width={L - (lead ? Wd * 0.9 : 8 * sw)} height={8 * sw} fill={stripe} />
-            {/* cửa sổ mái */}
-            {[-0.32, -0.08, 0.16].map((k, j) => (
-              <rect key={j} x={L * k - 8 * sw} y={-Wd / 2 + 5 * sw} width={16 * sw} height={7 * sw} rx={1.5 * sw} fill="#2D4A5A" />
+            {head && <path d={`M ${L / 2} ${-k(4)} L ${L / 2 + k(60)} ${-k(16)} L ${L / 2 + k(60)} ${k(16)} L ${L / 2} ${k(4)} Z`} fill="url(#tBeam)" />}
+            <path d={shape} fill="url(#tBody)" stroke="#3A4246" strokeWidth={k(0.8)} />
+            {/* dải cửa sổ hai bên (thấy mép khi nhìn nghiêng nhẹ) */}
+            <rect x={-L / 2 + k(head ? 4 : 5)} y={Wd / 2 - k(3.2)} width={L - k(head || tail ? 18 : 10)} height={k(2.2)} fill="url(#tGlass)" />
+            <rect x={-L / 2 + k(tail ? 14 : 5)} y={-Wd / 2 + k(1)} width={L - k(head || tail ? 18 : 10)} height={k(1.6)} fill="#5E686D" opacity={0.7} />
+            {/* sọc nhận diện mảnh dọc thân */}
+            <rect x={-L / 2 + k(tail ? 12 : 2)} y={Wd / 2 - k(5)} width={L - k(head || tail ? 14 : 4)} height={k(1.3)} fill={accent} opacity={0.9} />
+            {/* thiết bị trên mái: điều hoà 2 cụm + bộ lấy điện */}
+            {[-0.27, 0.22].map((p, j) => (
+              <rect key={j} x={L * p - k(11)} y={-k(5.5)} width={k(22)} height={k(11)} rx={k(1.5)} fill="url(#tRoofBox)" stroke="#6B7479" strokeWidth={k(0.6)} />
             ))}
-            {[-0.32, -0.08, 0.16].map((k, j) => (
-              <rect key={"b" + j} x={L * k - 8 * sw} y={Wd / 2 - 12 * sw} width={16 * sw} height={7 * sw} rx={1.5 * sw} fill="#2D4A5A" />
-            ))}
-            {/* kính lái + đèn pha */}
-            {lead && <>
-              <path d={`M ${L / 2 - Wd * 0.62} ${-Wd * 0.32} Q ${L / 2 + Wd * 0.05} 0 ${L / 2 - Wd * 0.62} ${Wd * 0.32} Z`} fill="#1E3440" />
-              <circle cx={L / 2 + 4 * sw} cy={0} r={18 * sw} fill={stripe} opacity={0.4 * blink} />
-            </>}
+            {[-0.27, 0.22].map((p, j) => [-6, -2, 2, 6].map((q) => (
+              <line key={`${j}${q}`} x1={L * p + k(q)} y1={-k(4)} x2={L * p + k(q)} y2={k(4)} stroke="#7D868B" strokeWidth={k(0.6)} />
+            )))}
+            <line x1={-L / 2 + k(1)} y1={-Wd / 2 + k(1)} x2={-L / 2 + k(1)} y2={Wd / 2 - k(1)} stroke="#2A3135" strokeWidth={k(1.2)} />
+            {/* kính lái */}
+            {head && <path d={`M ${L / 2 - k(9)} ${-Wd * 0.36} C ${L / 2 - k(2.5)} ${-Wd * 0.3} ${L / 2 - k(1.2)} ${-Wd * 0.14} ${L / 2 - k(1.2)} 0 C ${L / 2 - k(1.2)} ${Wd * 0.14} ${L / 2 - k(2.5)} ${Wd * 0.3} ${L / 2 - k(9)} ${Wd * 0.36} Z`} fill="url(#tGlass)" />}
+            {head && <path d={`M ${L / 2 - k(8)} ${-Wd * 0.28} C ${L / 2 - k(4)} ${-Wd * 0.2} ${L / 2 - k(3)} ${-Wd * 0.1} ${L / 2 - k(3)} ${-Wd * 0.02}`} stroke="#9FC4D6" strokeOpacity={0.6} strokeWidth={k(0.8)} fill="none" />}
           </g>
         );
       })}
     </g>
   );
+};
+
+/* ---------- nét tuyến kiểu bản đồ hạ tầng ---------- */
+const RouteLine: React.FC<{ d: string; sw: number; color: string; under?: boolean; faint?: boolean }> = ({ d, sw, color, under, faint }) => {
+  if (!d) return null;
+  const j = { fill: "none", strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+  if (faint) return <>
+    <path d={d} {...j} stroke="#0B1410" strokeOpacity={0.7} strokeWidth={8 * sw} />
+    <path d={d} {...j} stroke={color} strokeOpacity={0.8} strokeWidth={3.5 * sw} strokeDasharray={under ? `${9 * sw} ${6 * sw}` : undefined} />
+  </>;
+  return <>
+    {/* quầng sáng */}
+    <path d={d} {...j} stroke={color} strokeOpacity={under ? 0.35 : 0.45} strokeWidth={22 * sw} filter="url(#lineGlow)" />
+    {/* viền tối tách khỏi nền */}
+    <path d={d} {...j} stroke="#0B1410" strokeOpacity={0.9} strokeWidth={11 * sw} />
+    {under ? <>
+      {/* đi ngầm: ống hầm 2 vách + tim tuyến chấm */}
+      <path d={d} {...j} stroke={color} strokeWidth={8 * sw} />
+      <path d={d} {...j} stroke="#0B1410" strokeWidth={4 * sw} />
+      <path d={d} {...j} stroke={color} strokeOpacity={0.9} strokeWidth={1.6 * sw} strokeDasharray={`${6 * sw} ${5 * sw}`} strokeLinecap="butt" />
+    </> : <>
+      {/* trên cao: dải liền + vệt sáng giữa */}
+      <path d={d} {...j} stroke={color} strokeWidth={7 * sw} />
+      <path d={d} {...j} stroke="#FFFFFF" strokeOpacity={0.55} strokeWidth={1.4 * sw} />
+    </>}
+  </>;
 };
 
 /* ---------- kiểm tra vùng an toàn ---------- */
@@ -201,22 +255,22 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
       <div style={{ position: "absolute", left: 0, top: 0, width: 2816, height: 4096, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${cam.s})` }}>
         <Img src={staticFile("cbds_metro_tdm/sat.jpg")} style={{ width: 2816, height: 4096, filter: "saturate(0.85) brightness(0.8)" }} />
         <svg width={2816} height={4096} style={{ position: "absolute", left: 0, top: 0 }}>
-          {/* tuyến nền mờ */}
-          <path d={fullPath(0, UNDER_FROM)} stroke={GOLD} strokeOpacity={0.45} strokeWidth={10 * sw} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-          <path d={fullPath(UNDER_FROM, ROUTE.length - 1)} stroke={CYAN} strokeOpacity={0.45} strokeWidth={10 * sw} strokeDasharray={`${22 * sw} ${14 * sw}`} fill="none" strokeLinejoin="round" />
-          {/* đoạn tàu đã đi qua */}
-          {showTrain && <>
-            <path d={pathTo(trainD, 0, UNDER_FROM)} stroke={GOLD} strokeWidth={14 * sw} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-            <path d={pathTo(trainD, UNDER_FROM)} stroke={CYAN} strokeWidth={14 * sw} strokeDasharray={`${24 * sw} ${12 * sw}`} fill="none" strokeLinejoin="round" />
-          </>}
-          {!showTrain && <>
-            <path d={fullPath(0, UNDER_FROM)} stroke={GOLD} strokeWidth={14 * sw} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-            <path d={fullPath(UNDER_FROM, ROUTE.length - 1)} stroke={CYAN} strokeWidth={14 * sw} strokeDasharray={`${24 * sw} ${12 * sw}`} fill="none" strokeLinejoin="round" />
-          </>}
-          {/* ga */}
-          {STATIONS.map((k) => (
-            <circle key={k} cx={P[k][0]} cy={P[k][1]} r={11 * sw} fill={ROUTE.indexOf(k) >= UNDER_FROM && k !== "C10" ? CYAN : GOLD} stroke={DARK} strokeWidth={4 * sw} />
-          ))}
+          <TrainDefs />
+          {/* tuyến phía trước (chưa chạy tới): mảnh, mờ */}
+          <RouteLine d={fullPath(0, UNDER_FROM)} sw={sw} color={GOLD} faint />
+          <RouteLine d={fullPath(UNDER_FROM, ROUTE.length - 1)} sw={sw} color={CYAN} under faint />
+          {/* tuyến đã chạy qua / toàn tuyến */}
+          <RouteLine d={showTrain ? pathTo(trainD, 0, UNDER_FROM) : fullPath(0, UNDER_FROM)} sw={sw} color={GOLD} />
+          <RouteLine d={showTrain ? pathTo(trainD, UNDER_FROM) : fullPath(UNDER_FROM, ROUTE.length - 1)} sw={sw} color={CYAN} under />
+          {/* ga: kiểu bản đồ giao thông */}
+          {STATIONS.map((k) => {
+            const c = ROUTE.indexOf(k) >= UNDER_FROM && k !== "C10" ? CYAN : GOLD;
+            return <g key={k}>
+              <circle cx={P[k][0]} cy={P[k][1]} r={9 * sw} fill="#0B1410" opacity={0.85} />
+              <circle cx={P[k][0]} cy={P[k][1]} r={6.5 * sw} fill={c} />
+              <circle cx={P[k][0]} cy={P[k][1]} r={3.6 * sw} fill="#FFFFFF" />
+            </g>;
+          })}
           {/* depot */}
           {beat.k === "depot" && <circle cx={P.C14[0] - 40} cy={P.C14[1] - 10} r={(70 + 10 * Math.sin(lf / 6)) } fill="rgba(244,197,66,0.18)" stroke={GOLD} strokeWidth={4 * sw} strokeDasharray={`${10 * sw} ${8 * sw}`} />}
           {/* ga đang nói */}
@@ -228,7 +282,7 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
             </>;
           })()}
           {/* tàu */}
-          <MetroTrain d={bi < 2 ? 3 * CAR * sw : trainD} sw={sw} f={f} />
+          <MetroTrain d={bi < 2 ? NCAR * CAR * sw : trainD} sw={sw} />
         </svg>
       </div>
       {/* tối trên/dưới cho chữ */}
@@ -237,7 +291,7 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
       {/* chú giải trên cao / ngầm */}
       <div style={{ position: "absolute", left: 108, top: 170, display: "flex", gap: 26, fontFamily: F, fontWeight: 700, fontSize: 26, color: WHITE, textShadow: shadow }}>
         <span><span style={{ display: "inline-block", width: 40, height: 8, background: GOLD, verticalAlign: "middle", marginRight: 10 }} />Trên cao</span>
-        <span><span style={{ display: "inline-block", width: 40, height: 8, background: `repeating-linear-gradient(90deg, ${CYAN} 0 12px, transparent 12px 18px)`, verticalAlign: "middle", marginRight: 10 }} />Đi ngầm</span>
+        <span><span style={{ display: "inline-block", width: 40, height: 10, boxSizing: "border-box", border: `3px solid ${CYAN}`, background: "#0B1410", borderRadius: 3, verticalAlign: "middle", marginRight: 10 }} />Đi ngầm</span>
       </div>
 
       {/* tiêu đề lớn */}
