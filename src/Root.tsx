@@ -42,6 +42,7 @@ import { KineticOpenDemo, KOD_FRAMES } from "./compositions/KineticOpenDemo";
 import { GSLThumbMatBang } from "./compositions/GSLThumbMatBang";
 import { GSLThumbChinhSach } from "./compositions/GSLThumbChinhSach";
 import { GSLThumbSoHong } from "./compositions/GSLThumbSoHong";
+import { CBDSThumbMetro } from "./compositions/CBDSThumbMetro";
 import { GSLMatBang, MB_FRAMES } from "./compositions/GSLMatBang";
 import { GSLBangTinh2PN, GSLBangTinhUnitCheck, BT2PN_FRAMES } from "./compositions/GSLBangTinh2PN";
 import { GSLMap3DVertical, MAP3D_FRAMES } from "./compositions/GSLMap3DVertical";
@@ -248,6 +249,8 @@ export const Root: React.FC = () => {
       <Composition id="BanGiao2PN" component={BanGiaoTour} durationInFrames={bangiaoFrames("2pn")} fps={30} width={3840} height={2160} defaultProps={{ unit: "2pn" }} />
       <Composition id="BanGiaoThumb" component={BanGiaoThumb} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ unit: "1pn" }} />
       <Composition id="BanGiaoCoverV" component={BanGiaoCoverV} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ unit: "1pn" }} />
+      <Composition id="CBDSThumbMetro" component={CBDSThumbMetro} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbMetroYT" component={CBDSThumbMetro} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
       <Composition id="CBDSTuyenTDM" component={CBDSTuyen} durationInFrames={CBDS_TUYEN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSMetro2" component={CBDSMetro} durationInFrames={cbdsFrames(METRO2)} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="GSLCachTT" component={GSLCachTT} durationInFrames={GSL_CACHTT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />

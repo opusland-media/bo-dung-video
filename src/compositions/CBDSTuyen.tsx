@@ -259,7 +259,7 @@ const Rich: React.FC<{ t: string; hi?: string }> = ({ t, hi = GOLD }) => (
 const shadow = "0 2px 4px rgba(0,0,0,0.8), 0 4px 22px rgba(0,0,0,0.6)";
 
 /* ---------- gốc ---------- */
-export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ safeCheck = false, sfx = true }) => {
+export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false }) => {
   const f = useCurrentFrame();
   useSafeCheck(safeCheck, f);
   // câu hiện tại
@@ -338,6 +338,7 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
           <MetroTrain d={bi < 2 ? NCAR * CAR * sw : trainD} sw={sw} />
         </svg>
       </div>
+      {!bare && <>
       {/* tối trên/dưới cho chữ */}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.15) 30%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.2) 70%, rgba(0,0,0,0.7) 100%)" }} />
 
@@ -407,13 +408,14 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
         </div>
       )}
 
+      </>}
       {/* ghi nguồn */}
-      <div style={{ position: "absolute", left: 108, top: 1712, width: 864, fontFamily: F, fontWeight: 500, fontSize: 18, lineHeight: 1.35, color: "rgba(255,255,255,0.75)" }}>
+      {!noCredit && <div style={{ position: "absolute", left: 108, top: bare ? 1726 : 1712, width: 864, fontFamily: F, fontWeight: 500, fontSize: bare ? 15 : 18, lineHeight: 1.35, color: "rgba(255,255,255,0.75)" }}>
         Ảnh vệ tinh: Sentinel-2 cloudless 2016 by EOX (Copernicus Sentinel data 2016) · Hướng tuyến minh hoạ theo phương án Ban QLĐSĐT TP.HCM, 10/2026
-      </div>
+      </div>}
 
-      <Audio src={staticFile("cbds_metro_tdm/voice.wav")} />
-      {sfx && BEATS.map((b, i) => (
+      {!bare && <Audio src={staticFile("cbds_metro_tdm/voice.wav")} />}
+      {sfx && !bare && BEATS.map((b, i) => (
         <Sequence key={b.k} from={Math.max(0, startOf(b.k) - (i > 0 && (b.cam === WIDE || b.k === "c0") ? 6 : 0))} durationInFrames={40}>
           <Audio src={staticFile(`audio/cs_cut/${i === 0 ? "hit" : b.cam === WIDE || b.k === "c0" ? "swoosh" : b.cards ? "snap" : "tick"}.wav`)} volume={0.6} />
         </Sequence>
