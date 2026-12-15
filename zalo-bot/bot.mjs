@@ -9,7 +9,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 
-const PORT = Number(process.env.PORT || 8787);
+const PORT = Number(process.env.PORT || 80);
 const NOTIFY_TOKEN = process.env.NOTIFY_TOKEN || "";
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 const MAX_PER_DAY = Number(process.env.MAX_REPLIES_PER_DAY || 200);
