@@ -88,6 +88,16 @@ api.listener.on("message", async (m) => {
       config.notifyGroups = config.notifyGroups.filter((g) => g !== m.threadId); saveConfig(config);
       return reply(m, "Đã huỷ nhận thông báo cho nhóm này ạ.");
     }
+    // Quyền dạy bot: chỉ chủ bot (người đầu tiên nhắn "nhận quyền dạy bot"; ghi trong data/config.json).
+    const isOwner = config.owner && String(m.data.uidFrom) === String(config.owner);
+    if (/^nhận quyền dạy bot/i.test(qn)) {
+      if (!config.owner) { config.owner = String(m.data.uidFrom); config.ownerName = who; saveConfig(config); return reply(m, `Dạ từ giờ chỉ anh ${who} dạy được em ạ.`); }
+      return reply(m, isOwner ? "Dạ anh đang là người dạy em rồi ạ." : `Dạ quyền dạy em thuộc về anh ${config.ownerName || "chủ bot"} rồi ạ.`);
+    }
+    const isTeach = /^(ghi nhớ|ghi nho|nhớ giúp|nhớ nè)\b/i.test(q) || /^(quên|xoá|xóa) (ghi nhớ|điều) /i.test(qn);
+    if (isTeach && !isOwner) {
+      return reply(m, config.owner ? `Dạ chỉ anh ${config.ownerName || "chủ bot"} mới dạy được em ạ.` : `Dạ chưa ai có quyền dạy em. Chủ bot nhắn "nhận quyền dạy bot" trước nhé.`);
+    }
     const note = q.match(/^(ghi nhớ|ghi nho|nhớ giúp|nhớ nè)\s*[:：,-]?\s*([\s\S]+)/i);
     if (note && note[2].trim().length > 3) {
       addNote(who, note[2]);
@@ -98,7 +108,7 @@ api.listener.on("message", async (m) => {
       return reply(m, gone ? `Dạ em đã quên: ${gone.replace(/^- \([^)]*\) /, "")}` : "Dạ em chưa ghi nhớ gì ạ.");
     }
     if (qn === "help" || qn === "hướng dẫn") {
-      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp.\nLệnh:\n- "ghi nhớ: <thông tin>" để dạy em điều mới\n- "quên điều vừa rồi" để xoá ghi nhớ mới nhất\n- "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày`);
+      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp.\nLệnh:\n- "ghi nhớ: <thông tin>" để dạy em điều mới (chỉ chủ bot)\n- "quên điều vừa rồi" để xoá ghi nhớ mới nhất (chỉ chủ bot)\n- "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày`);
     }
     if (!canAnswer) return reply(m, "Em chưa được bật chức năng trả lời câu hỏi ạ.");
 
