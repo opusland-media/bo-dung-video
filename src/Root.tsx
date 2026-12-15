@@ -43,6 +43,7 @@ import { GSLThumbMatBang } from "./compositions/GSLThumbMatBang";
 import { GSLThumbChinhSach } from "./compositions/GSLThumbChinhSach";
 import { GSLThumbSoHong } from "./compositions/GSLThumbSoHong";
 import { CBDSThumbMetro } from "./compositions/CBDSThumbMetro";
+import { CBDSThumbVd3 } from "./compositions/CBDSThumbVd3";
 import { GSLMatBang, MB_FRAMES } from "./compositions/GSLMatBang";
 import { GSLBangTinh2PN, GSLBangTinhUnitCheck, BT2PN_FRAMES } from "./compositions/GSLBangTinh2PN";
 import { GSLMap3DVertical, MAP3D_FRAMES } from "./compositions/GSLMap3DVertical";
@@ -51,6 +52,7 @@ import { VOICE_WORDS, VOICE_END } from "./compositions/GSLCSVoice";
 import { GSLCachTT, GSL_CACHTT_FRAMES } from "./compositions/GSLCachTT";
 import { CBDSMetro, METRO2, cbdsFrames } from "./compositions/CBDSMetro";
 import { CBDSTuyen, CBDS_TUYEN_FRAMES } from "./compositions/CBDSTuyen";
+import { CBDSVanhDai3, CBDS_VD3_FRAMES } from "./compositions/CBDSVanhDai3";
 import { VIDEO } from "./design/tokens";
 
 /**
@@ -251,7 +253,10 @@ export const Root: React.FC = () => {
       <Composition id="BanGiaoCoverV" component={BanGiaoCoverV} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ unit: "1pn" }} />
       <Composition id="CBDSThumbMetro" component={CBDSThumbMetro} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
       <Composition id="CBDSThumbMetroYT" component={CBDSThumbMetro} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSThumbVd3" component={CBDSThumbVd3} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbVd3YT" component={CBDSThumbVd3} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
       <Composition id="CBDSTuyenTDM" component={CBDSTuyen} durationInFrames={CBDS_TUYEN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSVanhDai3" component={CBDSVanhDai3} durationInFrames={CBDS_VD3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSMetro2" component={CBDSMetro} durationInFrames={cbdsFrames(METRO2)} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="GSLCachTT" component={GSLCachTT} durationInFrames={GSL_CACHTT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="GSLMapVertical" component={GSLMapVertical} durationInFrames={GSL_MAP_FRAMES} fps={30} width={1080} height={1920} />
