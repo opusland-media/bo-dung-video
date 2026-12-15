@@ -94,7 +94,7 @@ api.listener.on("message", async (m) => {
       if (!config.owner) { config.owner = String(m.data.uidFrom); config.ownerName = who; saveConfig(config); return reply(m, `Dạ từ giờ chỉ anh ${who} dạy được em ạ.`); }
       return reply(m, isOwner ? "Dạ anh đang là người dạy em rồi ạ." : `Dạ quyền dạy em thuộc về anh ${config.ownerName || "chủ bot"} rồi ạ.`);
     }
-    const isTeach = /^(ghi nhớ|ghi nho|nhớ giúp|nhớ nè)\b/i.test(q) || /^(quên|xoá|xóa) (ghi nhớ|điều) /i.test(qn);
+    const isTeach = /^(ghi nhớ|ghi nho|nhớ giúp|nhớ nè)(?=[\s:：,-]|$)/i.test(q) || /^(quên|xoá|xóa) (ghi nhớ|điều) /i.test(qn);
     if (isTeach && !isOwner) {
       return reply(m, config.owner ? `Dạ chỉ anh ${config.ownerName || "chủ bot"} mới dạy được em ạ.` : `Dạ chưa ai có quyền dạy em. Chủ bot nhắn "nhận quyền dạy bot" trước nhé.`);
     }
