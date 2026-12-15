@@ -25,3 +25,8 @@ Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thứ
 ```bash
 cd /opt/bdv && git pull && cd zalo-bot && npm ci --omit=dev && systemctl restart zalo-bot
 ```
+
+## Thêm kiến thức cho bot
+
+- **Nhanh, ngay trong nhóm Zalo**: tag bot và nhắn `ghi nhớ: <thông tin>`. Bot lưu vào `data/ghi-nho.md` trên VPS (không lên git) và dùng ngay. Nhắn `quên điều vừa rồi` để xoá ghi nhớ mới nhất.
+- **Tài liệu dài** (chính sách, bảng giá, FAQ dự án): thêm file `.md`/`.txt` vào `kien-thuc/`, đẩy lên git, rồi trên VPS chạy `cd /opt/bdv && git pull`. Bot tự nạp lại, không cần khởi động lại.

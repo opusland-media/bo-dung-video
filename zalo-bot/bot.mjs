@@ -6,7 +6,7 @@ import { Zalo, ThreadType } from "zca-js";
 import { imageSizeFromFile } from "image-size/fromFile";
 import http from "node:http";
 import fs from "node:fs";
-import { answer, canAnswer, PROVIDER, BOT_NAME, log } from "./tro-ly.mjs";
+import { answer, canAnswer, PROVIDER, BOT_NAME, log, addNote, forgetLastNote } from "./tro-ly.mjs";
 
 const PORT = Number(process.env.PORT || 80);
 const NOTIFY_TOKEN = process.env.NOTIFY_TOKEN || "";
@@ -88,8 +88,17 @@ api.listener.on("message", async (m) => {
       config.notifyGroups = config.notifyGroups.filter((g) => g !== m.threadId); saveConfig(config);
       return reply(m, "Đã huỷ nhận thông báo cho nhóm này ạ.");
     }
+    const note = q.match(/^(ghi nhớ|ghi nho|nhớ giúp|nhớ nè)\s*[:：,-]?\s*([\s\S]+)/i);
+    if (note && note[2].trim().length > 3) {
+      addNote(who, note[2]);
+      return reply(m, "Dạ em nhớ rồi ạ.");
+    }
+    if (/^(quên|xoá|xóa) (ghi nhớ|điều) (vừa rồi|mới nhất|cuối)/i.test(qn)) {
+      const gone = forgetLastNote();
+      return reply(m, gone ? `Dạ em đã quên: ${gone.replace(/^- \([^)]*\) /, "")}` : "Dạ em chưa ghi nhớ gì ạ.");
+    }
     if (qn === "help" || qn === "hướng dẫn") {
-      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp.\nLệnh: "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày.`);
+      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp.\nLệnh:\n- "ghi nhớ: <thông tin>" để dạy em điều mới\n- "quên điều vừa rồi" để xoá ghi nhớ mới nhất\n- "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày`);
     }
     if (!canAnswer) return reply(m, "Em chưa được bật chức năng trả lời câu hỏi ạ.");
 
