@@ -94,6 +94,49 @@ const pathTo = (d: number, fromIdx = 0, toIdx = ROUTE.length - 1): string => {
 };
 const fullPath = (a: number, b: number) => "M" + ROUTE.slice(a, b + 1).map((k) => P[k].join(" ")).join(" L");
 
+/* ---------- đoàn tàu metro (nhìn từ trên xuống) ---------- */
+const CAR = 108; // chiều dài 1 toa, px màn hình
+const angleAt = (d: number) => { const a = pointAt(d - 4), b = pointAt(d + 4); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; };
+const MetroTrain: React.FC<{ d: number; sw: number; f: number }> = ({ d, sw, f }) => {
+  const L = CAR * sw, Wd = 40 * sw, gap = 7 * sw;
+  const under = d > cum[UNDER_FROM];
+  const body = under ? "#E8FBFF" : "#FFFFFF", stripe = under ? CYAN : GOLD;
+  const cars = [0, 1, 2].map((i) => Math.max(0, d - i * (L + gap) - L / 2));
+  const blink = 0.6 + 0.4 * Math.sin(f / 4);
+  return (
+    <g>
+      {cars.map((c, i) => {
+        const [x, y] = pointAt(c), a = angleAt(c);
+        const lead = i === 0;
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${a})`}>
+            {/* bóng đổ */}
+            <rect x={-L / 2 + 3 * sw} y={-Wd / 2 + 5 * sw} width={L} height={Wd} rx={Wd / 2.6} fill="rgba(0,0,0,0.45)" />
+            {/* thân toa, toa đầu có mũi vát */}
+            {lead
+              ? <path d={`M ${-L / 2} ${-Wd / 2} H ${L / 2 - Wd * 0.7} Q ${L / 2 + Wd * 0.35} 0 ${L / 2 - Wd * 0.7} ${Wd / 2} H ${-L / 2} Z`} fill={body} stroke="#1B2A24" strokeWidth={2.5 * sw} />
+              : <rect x={-L / 2} y={-Wd / 2} width={L} height={Wd} rx={4 * sw} fill={body} stroke="#1B2A24" strokeWidth={2.5 * sw} />}
+            {/* sọc màu tuyến */}
+            <rect x={-L / 2 + 3 * sw} y={-4 * sw} width={L - (lead ? Wd * 0.9 : 8 * sw)} height={8 * sw} fill={stripe} />
+            {/* cửa sổ mái */}
+            {[-0.32, -0.08, 0.16].map((k, j) => (
+              <rect key={j} x={L * k - 8 * sw} y={-Wd / 2 + 5 * sw} width={16 * sw} height={7 * sw} rx={1.5 * sw} fill="#2D4A5A" />
+            ))}
+            {[-0.32, -0.08, 0.16].map((k, j) => (
+              <rect key={"b" + j} x={L * k - 8 * sw} y={Wd / 2 - 12 * sw} width={16 * sw} height={7 * sw} rx={1.5 * sw} fill="#2D4A5A" />
+            ))}
+            {/* kính lái + đèn pha */}
+            {lead && <>
+              <path d={`M ${L / 2 - Wd * 0.62} ${-Wd * 0.32} Q ${L / 2 + Wd * 0.05} 0 ${L / 2 - Wd * 0.62} ${Wd * 0.32} Z`} fill="#1E3440" />
+              <circle cx={L / 2 + 4 * sw} cy={0} r={18 * sw} fill={stripe} opacity={0.4 * blink} />
+            </>}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
 /* ---------- kiểm tra vùng an toàn ---------- */
 const useSafeCheck = (on: boolean, f: number) => {
   React.useEffect(() => {
@@ -185,7 +228,7 @@ export const CBDSTuyen: React.FC<{ safeCheck?: boolean; sfx?: boolean }> = ({ sa
             </>;
           })()}
           {/* tàu */}
-          {showTrain && (() => { const [x, y] = pointAt(trainD); return <circle cx={x} cy={y} r={13 * sw} fill={WHITE} stroke={trainD > cum[UNDER_FROM] ? CYAN : GOLD} strokeWidth={6 * sw} />; })()}
+          <MetroTrain d={bi < 2 ? 3 * CAR * sw : trainD} sw={sw} f={f} />
         </svg>
       </div>
       {/* tối trên/dưới cho chữ */}
