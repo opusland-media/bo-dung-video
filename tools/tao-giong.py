@@ -40,14 +40,23 @@ def words(pcm: np.ndarray):
 norm = lambda s: unicodedata.normalize("NFC", re.sub(r"[^\w\s]", "", s.lower())).strip()
 
 
+STYLE_WORDS = {"đọc", "bằng", "tiếng", "việt", "giọng", "dọng", "nam", "miền", "tự", "tin", "nhịp", "hơi", "nhanh", "như", "kênh", "tin", "tức", "hạ", "tầng"}
+
+
 def trim_style(pcm: np.ndarray, ws, script: str) -> np.ndarray:
-    """Cắt phần câu dặn bị đọc lẫn: tìm chỗ 3 chữ đầu kịch bản xuất hiện sau chữ "tiktok"/"tốc"."""
-    first = [norm(x) for x in script.split()[:3]]
+    """Cắt phần câu dặn bị đọc lẫn ở đầu.
+    Nhận diện: trong 15 chữ đầu có từ 5 chữ của câu dặn trở lên (whisper hay nghe sai "TikTok", nên không dựa vào chữ đó).
+    Chỗ cắt: khoảng lặng dài nhất (≥ 0,4 giây) trong 12 giây đầu, nằm sau chữ cuối cùng thuộc câu dặn."""
     toks = [norm(w[2]) for w in ws]
-    if not any(t in ("tiktok", "tíc", "tốc", "tầng") for t in toks[:30]):
+    first = [norm(x) for x in script.split()[:12]]
+    hits = [i for i, t in enumerate(toks[:15]) if t in STYLE_WORDS and t not in first[:3]]
+    if len(hits) < 5:
         return pcm  # không đọc câu dặn
-    for i in range(len(toks) - 2):
-        if toks[i] == first[0] and (toks[i + 1] == first[1] or toks[i + 2] == first[2]) and ws[i][0] > 1.0:
+    gaps = [(ws[i + 1][0] - ws[i][1], i + 1) for i in range(hits[-1], len(ws) - 1) if ws[i + 1][0] < 12]
+    gaps = [g for g in gaps if g[0] >= 0.4]
+    if gaps:
+        i = max(gaps)[1]
+        if True:
             start = ws[i][0]
             # lùi về chỗ lặng gần nhất (không cắt cụt chữ đầu)
             env = [np.sqrt(np.mean(pcm[int(t * SR):int((t + 0.02) * SR)].astype(float) ** 2)) for t in np.arange(max(0, start - 0.8), start, 0.02)]
@@ -98,7 +107,12 @@ def main():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--lam-mau":  # tạo giong-mau.json từ một file giọng đã duyệt
+    if len(sys.argv) == 4 and sys.argv[1] == "--cat-lai":  # chỉ cắt câu dặn trên file giọng có sẵn (không gọi TTS)
+        w = wave.open(sys.argv[2]); pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16); w.close()
+        out = trim_style(pcm, words(pcm), open(sys.argv[3], encoding="utf-8").read().strip())
+        w = wave.open(sys.argv[2], "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(out.tobytes()); w.close()
+        print(f"Còn {len(out) / SR:.1f}s")
+    elif len(sys.argv) == 4 and sys.argv[1] == "--lam-mau":  # tạo giong-mau.json từ một file giọng đã duyệt
         w = wave.open(sys.argv[2]); pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16)
         n = len(open(sys.argv[3], encoding="utf-8").read().split())
         ref = {"f0": round(pitch(pcm), 1), "rate": round(n / (len(pcm) / SR), 3), "nguon": sys.argv[2]}
