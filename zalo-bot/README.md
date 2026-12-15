@@ -1,0 +1,21 @@
+# Bot Zalo Chuyện BĐS
+
+Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thức `zca-js`; tài khoản có thể bị Zalo khoá, chỉ dùng tài khoản phụ).
+
+## Bot làm gì
+- Trong nhóm, ai **tag tên bot** kèm câu hỏi → bot trả lời bằng Claude, chỉ dựa trên tài liệu trong `kien-thuc/`.
+- Tag bot + **"đăng ký nhận thông báo"** → nhóm đó nhận thông báo video mới. **"huỷ nhận thông báo"** để tắt.
+- Máy dựng video gửi `POST /thong-bao` (header `x-token: <NOTIFY_TOKEN>`, body `{"text": "...", "image": "<url ảnh, tuỳ chọn>"}`) → bot gửi vào các nhóm đã đăng ký.
+- `GET /suc-khoe` → kiểm tra bot còn chạy.
+
+## Cài lên VPS (Ubuntu 22.04/24.04)
+1. Chép thư mục này lên VPS, ví dụ `/opt/zalo-bot`.
+2. `bash cai-dat.sh` (cài Node 22, thư viện, dịch vụ tự khởi động, tạo `.env` với mã NOTIFY_TOKEN ngẫu nhiên).
+3. Điền `ANTHROPIC_API_KEY` vào `.env` nếu muốn bot trả lời câu hỏi.
+4. `npm run dang-nhap` → mở `data/qr.png`, quét bằng Zalo tài khoản phụ.
+5. `systemctl start zalo-bot`, xem nhật ký: `journalctl -u zalo-bot -f`.
+
+## Lưu ý
+- Không mở Zalo Web của tài khoản bot ở nơi khác: Zalo chỉ cho một phiên web, bot sẽ bị ngắt.
+- Cập nhật kiến thức: thêm/sửa file `.md` trong `kien-thuc/`, bot tự nạp lại.
+- `data/` (phiên đăng nhập) và `.env` không được commit.

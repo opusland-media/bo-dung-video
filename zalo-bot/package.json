@@ -1,0 +1,17 @@
+{
+  "name": "chuyenbds-zalo-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bot Zalo cho nhóm Chuyện BĐS: trả lời khi được tag, báo video mới mỗi ngày",
+  "scripts": {
+    "dang-nhap": "node --env-file-if-exists=.env dang-nhap.mjs",
+    "start": "node --env-file-if-exists=.env bot.mjs"
+  },
+  "engines": { "node": ">=20.12" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.21.0",
+    "image-size": "2.3.0",
+    "zca-js": "2.4.0"
+  }
+}
