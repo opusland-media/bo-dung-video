@@ -3,7 +3,7 @@
 Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thức `zca-js`; tài khoản có thể bị Zalo khoá, chỉ dùng tài khoản phụ).
 
 ## Bot làm gì
-- Trong nhóm, ai **tag tên bot** kèm câu hỏi → bot trả lời bằng Gemini (miễn phí; đổi sang Claude được), chỉ dựa trên tài liệu trong `kien-thuc/`.
+- Trong nhóm, ai **tag tên bot** hoặc **trả lời vào tin của bot** → bot trả lời như một đồng nghiệp: hỏi gì cũng được, tự tra mạng khi cần tin mới, đọc được ảnh (gửi ảnh rồi tag bot). Số liệu dự án chỉ lấy từ tài liệu trong `kien-thuc/`. Dùng Gemini miễn phí (đổi sang Claude được). Logic trả lời ở `tro-ly.mjs`.
 - Tag bot + **"đăng ký nhận thông báo"** → nhóm đó nhận thông báo video mới. **"huỷ nhận thông báo"** để tắt.
 - Máy dựng video gửi `POST /thong-bao` (header `x-token: <NOTIFY_TOKEN>`, body `{"text": "...", "image": "<url ảnh, tuỳ chọn>"}`) → bot gửi vào các nhóm đã đăng ký.
 - `GET /suc-khoe` → kiểm tra bot còn chạy.
@@ -19,3 +19,9 @@ Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thứ
 - Không mở Zalo Web của tài khoản bot ở nơi khác: Zalo chỉ cho một phiên web, bot sẽ bị ngắt.
 - Cập nhật kiến thức: thêm/sửa file `.md` trong `kien-thuc/`, bot tự nạp lại.
 - `data/` (phiên đăng nhập) và `.env` không được commit.
+
+## Cập nhật bot lên bản mới
+
+```bash
+cd /opt/bdv && git pull && cd zalo-bot && npm ci --omit=dev && systemctl restart zalo-bot
+```
