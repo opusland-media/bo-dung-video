@@ -57,9 +57,17 @@ async function download(url) {
   const ct = r.headers.get("content-type") || "";
   return { mime: ct.startsWith("image/") ? ct.split(";")[0] : "image/jpeg", data };
 }
-const reply = async (m, msg) => {
-  remember(m.threadId, `${BOT_NAME} (em): ${msg}`);
-  return api.sendMessage({ msg, quote: m.data }, m.threadId, m.type);
+const reply = async (m, msg, files = []) => {
+  remember(m.threadId, `${BOT_NAME} (em): ${msg}${files.length ? " [kèm ảnh bảng tính]" : ""}`);
+  try {
+    return await api.sendMessage({ msg, quote: m.data, ...(files.length ? { attachments: files } : {}) }, m.threadId, m.type);
+  } catch (e) {
+    if (!files.length) throw e;
+    log("Gửi ảnh lỗi:", e?.message || e);
+    return api.sendMessage({ msg: `${msg}\n(Em tạo được bảng nhưng gửi ảnh bị lỗi, anh nhắn lại giúp em nhé.)`, quote: m.data }, m.threadId, m.type);
+  } finally {
+    for (const f of files) fs.rm(f, { force: true }, () => {});
+  }
 };
 
 api.listener.on("message", async (m) => {
@@ -121,7 +129,8 @@ api.listener.on("message", async (m) => {
     }
     if (!q && !image) return reply(m, `Dạ ${who} gọi em ạ? Cần gì cứ hỏi em nhé.`);
     try { await api.sendTypingEvent(m.threadId, m.type); } catch {}
-    await reply(m, await answer({ who, question: q, recent, image }));
+    const res = await answer({ who, question: q, recent, image });
+    await reply(m, res.text, res.files);
   } catch (e) {
     log("Lỗi xử lý tin nhắn:", e?.message || e);
   }
