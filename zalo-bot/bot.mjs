@@ -1,4 +1,4 @@
-// Bot Zalo nhóm nội bộ Chuyện BĐS — trợ lý như một nhân viên trong nhóm.
+// Bot Zalo nhóm nội bộ Opus Land — trợ lý như một nhân viên trong nhóm.
 // - Ai tag bot, hoặc trả lời (reply) vào tin của bot → bot trả lời (tra mạng khi cần, đọc được ảnh).
 // - "@bot đăng ký nhận thông báo" trong một nhóm → nhóm đó nhận thông báo video mới.
 // - POST http://<ip>:PORT/thong-bao (header x-token) → gửi thông báo vào các nhóm đã đăng ký.
@@ -199,11 +199,14 @@ http.createServer(async (req, res) => {
       // Kiến thức riêng (bảng giá, chính sách): chỉ lưu trên VPS ở data/kien-thuc/, không lên git.
       if (!NOTIFY_TOKEN || req.headers["x-token"] !== NOTIFY_TOKEN) return send(401, { ok: false, loi: "sai token" });
       fs.mkdirSync(KT_DIR, { recursive: true });
-      if (req.method === "GET") return send(200, { ok: true, tep: fs.readdirSync(KT_DIR).filter((f) => f.endsWith(".md")).map((f) => ({ ten: f, byte: fs.statSync(path.join(KT_DIR, f)).size })) });
+      if (req.method === "GET") return send(200, { ok: true, tep: fs.readdirSync(KT_DIR).filter((f) => /\.(md|json)$/.test(f)).map((f) => ({ ten: f, byte: fs.statSync(path.join(KT_DIR, f)).size })) });
       let body = ""; for await (const c of req) { body += c; if (body.length > 2e6) return send(413, { ok: false }); }
       const { ten, noi_dung } = JSON.parse(body || "{}");
-      const f = path.join(KT_DIR, `${slug(String(ten || ""))}.md`);
-      if (!slug(String(ten || ""))) return send(400, { ok: false, loi: "thiếu tên" });
+      const laJson = /\.json$/i.test(String(ten || ""));
+      const base = slug(String(ten || "").replace(/\.(json|md)$/i, ""));
+      if (!base) return send(400, { ok: false, loi: "thiếu tên" });
+      const f = path.join(KT_DIR, `${base}.${laJson ? "json" : "md"}`);
+      if (laJson && noi_dung) { try { JSON.parse(noi_dung); } catch { return send(400, { ok: false, loi: "JSON sai" }); } }
       if (!noi_dung) { fs.rmSync(f, { force: true }); reloadKnowledge(); return send(200, { ok: true, da_xoa: path.basename(f) }); }
       fs.writeFileSync(f, String(noi_dung));
       reloadKnowledge();

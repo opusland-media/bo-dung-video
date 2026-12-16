@@ -9,7 +9,8 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const FONTS = ["BeVietnamPro-Regular.ttf", "BeVietnamPro-Bold.ttf"].map((f) => path.join(DIR, "fonts", f));
 const NAVY = "#0D2446", GOLD = "#F2C230", INK = "#1B2433", LINE = "#D9DEE7", ZEBRA = "#F4F6FA";
 
-const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Font không có mũi tên "→" nên đổi thành ">"
+const esc = (s) => String(s ?? "").replace(/\s*[→⇒➜➔]\s*/g, " > ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // ước lượng bề rộng chữ (Be Vietnam Pro): chữ thường ~0,56em, in đậm ~0,6em
 const width = (s, size, bold) => [...String(s)].reduce((w, c) => w + (c === " " ? 0.28 : /[A-ZĐ0-9]/.test(c) ? 0.66 : /[.,:;|il!]/.test(c) ? 0.3 : 0.56), 0) * size * (bold ? 1.07 : 1);
 const isNum = (s) => /^[\s+\-−~≈]*[\d.,]+\s*(%|tỷ|triệu|tr|đ|vnđ|m²|m2|năm|tháng|lần)?[\s)]*$/i.test(String(s).trim());
@@ -76,7 +77,7 @@ export function veBangTinh({ tieu_de = "", cot = [], dong = [], ghi_chu = "" }) 
     y += wrap(ghi_chu, 22, TW, false).length * 32 + 8;
   }
   y += 16;
-  svg += `<text x="${M + TW}" y="${y + 6}" font-size="20" font-weight="700" fill="#9AA3B2" text-anchor="end">Chuyện BĐS</text>`;
+  svg += `<text x="${M + TW}" y="${y + 6}" font-size="20" font-weight="700" fill="#9AA3B2" text-anchor="end">Opus Land</text>`;
   const H = Math.round(y + M);
   const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Be Vietnam Pro"><rect width="100%" height="100%" fill="#fff"/>${svg}</svg>`;
   const png = new Resvg(doc, { font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: "Be Vietnam Pro" }, fitTo: { mode: "zoom", value: 1.5 } }).render().asPng();
