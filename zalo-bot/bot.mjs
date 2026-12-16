@@ -6,7 +6,8 @@ import { Zalo, ThreadType } from "zca-js";
 import { imageSizeFromFile } from "image-size/fromFile";
 import http from "node:http";
 import fs from "node:fs";
-import { answer, canAnswer, PROVIDER, BOT_NAME, log, addNote, forgetLastNote } from "./tro-ly.mjs";
+import path from "node:path";
+import { answer, canAnswer, PROVIDER, BOT_NAME, log, addNote, forgetLastNote, ANH_DIR, slug } from "./tro-ly.mjs";
 
 const PORT = Number(process.env.PORT || 80);
 const NOTIFY_TOKEN = process.env.NOTIFY_TOKEN || "";
@@ -58,7 +59,9 @@ async function download(url) {
   return { mime: ct.startsWith("image/") ? ct.split(";")[0] : "image/jpeg", data };
 }
 const reply = async (m, msg, files = []) => {
-  remember(m.threadId, `${BOT_NAME} (em): ${msg}${files.length ? " [kèm ảnh bảng tính]" : ""}`);
+  remember(m.threadId, `${BOT_NAME} (em): ${msg}${files.length ? " [kèm ảnh]" : ""}`);
+  const keep = files.filter((f) => f.keep).map((f) => f.path);
+  files = files.map((f) => (typeof f === "string" ? f : f.path));
   try {
     return await api.sendMessage({ msg, quote: m.data, ...(files.length ? { attachments: files } : {}) }, m.threadId, m.type);
   } catch (e) {
@@ -66,7 +69,7 @@ const reply = async (m, msg, files = []) => {
     log("Gửi ảnh lỗi:", e?.message || e);
     return api.sendMessage({ msg: `${msg}\n(Em tạo được bảng nhưng gửi ảnh bị lỗi, anh nhắn lại giúp em nhé.)`, quote: m.data }, m.threadId, m.type);
   } finally {
-    for (const f of files) fs.rm(f, { force: true }, () => {});
+    for (const f of files) if (!keep.includes(f)) fs.rm(f, { force: true }, () => {});
   }
 };
 
@@ -115,8 +118,23 @@ api.listener.on("message", async (m) => {
       const gone = forgetLastNote();
       return reply(m, gone ? `Dạ em đã quên: ${gone.replace(/^- \([^)]*\) /, "")}` : "Dạ em chưa ghi nhớ gì ạ.");
     }
+    const luu = q.match(/^(lưu|luu) ảnh dự án\s+(.+)/i);
+    if (luu) {
+      if (!isOwner) return reply(m, `Dạ chỉ anh ${config.ownerName || "chủ bot"} mới lưu ảnh dự án được ạ.`);
+      const li0 = lastImage.get(key);
+      const u = quotedImage(m) || (li0 && Date.now() - li0.ts < 600000 ? li0.url : null);
+      if (!u) return reply(m, "Dạ anh gửi ảnh vào nhóm trước (hoặc trả lời vào ảnh) rồi nhắn lệnh này giúp em ạ.");
+      try {
+        const im = await download(u);
+        const d = path.join(ANH_DIR, slug(luu[2]));
+        fs.mkdirSync(d, { recursive: true });
+        fs.writeFileSync(path.join(d, `${Date.now()}.${im.mime.includes("png") ? "png" : "jpg"}`), im.data);
+        lastImage.delete(key);
+        return reply(m, `Dạ em lưu ảnh cho dự án ${luu[2].trim()} rồi (có ${fs.readdirSync(d).length} ảnh). Ai hỏi ảnh dự án này em gửi ảnh anh lưu.`);
+      } catch (e) { return reply(m, `Dạ em chưa lưu được ảnh: ${e?.message || e}`); }
+    }
     if (qn === "help" || qn === "hướng dẫn") {
-      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp.\nLệnh:\n- "ghi nhớ: <thông tin>" để dạy em điều mới (chỉ chủ bot)\n- "quên điều vừa rồi" để xoá ghi nhớ mới nhất (chỉ chủ bot)\n- "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày`);
+      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp.\nLệnh:\n- "ghi nhớ: <thông tin>" để dạy em điều mới (chỉ chủ bot)\n- gửi ảnh rồi tag em "lưu ảnh dự án <tên>" để em lưu ảnh phối cảnh (chỉ chủ bot)\n- "quên điều vừa rồi" để xoá ghi nhớ mới nhất (chỉ chủ bot)\n- "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày`);
     }
     if (!canAnswer) return reply(m, "Em chưa được bật chức năng trả lời câu hỏi ạ.");
 

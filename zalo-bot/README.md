@@ -5,6 +5,8 @@ Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thứ
 ## Bot làm gì
 - Trong nhóm, ai **tag tên bot** hoặc **trả lời vào tin của bot** → bot trả lời như một đồng nghiệp: hỏi gì cũng được, tự tra mạng khi cần tin mới, đọc được ảnh (gửi ảnh rồi tag bot). Số liệu dự án chỉ lấy từ tài liệu trong `kien-thuc/`. Dùng Gemini miễn phí (đổi sang Claude được). Logic trả lời ở `tro-ly.mjs`.
 - **Ảnh bảng tính**: nhờ bot làm bảng (trả góp, so sánh chi phí, bảng giá…) → bot gửi ảnh PNG ngay trong câu trả lời. Bảng trả góp do code tính chính xác (`lichTraGop` trong `tro-ly.mjs`), phép tính khác dùng công cụ máy tính `tinh`. Vẽ bằng `bang-tinh.mjs` (resvg + font Be Vietnam Pro trong `fonts/`, giấy phép OFL).
+- **Ảnh dự án**: hỏi ảnh phối cảnh dự án → bot gửi ảnh chủ bot lưu sẵn (gửi ảnh vào nhóm rồi tag bot "lưu ảnh dự án <tên>", lưu ở `data/anh-du-an/`), không có thì tìm trên mạng qua Tavily (cần `TAVILY_API_KEY`), ghi nguồn.
+- **Tavily** (tra mạng có nội dung chi tiết + tìm ảnh): đăng ký miễn phí ở app.tavily.com, thêm `TAVILY_API_KEY=tvly-...` vào `.env`, rồi `systemctl restart zalo-bot`.
 - Bot không làm được (ảnh minh hoạ, file Excel, nhắn sau…) thì nói thẳng là chưa làm được, không hứa hẹn.
 - Tag bot + **"đăng ký nhận thông báo"** → nhóm đó nhận thông báo video mới. **"huỷ nhận thông báo"** để tắt.
 - Máy dựng video gửi `POST /thong-bao` (header `x-token: <NOTIFY_TOKEN>`, body `{"text": "...", "image": "<url ảnh, tuỳ chọn>"}`) → bot gửi vào các nhóm đã đăng ký.
