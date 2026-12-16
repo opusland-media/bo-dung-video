@@ -1,6 +1,6 @@
 # Kịch bản 02: Metro số 1 kéo dài lên Thành phố mới Bình Dương
 
-Trạng thái: lịch 6h tự làm ngày 16/12/2026, video `CBDSMetro1KD` chờ anh Hoàng duyệt.
+Trạng thái: anh Hoàng duyệt, đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795).
 Lời đọc: `02-metro-1-keo-dai.loi-doc.txt` (khoảng 70 giây, giọng chuẩn Vành đai 3).
 
 | Nhịp | Nội dung | Hình |
