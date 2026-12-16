@@ -126,33 +126,73 @@ function anhLuuSan(ten) {
   const d = fs.readdirSync(ANH_DIR).find((x) => x.includes(k) || k.includes(x));
   return d ? fs.readdirSync(path.join(ANH_DIR, d)).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).slice(0, 4).map((f) => path.join(ANH_DIR, d, f)) : [];
 }
-async function anhTrenMang(ten) {
-  if (!TAVILY_KEY) return { files: [], nguon: [] };
+async function tavilyImages(query) {
   const r = await fetch("https://api.tavily.com/search", {
     method: "POST", signal: AbortSignal.timeout(25000),
     headers: { "content-type": "application/json", authorization: `Bearer ${TAVILY_KEY}` },
-    body: JSON.stringify({ query: `${ten} phối cảnh dự án`, max_results: 5, include_images: true, include_image_descriptions: true }),
+    body: JSON.stringify({ query, max_results: 8, include_images: true, include_image_descriptions: true }),
   });
   if (!r.ok) throw new Error(`Tavily ${r.status}`);
-  const j = await r.json();
+  return ((await r.json()).images || []).map((x) => (typeof x === "string" ? { url: x, description: "" } : x));
+}
+
+// Gemini xem ảnh: "render" (phối cảnh 3D), "thuc_te" (ảnh chụp thật: công trường, toà nhà đã xây, nhà mẫu), "khac".
+async function phanLoaiAnh(list) {
+  const parts = [{ text: `Có ${list.length} ảnh, đánh số từ 0. Với mỗi ảnh, xác định loại: "render" nếu là ảnh phối cảnh dựng 3D/minh hoạ (trời quá đẹp, cây cảnh hoàn hảo, ánh sáng giả lập, không có dấu vết thi công), "thuc_te" nếu là ẢNH CHỤP THẬT (công trường đang xây, cần cẩu, giàn giáo, toà nhà thật, ảnh flycam thật, nhà mẫu chụp thật), "khac" nếu là sơ đồ, mặt bằng, banner chữ, logo. Trả về JSON mảng dạng [{"i":0,"loai":"render"}].` }];
+  for (const x of list) parts.push({ inline_data: { mime_type: x.mime, data: x.buf.toString("base64") } });
+  for (const model of GEMINI_MODELS) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", signal: AbortSignal.timeout(40000),
+        headers: { "content-type": "application/json", "x-goog-api-key": GEMINI_KEY },
+        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json" } }),
+      });
+      const j = await r.json();
+      const t = j.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("");
+      if (r.ok && t) { const a = JSON.parse(t); return list.map((_, i) => (a.find((x) => x.i === i) || {}).loai || "khac"); }
+    } catch (e) { log("Phân loại ảnh lỗi:", model, e?.message || e); }
+  }
+  return null;
+}
+
+async function anhTrenMang(ten, loai = "phoi_canh") {
+  if (!TAVILY_KEY) return { files: [], nguon: [] };
+  const thang = new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", month: "numeric", year: "numeric" });
+  const queries = loai === "thuc_te"
+    ? [`${ten} tiến độ xây dựng thực tế ${thang}`, `${ten} hình ảnh thực tế công trường`]
+    : [`${ten} phối cảnh dự án`];
+  let found = [];
+  for (const q of queries) { try { found.push(...await tavilyImages(q)); } catch (e) { log("Tavily ảnh lỗi:", e?.message || e); } }
   const key = slug(ten).split("-").filter((w) => w.length > 2);
-  const imgs = (j.images || []).map((x) => (typeof x === "string" ? { url: x, description: "" } : x))
+  const seen = new Set();
+  const imgs = found.filter((x) => !seen.has(x.url) && seen.add(x.url))
     // giữ ảnh có mô tả/đường dẫn nhắc tới tên dự án
     .filter((x) => { const t = slug(`${x.url} ${x.description || ""}`); return key.filter((w) => t.includes(w)).length >= Math.min(2, key.length); });
-  const files = [], nguon = [];
-  fs.mkdirSync("data/anh", { recursive: true });
+  // tải tối đa 8 ảnh ứng viên
+  const cand = [];
   for (const im of imgs) {
-    if (files.length >= 3) break;
+    if (cand.length >= 8) break;
     try {
       const res = await fetch(im.url, { signal: AbortSignal.timeout(15000), headers: { "user-agent": UA } });
-      const ct = res.headers.get("content-type") || "";
+      const ct = (res.headers.get("content-type") || "").split(";")[0];
       const buf = Buffer.from(await res.arrayBuffer());
-      if (!res.ok || !/^image\/(jpeg|png|webp)/.test(ct) || buf.length < 20000 || buf.length > 8e6) continue;
-      const f = path.resolve(`data/anh/web-${Date.now()}-${files.length}.${ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : "jpg"}`);
-      fs.writeFileSync(f, buf); files.push(f); nguon.push(new URL(im.url).hostname.replace(/^www\./, ""));
+      if (!res.ok || !/^image\/(jpeg|png|webp)$/.test(ct) || buf.length < 20000 || buf.length > 8e6) continue;
+      cand.push({ url: im.url, mime: ct, buf });
     } catch {}
   }
-  return { files, nguon };
+  if (!cand.length) return { files: [], nguon: [], loai, daXem: 0 };
+  // xem từng ảnh, chỉ giữ đúng loại cần
+  const loaiAnh = await phanLoaiAnh(cand);
+  if (!loaiAnh) return { files: [], nguon: [], loai, daXem: 0, loi: "không xem được ảnh để phân loại" };
+  const want = loai === "thuc_te" ? "thuc_te" : "render";
+  const pick = cand.filter((_, i) => loaiAnh[i] === want).slice(0, 3);
+  log(`Ảnh ${ten} (${loai}): ${cand.length} ứng viên → ${loaiAnh.join(",")} → giữ ${pick.length}`);
+  fs.mkdirSync("data/anh", { recursive: true });
+  const files = pick.map((x, i) => {
+    const f = path.resolve(`data/anh/web-${Date.now()}-${i}.${x.mime.includes("png") ? "png" : x.mime.includes("webp") ? "webp" : "jpg"}`);
+    fs.writeFileSync(f, x.buf); return f;
+  });
+  return { files, nguon: pick.map((x) => new URL(x.url).hostname.replace(/^www\./, "")), loai, daXem: cand.length };
 }
 
 /* ---------- Gemini ---------- */
@@ -177,8 +217,11 @@ const TOOLS = [{ functionDeclarations: [{
   }, required: ["so_tien", "lai_suat_nam", "so_nam", "cach_tra"] },
 }, {
   name: "gui_anh_du_an",
-  description: "Gửi ảnh phối cảnh / ảnh thực tế của một dự án bất động sản vào nhóm (ảnh gửi kèm câu trả lời). Dùng khi được nhờ gửi ảnh, phối cảnh, hình dự án.",
-  parameters: { type: "object", properties: { ten_du_an: { type: "string", description: "Tên dự án, ví dụ \"Setia Edenia\"" } }, required: ["ten_du_an"] },
+  description: "Gửi ảnh của một dự án bất động sản vào nhóm (ảnh gửi kèm câu trả lời). Ảnh được kiểm tra bằng mắt AI: chỉ gửi đúng loại yêu cầu.",
+  parameters: { type: "object", properties: {
+    ten_du_an: { type: "string", description: "Tên dự án, ví dụ \"Setia Edenia\"" },
+    loai_anh: { type: "string", enum: ["phoi_canh", "thuc_te"], description: "phoi_canh = ảnh phối cảnh dựng 3D; thuc_te = ảnh chụp thật: tiến độ xây dựng, công trường, toà nhà thực tế, nhà mẫu. Hỏi 'tiến độ', 'thực tế', 'công trường' thì dùng thuc_te." },
+  }, required: ["ten_du_an", "loai_anh"] },
 }, {
   name: "tinh",
   description: "Máy tính: tính chính xác một biểu thức số học. Hỗ trợ + - * / ( ) và ^ (luỹ thừa). Ví dụ: 2000000000*0.08/12 hoặc 2000000000*(0.08/12)*(1+0.08/12)^240/((1+0.08/12)^240-1)",
@@ -259,14 +302,16 @@ async function runTool(call, files) {
   if (call.name === "tinh") return tinh(a.bieu_thuc);
   if (call.name === "gui_anh_du_an") {
     const ten = String(a.ten_du_an || "").slice(0, 100);
-    const own = anhLuuSan(ten);
+    const loai = a.loai_anh === "thuc_te" ? "thuc_te" : "phoi_canh";
+    const ten_loai = loai === "thuc_te" ? "ảnh thực tế (tiến độ, công trường)" : "ảnh phối cảnh";
+    const own = loai === "phoi_canh" ? anhLuuSan(ten) : [];
     if (own.length) { files.push(...own.map((f) => ({ path: f, keep: true }))); return `Đã gửi kèm ${own.length} ảnh dự án do anh Hoàng lưu sẵn. Nhắn 1 câu ngắn.`; }
     if (!TAVILY_KEY) return "Không gửi được ảnh: chưa có ảnh lưu sẵn cho dự án này và bot chưa có khoá tìm ảnh trên mạng. Nói thật là em chưa có ảnh dự án này, gợi ý anh Hoàng gửi ảnh vào nhóm rồi nhắn \"lưu ảnh dự án <tên>\".";
     try {
-      const w = await anhTrenMang(ten);
-      if (!w.files.length) return "Không tìm được ảnh đúng dự án này trên mạng. Nói thật là em chưa tìm được ảnh, không đoán.";
+      const w = await anhTrenMang(ten, loai);
+      if (!w.files.length) return `KHÔNG gửi ảnh nào: đã tìm và xem ${w.daXem || 0} ảnh trên mạng nhưng không có ${ten_loai} đúng dự án ${ten}${w.loi ? " (" + w.loi + ")" : ""}. Nói thật với người hỏi là em chưa tìm được ${ten_loai}${loai === "thuc_te" ? ", ảnh trên mạng chủ yếu là phối cảnh; gợi ý hỏi chủ đầu tư hoặc đi chụp thực tế" : ""}. Không nói là đã gửi ảnh.`;
       files.push(...w.files);
-      return `Đã gửi kèm ${w.files.length} ảnh tìm trên mạng, nguồn: ${[...new Set(w.nguon)].join(", ")}. Nhắn 1 câu ngắn, ghi nguồn, nói đây là ảnh tham khảo từ báo/web, nên kiểm tra lại với chủ đầu tư.`;
+      return `Đã gửi kèm ${w.files.length} ${ten_loai} (đã kiểm tra bằng mắt AI), nguồn: ${[...new Set(w.nguon)].join(", ")}. Nhắn 1 câu ngắn, nói đúng loại ảnh là ${ten_loai}, ghi nguồn${loai === "thuc_te" ? ", và lưu ý không rõ ngày chụp nên tiến độ mới nhất cần hỏi chủ đầu tư" : ""}. Không gọi ảnh là loại khác.`;
     } catch (e) { log("Tìm ảnh lỗi:", e?.message || e); return "Tìm ảnh bị lỗi. Nói thật là em chưa lấy được ảnh lúc này."; }
   }
   if (call.name === "tao_anh_bang_tinh") {
