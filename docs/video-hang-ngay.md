@@ -13,7 +13,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 0 | Metro Bình Dương – Tao Đàn (mẫu) | đã đăng FB 15/12/2026 (facebook.com/reel/3051478758552435) |
 | 1 | Vành đai 3: đi qua đâu, khu nào hưởng lợi | đã đăng FB 15/12/2026 (facebook.com/reel/1152547970742043) |
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795) |
-| 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | |
+| 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã làm 17/12/2026, chờ duyệt |
 | 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | |
 | 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | |
 | 6 | Đường sắt Thủ Thiêm – Long Thành | |
