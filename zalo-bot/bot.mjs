@@ -133,8 +133,13 @@ api.listener.on("message", async (m) => {
         return reply(m, `Dạ em lưu ảnh cho dự án ${luu[2].trim()} rồi (có ${fs.readdirSync(d).length} ảnh). Ai hỏi ảnh dự án này em gửi ảnh anh lưu.`);
       } catch (e) { return reply(m, `Dạ em chưa lưu được ảnh: ${e?.message || e}`); }
     }
+    if (/^(việc|viec) chưa làm được/i.test(qn)) {
+      if (!isOwner) return reply(m, `Dạ mục này chỉ anh ${config.ownerName || "chủ bot"} xem được ạ.`);
+      let t = ""; try { t = fs.readFileSync("data/chua-lam-duoc.md", "utf8").trim(); } catch {}
+      return reply(m, t ? `Dạ các việc em chưa làm được gần đây:\n${t.split("\n").slice(-15).join("\n")}` : "Dạ chưa có việc nào em từ chối ạ.");
+    }
     if (qn === "help" || qn === "hướng dẫn") {
-      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp.\nLệnh:\n- "ghi nhớ: <thông tin>" để dạy em điều mới (chỉ chủ bot)\n- gửi ảnh rồi tag em "lưu ảnh dự án <tên>" để em lưu ảnh phối cảnh (chỉ chủ bot)\n- "quên điều vừa rồi" để xoá ghi nhớ mới nhất (chỉ chủ bot)\n- "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày`);
+      return reply(m, `Em là ${BOT_NAME}, trợ lý của nhóm mình. Mọi người tag em hoặc trả lời vào tin của em để hỏi bất cứ gì: dự án, pháp lý, vay vốn, tin tức (em tự tra mạng), nhờ soạn tin cho khách... Gửi ảnh rồi tag em là em đọc ảnh giúp; gửi ảnh mặt bằng rồi tag em "đánh dấu căn 09" là em khoanh căn đó.\nLệnh:\n- "ghi nhớ: <thông tin>" để dạy em điều mới (chỉ chủ bot)\n- gửi ảnh rồi tag em "lưu ảnh dự án <tên>" để em lưu ảnh phối cảnh (chỉ chủ bot)\n- "quên điều vừa rồi" để xoá ghi nhớ mới nhất (chỉ chủ bot)\n- "việc chưa làm được" để xem những yêu cầu em chưa làm được (chỉ chủ bot)\n- "đăng ký nhận thông báo" để nhóm nhận video mới mỗi ngày`);
     }
     if (!canAnswer) return reply(m, "Em chưa được bật chức năng trả lời câu hỏi ạ.");
 

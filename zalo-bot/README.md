@@ -7,7 +7,10 @@ Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thứ
 - **Ảnh bảng tính**: nhờ bot làm bảng (trả góp, so sánh chi phí, bảng giá…) → bot gửi ảnh PNG ngay trong câu trả lời. Bảng trả góp do code tính chính xác (`lichTraGop` trong `tro-ly.mjs`), phép tính khác dùng công cụ máy tính `tinh`. Vẽ bằng `bang-tinh.mjs` (resvg + font Be Vietnam Pro trong `fonts/`, giấy phép OFL).
 - **Ảnh dự án**: hỏi ảnh phối cảnh dự án → bot gửi ảnh chủ bot lưu sẵn (gửi ảnh vào nhóm rồi tag bot "lưu ảnh dự án <tên>", lưu ở `data/anh-du-an/`), không có thì tìm trên mạng qua Tavily (cần `TAVILY_API_KEY`), ghi nguồn.
 - **Tavily** (tra mạng có nội dung chi tiết + tìm ảnh): đăng ký miễn phí ở app.tavily.com, thêm `TAVILY_API_KEY=tvly-...` vào `.env`, rồi `systemctl restart zalo-bot`.
-- Bot không làm được (ảnh minh hoạ, file Excel, nhắn sau…) thì nói thẳng là chưa làm được, không hứa hẹn.
+- **Ảnh mặt bằng / layout**: hỏi layout căn hộ dự án bất kỳ → bot tìm qua Tavily, AI lọc đúng bản vẽ mặt bằng rồi gửi.
+- **Đánh dấu căn**: gửi ảnh mặt bằng (hoặc trả lời vào ảnh) rồi tag bot "đánh dấu căn 09" (được nhiều căn) → AI tìm vị trí căn, code khoanh khung màu + nhãn, gửi ảnh lại (`danh-dau.mjs`). Căn không thấy trên bản vẽ thì nói thật, không đoán.
+- Bot không làm được (ảnh minh hoạ, file Excel, nhắn sau…) thì nói thẳng là chưa làm được, không hứa hẹn. Mỗi lần như vậy được ghi vào `data/chua-lam-duoc.md`; chủ bot tag bot "việc chưa làm được" để xem, rồi nhờ bổ sung chức năng.
+- **Đổi sang Claude** (thông minh hơn, trả phí theo lượt dùng): thêm vào `.env` hai dòng `LLM=claude` và `ANTHROPIC_API_KEY=sk-ant-...` (tạo khoá ở platform.claude.com), giữ nguyên `GEMINI_API_KEY` (vẫn dùng để lọc ảnh và đánh dấu căn), rồi `systemctl restart zalo-bot`. Mặc định dùng Claude Opus 5.5, mức suy nghĩ `medium` (đổi bằng `CLAUDE_EFFORT=low|medium|high`). Muốn quay lại Gemini thì xoá dòng `LLM=claude`.
 - Tag bot + **"đăng ký nhận thông báo"** → nhóm đó nhận thông báo video mới. **"huỷ nhận thông báo"** để tắt.
 - Máy dựng video gửi `POST /thong-bao` (header `x-token: <NOTIFY_TOKEN>`, body `{"text": "...", "image": "<url ảnh, tuỳ chọn>"}`) → bot gửi vào các nhóm đã đăng ký.
 - `GET /suc-khoe` → kiểm tra bot còn chạy.
