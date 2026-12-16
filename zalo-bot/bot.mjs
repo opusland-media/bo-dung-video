@@ -7,7 +7,7 @@ import { imageSizeFromFile } from "image-size/fromFile";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { answer, canAnswer, PROVIDER, BOT_NAME, log, addNote, forgetLastNote, ANH_DIR, slug } from "./tro-ly.mjs";
+import { answer, canAnswer, PROVIDER, BOT_NAME, log, addNote, forgetLastNote, ANH_DIR, slug, KT_DIR, reloadKnowledge } from "./tro-ly.mjs";
 
 const PORT = Number(process.env.PORT || 80);
 const NOTIFY_TOKEN = process.env.NOTIFY_TOKEN || "";
@@ -195,6 +195,21 @@ http.createServer(async (req, res) => {
   const send = (code, obj) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(obj)); };
   try {
     if (req.method === "GET" && req.url === "/suc-khoe") return send(200, { ok: true, bot: ME, nhom: config.notifyGroups.length });
+    if (req.url === "/kien-thuc" && ["GET", "POST"].includes(req.method)) {
+      // Kiến thức riêng (bảng giá, chính sách): chỉ lưu trên VPS ở data/kien-thuc/, không lên git.
+      if (!NOTIFY_TOKEN || req.headers["x-token"] !== NOTIFY_TOKEN) return send(401, { ok: false, loi: "sai token" });
+      fs.mkdirSync(KT_DIR, { recursive: true });
+      if (req.method === "GET") return send(200, { ok: true, tep: fs.readdirSync(KT_DIR).filter((f) => f.endsWith(".md")).map((f) => ({ ten: f, byte: fs.statSync(path.join(KT_DIR, f)).size })) });
+      let body = ""; for await (const c of req) { body += c; if (body.length > 2e6) return send(413, { ok: false }); }
+      const { ten, noi_dung } = JSON.parse(body || "{}");
+      const f = path.join(KT_DIR, `${slug(String(ten || ""))}.md`);
+      if (!slug(String(ten || ""))) return send(400, { ok: false, loi: "thiếu tên" });
+      if (!noi_dung) { fs.rmSync(f, { force: true }); reloadKnowledge(); return send(200, { ok: true, da_xoa: path.basename(f) }); }
+      fs.writeFileSync(f, String(noi_dung));
+      reloadKnowledge();
+      log(`Đã nạp kiến thức ${path.basename(f)} (${Buffer.byteLength(noi_dung)} byte)`);
+      return send(200, { ok: true, tep: path.basename(f) });
+    }
     if (req.method !== "POST" || req.url !== "/thong-bao") return send(404, { ok: false });
     if (!NOTIFY_TOKEN || req.headers["x-token"] !== NOTIFY_TOKEN) return send(401, { ok: false, loi: "sai token" });
     let body = ""; for await (const c of req) { body += c; if (body.length > 8e6) return send(413, { ok: false }); }

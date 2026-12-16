@@ -20,11 +20,12 @@ export const canAnswer = PROVIDER === "gemini" ? !!GEMINI_KEY : !!anthropic;
 
 /* ---------- tài liệu kiến thức ---------- */
 const KDIR = new URL("./kien-thuc/", import.meta.url).pathname;
-const loadKnowledge = () => {
-  if (!fs.existsSync(KDIR)) return "";
-  return fs.readdirSync(KDIR).filter((f) => /\.(md|txt)$/i.test(f)).sort()
-    .map((f) => `<tai_lieu ten="${f}">\n${fs.readFileSync(path.join(KDIR, f), "utf8")}\n</tai_lieu>`).join("\n\n");
-};
+// Kiến thức riêng (bảng giá, chính sách nội bộ) chỉ nằm trên VPS, nạp qua POST /kien-thuc, không lên git.
+export const KT_DIR = new URL("./data/kien-thuc/", import.meta.url).pathname;
+const loadKnowledge = () => [KDIR, KT_DIR].filter((d) => fs.existsSync(d)).flatMap((d) =>
+  fs.readdirSync(d).filter((f) => /\.(md|txt)$/i.test(f)).sort()
+    .map((f) => `<tai_lieu ten="${f}">\n${fs.readFileSync(path.join(d, f), "utf8")}\n</tai_lieu>`)).join("\n\n");
+export const reloadKnowledge = () => { knowledge = loadKnowledge(); };
 // Ghi nhớ thêm do mọi người dạy trong nhóm ("@bot ghi nhớ: ..."), lưu trên VPS, không lên git.
 const NOTES = new URL("./data/ghi-nho.md", import.meta.url).pathname;
 const loadNotes = () => { try { return fs.readFileSync(NOTES, "utf8").trim(); } catch { return ""; } };

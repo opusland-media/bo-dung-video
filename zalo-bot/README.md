@@ -36,4 +36,5 @@ cd /opt/bdv && git pull && cd zalo-bot && npm ci --omit=dev && systemctl restart
 ## Thêm kiến thức cho bot
 
 - **Nhanh, ngay trong nhóm Zalo** (chỉ chủ bot): lần đầu tag bot nhắn `nhận quyền dạy bot` (ai nhắn đầu tiên là chủ; muốn đổi thì xoá `owner` trong `data/config.json` rồi khởi động lại bot). Sau đó tag bot và nhắn `ghi nhớ: <thông tin>`. Bot lưu vào `data/ghi-nho.md` trên VPS (không lên git) và dùng ngay. Nhắn `quên điều vừa rồi` để xoá ghi nhớ mới nhất.
-- **Tài liệu dài** (chính sách, bảng giá, FAQ dự án): thêm file `.md`/`.txt` vào `kien-thuc/`, đẩy lên git, rồi trên VPS chạy `cd /opt/bdv && git pull`. Bot tự nạp lại, không cần khởi động lại.
+- **Tài liệu riêng, không công khai** (bảng giá, chính sách nội bộ): gửi lên VPS qua `POST /kien-thuc` (header `x-token: <NOTIFY_TOKEN>`, body `{"ten": "green-skyline", "noi_dung": "<markdown>"}`; `noi_dung` rỗng = xoá; `GET /kien-thuc` để xem danh sách). Lưu ở `data/kien-thuc/` trên VPS, không lên git, bot dùng ngay.
+- **Tài liệu công khai được** (FAQ chung): thêm file `.md`/`.txt` vào `kien-thuc/`, đẩy lên git, rồi trên VPS chạy `cd /opt/bdv && git pull`. Bot tự nạp lại, không cần khởi động lại.
