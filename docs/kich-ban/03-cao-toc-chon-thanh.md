@@ -1,6 +1,6 @@
 # Kịch bản 03: Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành
 
-Trạng thái: em làm 17/12/2026, chờ anh Hoàng duyệt.
+Trạng thái: anh Hoàng duyệt, đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219).
 Lời đọc: `03-cao-toc-chon-thanh.loi-doc.txt` (khoảng 63 giây, giọng chuẩn Vành đai 3).
 
 | Nhịp | Nội dung | Hình |
