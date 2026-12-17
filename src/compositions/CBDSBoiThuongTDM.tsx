@@ -3,37 +3,43 @@ import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame } from 
 import { loadFont } from "@remotion/google-fonts/BeVietnamPro";
 import { BT_TIMING } from "./CBDSBtTiming";
 import { BT } from "./CBDSBtData";
+import { RG } from "./CBDSBtRegion";
 
 /**
  * Chuyện BĐS: "Phương án bồi thường metro Thủ Dầu Một – TP.HCM: đường nào được tính giá bao nhiêu?" (dọc 1080×1920).
- * Bản chuyển động liên tục: bản đồ 3D nghiêng, máy quay bay dọc từng tuyến đường, đường tự vẽ + vệt sáng,
- * tàu metro chạy, bong bóng giá bật theo giọng đọc, bảng số đếm lên, phụ đề hiện từng chữ.
- * Nguồn số liệu: CafeLand 16/12/2026 (theo Thanhnienviet).
- * Bản đồ: đường phố © OpenStreetMap contributors; nền Sentinel-2 cloudless 2016 by EOX (CC BY 4.0).
+ * Bản đồ 3D nghiêng phủ kín màn hình, máy quay chạy theo đường cong mượt (spline), hướng bắc gần như cố định.
+ * Hiệu ứng trên bản đồ: toàn tuyến (trên cao/ngầm) tự vẽ, 24 ga bật lần lượt, ghim ga S5/Tao Đàn/depot,
+ * ranh phường TDM sáng lên, đường tự vẽ + vệt sáng, cột giá 3D mọc trên từng đường, dòng vốn chạy dọc tuyến.
+ * Nguồn số liệu: CafeLand 16/12/2026 (theo Thanhnienviet). Vị trí tuyến/ga/depot/ranh phường: © OpenStreetMap contributors.
+ * Nền: Sentinel-2 cloudless 2016 by EOX (CC BY 4.0).
+ * LƯU Ý: xuất bắt buộc --concurrency=1 (nhiều luồng → mất lớp 3D, video chớp).
  */
 const { fontFamily: F } = loadFont("normal", { weights: ["500", "600", "700", "800"], subsets: ["vietnamese", "latin"] });
-const GOLD = "#F4C542", CYAN = "#5FE3FF", DARK = "#0E1A14", WHITE = "#fff", RED = "#FF6B5A", ORANGE = "#FF9F43", GREEN = "#7CE38B", VIOLET = "#D59BFF", BLUE = "#7FB3FF";
+const GOLD = "#F4C542", CYAN = "#5FE3FF", DARK = "#0E1A14", WHITE = "#fff", RED = "#FF6B5A", ORANGE = "#FF9F43", GREEN = "#7CE38B", VIOLET = "#D59BFF", BLUE = "#7FB3FF", TUN = "#9C8CFF";
 const FPS = 30, W = 1080, H = 1920;
 const IW = 2796, IH = 2469;
-const PERSP = 1400, CY = 1180; // phối cảnh 3D, tâm nhìn hơi thấp để chừa chỗ phía trên cho bảng
+const PERSP = 1400, CY = 1180;
 const SAFE = { l: 108, r: 972, t: 150, b: 1770 };
 const S = BT_TIMING.starts;
 const END = BT_TIMING.total + 1.5;
 export const CBDS_BT_FRAMES = Math.round(END * FPS);
+// nền vệ tinh: vùng rộng z13 (toàn tuyến), z14 (quanh TDM), z16 (trung tâm) — toạ độ pixel z16 của sat.jpg
+const WIDE = { left: -4194.3, top: -4558.5, w: 2797 * 4, h: 2848 * 4 };
+const REGION = RG.region;
 
 /* ---------- tiện ích ---------- */
 const cl = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 const eout = (x: number) => 1 - Math.pow(1 - cl(x), 3);
 const eio = (x: number) => { x = cl(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-const pop = (dt: number) => (dt <= 0 ? 0 : 1 - Math.exp(-9 * dt) * Math.cos(15 * dt)); // bật nảy
+const pop = (dt: number) => (dt <= 0 ? 0 : 1 - Math.exp(-9 * dt) * Math.cos(15 * dt));
 const fade = (t: number, t0: number, t1: number, d = 0.3) => eout((t - t0) / d) * (1 - eout((t - (t1 - d)) / d));
-const angD = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180;
 const shadow = "0 2px 4px rgba(0,0,0,0.85), 0 4px 22px rgba(0,0,0,0.6)";
 
 type P2 = number[];
 type Lines = number[][][];
 const B = BT as unknown as Record<string, any>;
+const R0 = RG as unknown as Record<string, any>;
 const poly = (L: P2[]) => "M" + L.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
 const multi = (LL: Lines) => LL.map(poly).join(" ");
 
@@ -51,11 +57,16 @@ const countText = (s: string, p: number) =>
     return fmtNum(v * eout(p), dec, m.includes(".") || v >= 10000);
   });
 
-/* ---------- trục đường (spine) để máy quay bay dọc ---------- */
+/* ---------- trục đường ---------- */
 const allPts = (LL: Lines) => LL.flat();
 const pick = (LL: Lines, key: (p: P2) => number) => allPts(LL).reduce((a, b) => (key(b) < key(a) ? b : a));
 const d2 = (a: P2, b: P2) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
 type Spine = { pts: P2[]; cum: number[]; len: number };
+const fromPts = (pts: P2[]): Spine => {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.sqrt(d2(pts[i], pts[i - 1])));
+  return { pts, cum, len: cum[cum.length - 1] };
+};
 const mkSpine = (LL: Lines, from: P2, bins = 44): Spine => {
   const to = pick(LL, (p) => -d2(p, from));
   const dx = to[0] - from[0], dy = to[1] - from[1], L2 = dx * dx + dy * dy;
@@ -72,9 +83,7 @@ const mkSpine = (LL: Lines, from: P2, bins = 44): Spine => {
       for (let j = i - 2; j <= i + 2; j++) if (j >= 0 && j < pts.length) { sx += pts[j][0]; sy += pts[j][1]; n++; }
       return [sx / n, sy / n];
     });
-  const cum = [0];
-  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.sqrt(d2(pts[i], pts[i - 1])));
-  return { pts, cum, len: cum[cum.length - 1] };
+  return fromPts(pts);
 };
 const at = (sp: Spine, u: number): P2 => {
   const L = cl(u) * sp.len;
@@ -84,9 +93,27 @@ const at = (sp: Spine, u: number): P2 => {
   return [lerp(a[0], b[0], q), lerp(a[1], b[1], q)];
 };
 const heading = (sp: Spine, u: number) => {
-  const a = at(sp, u - 0.07), b = at(sp, u + 0.07);
+  const a = at(sp, u - 0.02), b = at(sp, u + 0.02);
   return (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
 };
+const nearestU = (sp: Spine, p: P2) => {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i <= 80; i++) { const d = d2(at(sp, i / 80), p); if (d < bd) { bd = d; best = i / 80; } }
+  return best;
+};
+
+/* ---------- tuyến metro toàn tuyến + ga ---------- */
+const BRIDGE: P2[] = R0.metroBridge, TUNNEL: P2[] = R0.metroTunnel;
+const ROUTE = fromPts([...BRIDGE, ...TUNNEL.slice(1)]);
+const STATIONS: { ref: string; name: string; p: P2 }[] = R0.stations;
+const P_S5: P2 = R0.s5, P_TD: P2 = STATIONS[23].p;
+const DEPOT: P2[] = R0.depot;
+const P_DEP: P2 = [DEPOT.reduce((a, p) => a + p[0], 0) / DEPOT.length, DEPOT.reduce((a, p) => a + p[1], 0) / DEPOT.length];
+const WARD: P2[] = R0.ward;
+const P_WARD: P2 = [910, 1690];
+const P_REG: P2 = [lerp(P_S5[0], P_TD[0], 0.5), lerp(P_S5[1], P_TD[1], 0.5)];
+const P_TDMC: P2 = [1300, 1250];
+const P_CENTER: P2 = [lerp(STATIONS[3].p[0], STATIONS[4].p[0], 0.5), lerp(STATIONS[3].p[1], STATIONS[4].p[1], 0.5)];
 
 /* ---------- các tuyến đường ---------- */
 type RoadKey = "yersin" | "tqd" | "ngt" | "dlbdBac" | "dlbdNam" | "lhpSeg" | "cmt8";
@@ -94,57 +121,77 @@ const ROADS: Record<RoadKey, { name: string; color: string; lines: Lines; sp: Sp
   yersin: { name: "Bác sĩ Yersin", color: RED, lines: B.yersin, sp: mkSpine(B.yersin, pick(B.yersin, (p) => p[0])) },
   tqd: { name: "Thích Quảng Đức", color: ORANGE, lines: B.tqd, sp: mkSpine(B.tqd, pick(B.tqd, (p) => p[0])) },
   ngt: { name: "Ngô Gia Tự", color: GREEN, lines: B.ngt, sp: mkSpine(B.ngt, pick(B.ngt, (p) => p[0])) },
-  // bay từ phía bắc xuống Sân Banh, rồi nối tiếp Sân Banh → Suối Cát
+  // từ phía bắc (hướng Mũi Dùi) xuống Sân Banh
   dlbdBac: { name: "Đại lộ Bình Dương", color: GOLD, lines: B.dlbdBac, sp: mkSpine(B.dlbdBac, pick(B.dlbdBac, (p) => -d2(p, B.sanbanh))) },
+  // từ Sân Banh xuống Suối Cát
   dlbdNam: { name: "ĐL Bình Dương (Suối Cát – Sân Banh)", color: GOLD, lines: B.dlbdNam, sp: mkSpine(B.dlbdNam, pick(B.dlbdNam, (p) => d2(p, B.sanbanh))) },
-  lhpSeg: { name: "Lê Hồng Phong", color: VIOLET, lines: B.lhpSeg, sp: mkSpine(B.lhpSeg, pick(B.lhpSeg, (p) => d2(p, B.lhpcmt))) },
+  // từ ĐL Bình Dương sang CMT8
+  lhpSeg: { name: "Lê Hồng Phong", color: VIOLET, lines: B.lhpSeg, sp: mkSpine(B.lhpSeg, pick(B.lhpSeg, (p) => d2(p, B.lhpdl))) },
   cmt8: { name: "Cách Mạng Tháng Tám", color: BLUE, lines: B.cmt8, sp: mkSpine(B.cmt8, pick(B.cmt8, (p) => -p[1])) },
 };
-const METRO = mkSpine(B.metro, pick(B.metro, (p) => p[1]), 60);
-const METRO_R = mkSpine(B.metro, pick(B.metro, (p) => -p[1]), 60);
 
-/* ---------- máy quay ---------- */
+/* ---------- máy quay: các mốc + spline Hermite (mượt, không giật, không xoay qua lại) ---------- */
 type Cam = { cx: number; cy: number; s: number; rot: number; tilt: number };
-const fol = (sp: Spine, u: number, s: number, tilt = 50): Cam => { const p = at(sp, u); return { cx: p[0], cy: p[1], s, rot: -90 - heading(sp, u), tilt }; };
-const orb = (cx: number, cy: number, s: number, rot: number, tilt = 50): Cam => ({ cx, cy, s, rot, tilt });
-type Shot = { t0: number; t1: number; f: (p: number) => Cam; road?: RoadKey; u?: (p: number) => number };
-const follow = (t0: number, t1: number, road: RoadKey, u0: number, u1: number, s: number, tilt = 50): Shot => ({
-  t0, t1, road, u: (p) => lerp(u0, u1, p), f: (p) => fol(ROADS[road].sp, lerp(u0, u1, p), s, tilt),
-});
-const SHOTS: Shot[] = [
-  { t0: 0, t1: S.tuyen, road: "yersin", u: (p) => 0.05 + 0.8 * p, f: (p) => fol(ROADS.yersin.sp, 0.05 + 0.8 * p, lerp(0.5, 1.45, eio(p * 2.4)), lerp(62, 48, eout(p * 2))) },
-  { t0: S.tuyen, t1: S.daucuoi, f: (p) => fol(METRO, 0.03 + 0.9 * p, 0.62, 50) },
-  { t0: S.daucuoi, t1: S.tdm, f: (p) => orb(1420, 1260, lerp(0.56, 0.64, p), lerp(-140, -95, p), 52) },
-  { t0: S.tdm, t1: S.dinhgia, f: (p) => orb(lerp(1350, 1250, p), lerp(1220, 1150, p), lerp(0.78, 0.95, p), lerp(-95, -55, p), 48) },
-  { t0: S.dinhgia, t1: S.yersin, f: (p) => orb(1330, 1260, lerp(0.6, 0.7, p), lerp(-55, -75, p), 42) },
-  follow(S.yersin, S.tqd, "yersin", 0.06, 0.94, 1.5),
-  follow(S.tqd, S.dlbd1, "tqd", 0.1, 0.9, 1.35),
-  follow(S.dlbd1, S.dlbd2, "dlbdBac", 0.02, 0.98, 1.05),
-  follow(S.dlbd2, S.lhp, "dlbdNam", 0.02, 0.95, 1.2),
-  follow(S.lhp, S.khac, "lhpSeg", 0.05, 0.95, 1.6),
-  { t0: S.khac, t1: S.tdc, f: (p) => orb(lerp(1300, 1380, p), lerp(1200, 1300, p), lerp(0.62, 0.7, p), lerp(-60, 0, p), 46) },
-  follow(S.tdc, S.hotro, "cmt8", 0.18, 0.78, 0.95),
-  { t0: S.hotro, t1: S.tiendo, f: (p) => orb(1300, 1200, lerp(0.7, 0.82, p), lerp(0, 40, p), 50) },
-  { t0: S.tiendo, t1: S.cta, f: (p) => fol(METRO_R, lerp(0.62, 0.38, p), 0.85, 50) },
-  { t0: S.cta, t1: END, f: (p) => orb(lerp(1400, 1350, p), 1250, lerp(0.8, 0.58, eout(p)), lerp(40, 5, p), lerp(48, 58, p)) },
-];
-const BLEND = 1.6;
-const shotP = (sh: Shot, t: number) => (t - sh.t0) / (sh.t1 - sh.t0);
+type Key = [number, number, number, number, number]; // t, cx, cy, log(s), tilt
+const KEYS: Key[] = [];
+const key = (t: number, p: P2, s: number, tilt: number) => KEYS.push([t, p[0], p[1], Math.log(s), tilt]);
+const along = (t0: number, t1: number, r: RoadKey, u0: number, u1: number, s: number, tilt: number, n = 4) => {
+  for (let i = 0; i <= n; i++) key(lerp(t0, t1, i / n), at(ROADS[r].sp, lerp(u0, u1, i / n)), s, tilt);
+};
+const off = (p: P2, dx: number, dy: number): P2 => [p[0] + dx, p[1] + dy];
+key(0, at(ROADS.yersin.sp, 0.45), 0.55, 22);
+along(2.4, 10.0, "yersin", 0.12, 0.85, 1.32, 38, 4);
+key(13.2, P_REG, 0.085, 8);
+key(21.4, off(P_REG, 0, 250), 0.09, 10);
+key(23.2, P_S5, 0.48, 34);
+key(24.9, off(P_REG, 300, 0), 0.13, 16);
+key(26.6, P_TD, 0.48, 34);
+key(27.9, [lerp(P_TD[0], P_DEP[0], 0.5), lerp(P_TD[1], P_DEP[1], 0.5)], 0.2, 24);
+key(29.4, P_DEP, 0.55, 34);
+key(32.3, off(P_DEP, 0, -150), 0.62, 36);
+key(34.9, P_REG, 0.085, 8);
+key(40.0, off(P_REG, 0, -300), 0.09, 10);
+key(42.8, P_WARD, 0.3, 28);
+key(52.0, off(P_WARD, 60, -80), 0.33, 30);
+key(57.5, [1050, 1480], 0.38, 31);
+key(61.2, [1180, 1380], 0.46, 33);
+key(63.6, [1330, 1260], 0.72, 35);
+key(70.6, [1300, 1240], 0.76, 36);
+along(72.4, 81.0, "yersin", 0.1, 0.9, 1.35, 38, 4);
+along(82.9, 87.3, "tqd", 0.12, 0.85, 1.25, 38, 2);
+along(89.2, 99.8, "dlbdBac", 0.04, 1.0, 0.95, 38, 5);
+along(100.8, 105.0, "dlbdNam", 0.05, 0.95, 1.05, 38, 2);
+along(106.6, 110.9, "lhpSeg", 0.1, 0.9, 1.4, 38, 2);
+key(113.6, [1330, 1260], 0.72, 35);
+key(125.4, [1360, 1300], 0.77, 36);
+key(128.6, at(ROADS.cmt8.sp, 0.55), 0.72, 35);
+key(135.6, at(ROADS.cmt8.sp, 0.48), 0.84, 37);
+key(141.0, at(ROADS.cmt8.sp, 0.4), 0.9, 38);
+key(144.2, P_TDMC, 0.74, 34);
+key(154.0, off(P_TDMC, 80, 60), 0.8, 36);
+key(157.0, P_REG, 0.085, 8);
+key(167.4, off(P_REG, 0, 200), 0.09, 10);
+key(170.6, P_CENTER, 0.55, 34);
+key(END, off(P_CENTER, 0, -60), 0.63, 38);
+KEYS.sort((a, b) => a[0] - b[0]);
 const camAt = (t: number): Cam => {
+  const n = KEYS.length;
+  if (t <= KEYS[0][0]) return toCam(KEYS[0].slice(1) as number[]);
+  if (t >= KEYS[n - 1][0]) return toCam(KEYS[n - 1].slice(1) as number[]);
   let i = 0;
-  SHOTS.forEach((sh, k) => { if (t >= sh.t0) i = k; });
-  const sh = SHOTS[i];
-  const c = sh.f(Math.min(1.15, shotP(sh, t)));
-  if (i === 0 || t - sh.t0 >= BLEND) return c;
-  const pv = SHOTS[i - 1].f(Math.min(1.15, shotP(SHOTS[i - 1], t)));
-  const q = eio((t - sh.t0) / BLEND);
-  return { cx: lerp(pv.cx, c.cx, q), cy: lerp(pv.cy, c.cy, q), s: lerp(pv.s, c.s, q) * (1 - 0.12 * Math.sin(Math.PI * q)), rot: pv.rot + angD(pv.rot, c.rot) * q, tilt: lerp(pv.tilt, c.tilt, q) };
+  while (i < n - 2 && KEYS[i + 1][0] <= t) i++;
+  const k0 = KEYS[Math.max(0, i - 1)], k1 = KEYS[i], k2 = KEYS[i + 1], k3 = KEYS[Math.min(n - 1, i + 2)];
+  const h = k2[0] - k1[0], u = (t - k1[0]) / h;
+  const h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
+  const v: number[] = [];
+  for (let j = 1; j <= 4; j++) {
+    const m1 = i === 0 ? 0 : ((k2[j] - k0[j]) / (k2[0] - k0[0])) * h;
+    const m2 = i + 2 >= n ? 0 : ((k3[j] - k1[j]) / (k3[0] - k1[0])) * h;
+    v.push(h00 * k1[j] + h10 * m1 * 0.85 + h01 * k2[j] + h11 * m2 * 0.85);
+  }
+  return toCam(v);
 };
-// vị trí trên đường mà máy quay sẽ tới ở thời điểm t (để đặt bong bóng giá phía trước)
-const roadUAt = (road: RoadKey, t: number) => {
-  const sh = SHOTS.find((s) => s.road === road && t >= s.t0 - 0.01 && t <= s.t1);
-  return sh && sh.u ? cl(sh.u(shotP(sh, t))) : 0.5;
-};
+function toCam(v: number[]): Cam { return { cx: v[0], cy: v[1], s: Math.exp(v[2]), tilt: v[3], rot: 0 }; }
 const project = (c: Cam, p: P2) => {
   const X = (p[0] - c.cx) * c.s, Y = (p[1] - c.cy) * c.s;
   const r = (c.rot * Math.PI) / 180, a = (c.tilt * Math.PI) / 180;
@@ -153,22 +200,29 @@ const project = (c: Cam, p: P2) => {
   return { x: W / 2 + rx * k, y: CY + ry * Math.cos(a) * k, k };
 };
 
-/* ---------- lịch hiện đường / ghim / bong bóng ---------- */
+/* ---------- lịch hiện đường / ghim / bong bóng / cột giá ---------- */
 const ROAD_ON: { r: RoadKey; t0: number; t1: number }[] = [
   { r: "yersin", t0: 0.3, t1: S.tuyen }, { r: "dlbdBac", t0: 66.4, t1: S.yersin }, { r: "dlbdNam", t0: 66.4, t1: S.yersin },
   { r: "yersin", t0: 67.4, t1: S.tqd }, { r: "tqd", t0: 68.5, t1: S.yersin }, { r: "lhpSeg", t0: 69.2, t1: S.yersin }, { r: "ngt", t0: 70.1, t1: S.yersin },
   { r: "tqd", t0: S.tqd, t1: S.dlbd1 }, { r: "dlbdBac", t0: S.dlbd1, t1: S.lhp }, { r: "dlbdNam", t0: S.dlbd2, t1: S.lhp }, { r: "lhpSeg", t0: S.lhp, t1: S.khac },
-  { r: "tqd", t0: 114.5, t1: 117.4 }, { r: "yersin", t0: 118.5, t1: 121.3 }, { r: "dlbdBac", t0: 122.8, t1: S.tdc }, { r: "dlbdNam", t0: 122.8, t1: S.tdc },
+  { r: "tqd", t0: 114.5, t1: S.tdc }, { r: "yersin", t0: 118.5, t1: S.tdc }, { r: "dlbdBac", t0: 116.6, t1: S.tdc }, { r: "dlbdNam", t0: 122.8, t1: S.tdc },
   { r: "cmt8", t0: 136.2, t1: S.hotro },
 ];
-const PINS: { p: P2; t0: number; t1: number; label: string }[] = [
+type Pin = { p: P2; t0: number; t1: number; label: string; sub?: string; color?: string; big?: boolean };
+const PINS: Pin[] = [
+  { p: P_S5, t0: 22.1, t1: 26.3, label: "Ga S5 · điểm đầu", sub: "nối tuyến TP mới Bình Dương – Suối Tiên", color: CYAN, big: true },
+  { p: P_TD, t0: 26.0, t1: 29.3, label: "Ga Tao Đàn · điểm cuối", sub: "nối tuyến số 2 · phường Bến Thành", color: TUN, big: true },
+  { p: P_DEP, t0: 28.9, t1: S.von, label: "Depot Hiệp Bình Phước", sub: "khoảng 26,8 ha", color: GOLD, big: true },
+  { p: P_WARD, t0: 41.4, t1: S.dinhgia, label: "Phường Thủ Dầu Một", sub: "thu hồi khoảng 66.229 m²", color: GOLD, big: true },
   { p: B.sanbanh, t0: 89.1, t1: S.lhp, label: "Ngã tư Sân Banh" },
   { p: B.suoicat, t0: 100.6, t1: S.lhp, label: "Suối Cát" },
   { p: B.lhpcmt, t0: 107.7, t1: S.khac, label: "Ngã ba CMT8" },
+  { p: at(ROADS.cmt8.sp, 0.45), t0: 128.7, t1: S.hotro, label: "Khu TĐC Chánh Nghĩa", sub: "dọc Cách Mạng Tháng Tám (minh hoạ)", color: BLUE },
+  ...[2, 3, 4, 5].map((i) => ({ p: STATIONS[i].p, t0: 169.0 + (i - 2) * 0.3, t1: END + 1, label: "Ga " + STATIONS[i].name, color: CYAN })),
 ];
 type Bubble = { t: number; t1: number; road: RoadKey; label: string; val: string; color: string; big?: boolean };
 const BUBBLES: Bubble[] = [
-  { t: 3.2, t1: S.tuyen, road: "yersin", label: "Mặt tiền Yersin", val: "108,4", color: RED, big: true },
+  { t: 3.2, t1: S.tuyen - 0.4, road: "yersin", label: "Mặt tiền Yersin", val: "108,4", color: RED, big: true },
   { t: 74.2, t1: S.tqd, road: "yersin", label: "Hai mặt tiền", val: "108,4", color: RED, big: true },
   { t: 77.1, t1: S.tqd, road: "yersin", label: "Một mặt tiền", val: "78,8 – 98,5", color: RED },
   { t: 82.8, t1: S.dlbd1, road: "tqd", label: "Thích Quảng Đức", val: "64,1 – 88,1", color: ORANGE, big: true },
@@ -180,7 +234,16 @@ const BUBBLES: Bubble[] = [
   { t: 137.6, t1: S.hotro, road: "cmt8", label: "TĐC mặt tiền CMT8", val: "77,4", color: BLUE, big: true },
 ];
 BUBBLES.forEach((b, i) => { const n = BUBBLES[i + 1]; if (n && n.road === b.road && n.t < b.t1) b.t1 = n.t + 0.3; });
-const BUB_U = BUBBLES.map((b) => cl(roadUAt(b.road, b.t + 1.6) + 0.02));
+const BUB_U = BUBBLES.map((b) => { const c = camAt(b.t + 1.4); return cl(nearestU(ROADS[b.road].sp, [c.cx, c.cy]) + (b.road === "dlbdBac" ? 0.04 : 0.03)); });
+// cột giá 3D mọc trên đường (triệu/m², giá cao nhất của từng đoạn)
+type Col = { road: RoadKey; u: number; v: number; txt: string; t0: number; t1: number; sub?: string };
+const COLS: Col[] = [
+  { road: "dlbdBac", u: 0.55, v: 82, txt: "82", t0: 66.4, t1: S.yersin }, { road: "dlbdNam", u: 0.5, v: 76.2, txt: "76,2", t0: 66.7, t1: S.yersin },
+  { road: "yersin", u: 0.5, v: 108.4, txt: "108,4", t0: 67.4, t1: S.yersin }, { road: "tqd", u: 0.45, v: 88.1, txt: "88,1", t0: 68.5, t1: S.yersin },
+  { road: "lhpSeg", u: 0.5, v: 62.3, txt: "62,3", t0: 69.2, t1: S.yersin },
+  { road: "tqd", u: 0.45, v: 44, txt: "44", sub: "SXKD", t0: 115.7, t1: S.tdc }, { road: "dlbdBac", u: 0.55, v: 37.3, txt: "37,3", sub: "SXKD", t0: 116.6, t1: S.tdc },
+  { road: "yersin", u: 0.5, v: 44.5, txt: "44,5", sub: "cây lâu năm", t0: 120.0, t1: S.tdc }, { road: "dlbdNam", u: 0.5, v: 29.5, txt: "29,5", sub: "lúa", t0: 123.6, t1: S.tdc },
+];
 
 /* ---------- phụ đề (mốc theo giọng đọc, faster-whisper) ---------- */
 const CAPS: [number, string][] = [
@@ -237,98 +300,176 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+
 /* ---------- lớp bản đồ 3D ---------- */
-const Glow: React.FC<{ L: P2[]; sw: number; color: string; draw: number; w?: number }> = ({ L, sw, color, draw, w = 1 }) => {
+const Glow: React.FC<{ L: P2[]; sw: number; color: string; draw: number; w?: number; dash?: string }> = ({ L, sw, color, draw, w = 1, dash }) => {
   const d = poly(L);
   const j = { fill: "none", strokeLinejoin: "round" as const, strokeLinecap: "round" as const, pathLength: 1, strokeDasharray: "1 1", strokeDashoffset: 1 - draw };
   return <>
     <path d={d} {...j} stroke={color} strokeOpacity={0.45} strokeWidth={24 * w * sw} filter="url(#glow)" />
     <path d={d} {...j} stroke="#0B1410" strokeOpacity={0.9} strokeWidth={12 * w * sw} />
     <path d={d} {...j} stroke={color} strokeWidth={7.5 * w * sw} />
-    <path d={d} {...j} stroke="#FFFFFF" strokeOpacity={0.55} strokeWidth={1.6 * sw} />
+    {dash ? <path d={d} fill="none" stroke="#0B1410" strokeWidth={8 * w * sw} strokeDasharray={dash} opacity={draw > 0.98 ? 0.8 : 0} /> : <path d={d} {...j} stroke="#FFFFFF" strokeOpacity={0.55} strokeWidth={1.6 * sw} />}
   </>;
 };
+const Dot: React.FC<{ p: P2; r: number; color: string; o?: number }> = ({ p, r, color, o = 1 }) => (
+  <g opacity={o}><circle cx={p[0]} cy={p[1]} r={r * 2.2} fill={color} opacity={0.45} filter="url(#glow)" /><circle cx={p[0]} cy={p[1]} r={r} fill="#FFFFFF" /></g>
+);
 const MapLayer: React.FC<{ t: number; c: Cam }> = ({ t, c }) => {
   const sw = 1 / c.s;
-  const flow = -t * 0.6;
-  const train = (u: number, key: string) => {
-    const p = at(METRO, u), h = heading(METRO, u);
-    return <g key={key} transform={`translate(${p[0]} ${p[1]}) rotate(${h})`}>
-      <rect x={-46 * sw} y={-11 * sw} width={92 * sw} height={22 * sw} rx={11 * sw} fill={CYAN} opacity={0.35} filter="url(#glow)" />
-      <rect x={-40 * sw} y={-8 * sw} width={80 * sw} height={16 * sw} rx={8 * sw} fill="#E9FBFF" stroke={CYAN} strokeWidth={3 * sw} />
+  // vẽ toàn tuyến: đoạn trên cao rồi đoạn ngầm
+  const dB = t < S.tuyen ? 1 : eio((t - 10.8) / 3.8), dT = t < S.tuyen ? 1 : eio((t - 14.6) / 3.2);
+  const pulse = (t0: number) => (t > t0 && t < t0 + 2.4 ? 1 + 0.9 * Math.sin(((t - t0) / 2.4) * Math.PI) : 1);
+  const train = (u: number, k: string) => {
+    const p = at(ROUTE, u), h = heading(ROUTE, u);
+    return <g key={k} transform={`translate(${p[0]} ${p[1]}) rotate(${h})`}>
+      <rect x={-50 * sw} y={-12 * sw} width={100 * sw} height={24 * sw} rx={12 * sw} fill={CYAN} opacity={0.4} filter="url(#glow)" />
+      <rect x={-42 * sw} y={-8 * sw} width={84 * sw} height={16 * sw} rx={8 * sw} fill="#E9FBFF" stroke={CYAN} strokeWidth={3 * sw} />
     </g>;
   };
+  const wardA = fade(t, S.tdm, S.dinhgia, 0.6);
+  const depA = fade(t, 28.9, S.von, 0.5);
   return (
-    <svg width={IW} height={IH} style={{ position: "absolute", left: 0, top: 0, overflow: "hidden" }}>
-      <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" /></filter></defs>
-      <image href={staticFile("cbds_bt/sat.jpg")} width={IW} height={IH} opacity={0.5} style={{ filter: "saturate(0.6) brightness(0.55)" }} />
+    <svg width={IW} height={IH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={6 * Math.min(sw, 4)} /></filter></defs>
       <path d={multi(B.water)} fill="none" stroke="#3B86B8" strokeOpacity={0.8} strokeWidth={4.5 * sw} />
-      <path d={multi(B.minor)} fill="none" stroke="#A9B6C1" strokeOpacity={0.36} strokeWidth={1.4 * sw} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={multi(B.major)} fill="none" stroke="#E3E8EC" strokeOpacity={0.6} strokeWidth={3.6 * sw} strokeLinecap="round" strokeLinejoin="round" />
-      {/* metro: nền + vệt chảy + tàu chạy */}
-      {(() => {
-        const draw = t < S.tuyen ? 1 : t < S.tuyen + 9 ? eout((t - S.tuyen) / 9) : 1;
-        const strong = t >= S.tuyen && t < S.tdm ? 1 : 0.75;
-        return <g opacity={strong}>
-          {B.metro.map((L: P2[], i: number) => <Glow key={i} L={L} sw={sw} color={CYAN} draw={t < S.tuyen ? 1 : draw} w={0.8} />)}
-          <path d={multi(B.metro)} fill="none" stroke="#FFFFFF" strokeOpacity={0.9} strokeWidth={3 * sw} strokeDasharray={`${30 * sw} ${90 * sw}`} strokeDashoffset={flow * 400 * sw} strokeLinecap="round" />
-          {train((t * 0.035) % 1, "a")}
-          {train((t * 0.035 + 0.5) % 1, "b")}
+      <path d={multi(B.minor)} fill="none" stroke="#A9B6C1" strokeOpacity={0.36 * cl((c.s - 0.25) * 3)} strokeWidth={1.4 * sw} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={multi(B.major)} fill="none" stroke="#E3E8EC" strokeOpacity={0.6 * cl((c.s - 0.15) * 3)} strokeWidth={3.6 * sw} strokeLinecap="round" strokeLinejoin="round" />
+      {/* ranh phường Thủ Dầu Một */}
+      {wardA > 0 && <g opacity={wardA}>
+        <path d={poly(WARD) + " Z"} fill={GOLD} fillOpacity={0.1 + 0.06 * Math.sin(t * 3)} stroke="none" />
+        <path d={poly(WARD) + " Z"} fill="none" stroke={GOLD} strokeWidth={6 * sw} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - eio((t - S.tdm) / 2.2)} filter="url(#glow)" />
+        <path d={poly(WARD) + " Z"} fill="none" stroke="#FFF3C4" strokeWidth={2.5 * sw} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - eio((t - S.tdm) / 2.2)} />
+      </g>}
+      {/* depot */}
+      {depA > 0 && <g opacity={depA}>
+        <path d={poly(DEPOT) + " Z"} fill={GOLD} fillOpacity={0.35 + 0.2 * Math.sin(t * 5)} stroke={GOLD} strokeWidth={5 * sw} />
+      </g>}
+      {/* tuyến TP mới Bình Dương – Suối Tiên (khi giới thiệu ga S5) */}
+      {t > 22.1 && t < 27 && <g opacity={fade(t, 22.1, 27, 0.5)}>
+        <Glow L={R0.bdst} sw={sw} color={GOLD} draw={eio((t - 22.1) / 1.6)} w={0.7} dash={`${14 * sw} ${14 * sw}`} />
+      </g>}
+      {/* metro TDM – Tao Đàn: trên cao (liền) + ngầm (nét đứt) */}
+      <g opacity={t >= S.tuyen && t < S.tdm ? 1 : 0.85}>
+        <Glow L={BRIDGE} sw={sw} color={CYAN} draw={dB} w={0.9 * pulse(14.9)} />
+        <Glow L={TUNNEL} sw={sw} color={TUN} draw={dT} w={0.9 * pulse(16.8)} dash={`${16 * sw} ${12 * sw}`} />
+        {t > S.tuyen + 8 && [0, 0.5].map((o) => train((t * 0.012 + o) % 1, "tr" + o))}
+      </g>
+      {/* 24 ga */}
+      {t > 18.9 && STATIONS.map((st, i) => {
+        const tt = i < 11 ? 19.9 + i * 0.07 : 21.0 + (i - 11) * 0.06;
+        const p = pop(t - tt);
+        return t > tt ? <circle key={st.ref} cx={st.p[0]} cy={st.p[1]} r={(10 * p) * sw} fill="#FFFFFF" stroke={i < 11 ? CYAN : TUN} strokeWidth={4 * sw} /> : null;
+      })}
+      {/* dòng vốn chạy dọc tuyến */}
+      {t > S.von && t < S.tdm && Array.from({ length: 14 }, (_, i) => {
+        const u = ((t - S.von) * 0.09 + i / 14) % 1;
+        return <Dot key={"m" + i} p={at(ROUTE, u)} r={9 * sw} color={GOLD} o={fade(t, S.von, S.tdm, 0.5)} />;
+      })}
+      {/* tiến độ: vệt sáng quét dọc tuyến theo dòng thời gian */}
+      {t > 156.5 && t < S.cta && (() => {
+        const g = eio((t - 156.5) / 9);
+        const pts = ROUTE.pts.filter((_, i) => ROUTE.cum[i] <= g * ROUTE.len);
+        if (pts.length < 2) return null;
+        const head = at(ROUTE, g);
+        return <g opacity={fade(t, 156.5, S.cta, 0.5)}>
+          <path d={poly(pts)} fill="none" stroke={GREEN} strokeWidth={16 * sw} strokeLinecap="round" opacity={0.85} filter="url(#glow)" />
+          <path d={poly(pts)} fill="none" stroke={GREEN} strokeWidth={7 * sw} strokeLinecap="round" />
+          <Dot p={head} r={16 * sw} color={GREEN} />
         </g>;
       })()}
+      {/* các đường được định giá */}
       {ROAD_ON.filter((o) => t > o.t0 - 0.05 && t < o.t1 + 0.6).map((o, i) => {
         const R = ROADS[o.r];
         const draw = eout((t - o.t0) / 1.3);
         const a = 1 - cl((t - o.t1) / 0.6);
-        const cu = ((t - o.t0) * 0.28) % 1; // vệt sáng chạy dọc đường
-        const cp = at(R.sp, cu);
+        const cp = at(R.sp, ((t - o.t0) * 0.28) % 1);
         return <g key={i} opacity={a}>
           {R.lines.map((L, k) => <Glow key={k} L={L} sw={sw} color={R.color} draw={draw} />)}
-          {draw > 0.95 && <>
-            <circle cx={cp[0]} cy={cp[1]} r={26 * sw} fill={R.color} opacity={0.5} filter="url(#glow)" />
-            <circle cx={cp[0]} cy={cp[1]} r={8 * sw} fill="#FFFFFF" />
-          </>}
+          {draw > 0.95 && <Dot p={cp} r={8 * sw} color={R.color} />}
         </g>;
       })}
     </svg>
   );
 };
 
-/* ---------- nhãn, ghim, bong bóng trên bản đồ (chiếu ra màn hình) ---------- */
-const onScreen = (q: { x: number; y: number; k: number }) => q.k > 0.35 && q.y > 330 && q.y < 1700 && q.x > 60 && q.x < 1020;
+/* ---------- nhãn, ghim, bong bóng, cột giá (chiếu ra màn hình) ---------- */
+const onScreen = (q: { x: number; y: number; k: number }, top = 330) => q.k > 0.35 && q.y > top && q.y < 1400 && q.x > 40 && q.x < 1040;
 const clampX = (x: number, w: number) => Math.max(SAFE.l + w / 2, Math.min(SAFE.r - w / 2, x));
+const Tag: React.FC<{ x: number; y: number; txt: string; color: string; a: number; size?: number }> = ({ x, y, txt, color, a, size = 26 }) => {
+  const w = txt.length * size * 0.58 + 40;
+  return <div style={{ position: "absolute", left: clampX(x, w) - w / 2, top: y, width: w, textAlign: "center", opacity: a }}>
+    <span style={{ display: "inline-block", fontFamily: F, fontWeight: 800, fontSize: size, color: WHITE, background: "rgba(11,20,16,0.9)", border: `3px solid ${color}`, borderRadius: 30, padding: "5px 16px", whiteSpace: "nowrap" }}>{txt}</span>
+  </div>;
+};
 const Overlays: React.FC<{ t: number; c: Cam }> = ({ t, c }) => {
   const els: React.ReactNode[] = [];
+  // nhãn đoạn trên cao / ngầm
+  if (t > 14.9 && t < 22.3) {
+    const q = project(c, BRIDGE[Math.floor(BRIDGE.length * 0.45)]);
+    if (onScreen(q)) els.push(<Tag key="lb" x={q.x + 150} y={q.y - 20} txt="17,7 km trên cao" color={CYAN} a={fade(t, 14.9, 22.3) * pop(t - 14.9)} size={30} />);
+  }
+  if (t > 16.8 && t < 22.3) {
+    const q = project(c, TUNNEL[Math.floor(TUNNEL.length * 0.5)]);
+    if (onScreen(q)) els.push(<Tag key="lt" x={q.x + 150} y={q.y - 20} txt="15,5 km đi ngầm" color={TUN} a={fade(t, 16.8, 22.3) * pop(t - 16.8)} size={30} />);
+  }
   // nhãn tên đường
   const seen = new Set<string>();
   ROAD_ON.filter((o) => t > o.t0 + 0.4 && t < o.t1).forEach((o, i) => {
     if (seen.has(o.r)) return; seen.add(o.r);
     if (BUBBLES.some((b) => b.road === o.r && t > b.t && t < b.t1)) return;
+    if (COLS.some((k) => k.road === o.r && t > k.t0 && t < k.t1)) return;
     const R = ROADS[o.r];
-    const sh = SHOTS.find((s) => s.road === o.r && t >= s.t0 && t <= s.t1);
-    const u = sh && sh.u ? cl(sh.u(shotP(sh, t)) + 0.16) : 0.5;
-    const q = project(c, at(R.sp, u));
+    const u = cl(nearestU(R.sp, [c.cx, c.cy]) + 0.12, 0.08, 0.92);
+    const q = project(c, at(R.sp, c.s > 1 ? u : 0.5));
     if (!onScreen(q)) return;
     const a = eout((t - o.t0 - 0.4) / 0.4) * (1 - eout((t - (o.t1 - 0.3)) / 0.3));
-    const name = o.r === "dlbdBac" && t < S.dlbd1 ? "ĐL Bình Dương" : o.r === "dlbdNam" && t < S.dlbd2 ? "" : R.name;
+    const name = o.r === "dlbdBac" ? "Đại lộ Bình Dương" : o.r === "dlbdNam" ? (t < S.dlbd2 ? "" : "ĐL Bình Dương") : R.name;
     if (!name) return;
-    const w = name.length * 15 + 40;
-    els.push(<div key={"l" + i} style={{ position: "absolute", left: clampX(q.x, w) - w / 2, top: q.y - 60, width: w, textAlign: "center", opacity: a, transform: `scale(${0.85 + 0.15 * pop(t - o.t0 - 0.4)})` }}>
-      <span style={{ display: "inline-block", fontFamily: F, fontWeight: 800, fontSize: 26, color: WHITE, background: "rgba(11,20,16,0.9)", border: `3px solid ${R.color}`, borderRadius: 30, padding: "5px 16px", whiteSpace: "nowrap" }}>{name}</span>
-    </div>);
+    els.push(<Tag key={"l" + i} x={q.x} y={q.y - 60} txt={name} color={R.color} a={a} />);
   });
   // ghim
   PINS.filter((p) => t > p.t0 && t < p.t1).forEach((p, i) => {
     const q = project(c, p.p);
-    if (!onScreen(q)) return;
+    if (!onScreen(q, 300)) return;
     const a = fade(t, p.t0, p.t1);
-    const ph = ((t - p.t0) * 1.2) % 1;
-    const w = p.label.length * 14 + 36;
+    const col = p.color ?? WHITE;
+    const ph = ((t - p.t0) * 1.1) % 1, ph2 = ((t - p.t0) * 1.1 + 0.5) % 1;
+    const w = p.big ? 470 : p.label.length * 14 + 40;
+    const lx = clampX(q.x, w) - w / 2;
     els.push(<div key={"p" + i} style={{ position: "absolute", left: 0, top: 0, opacity: a }}>
-      <div style={{ position: "absolute", left: q.x - 60, top: q.y - 60, width: 120, height: 120, borderRadius: "50%", border: "4px solid #fff", opacity: 1 - ph, transform: `scale(${0.2 + ph})` }} />
-      <div style={{ position: "absolute", left: q.x - 14, top: q.y - 14, width: 28, height: 28, borderRadius: "50%", background: "#fff", border: `6px solid ${DARK}`, transform: `scale(${pop(t - p.t0)})` }} />
-      <div style={{ position: "absolute", left: clampX(q.x, w) - w / 2, top: q.y + 26, width: w, textAlign: "center" }}>
-        <span style={{ fontFamily: F, fontWeight: 700, fontSize: 24, color: WHITE, background: "rgba(11,20,16,0.85)", borderRadius: 20, padding: "4px 14px", whiteSpace: "nowrap" }}>{p.label}</span>
+      {[ph, ph2].map((v, k) => <div key={k} style={{ position: "absolute", left: q.x - 90, top: q.y - 90, width: 180, height: 180, borderRadius: "50%", border: `5px solid ${col}`, opacity: (1 - v) * 0.9, transform: `scale(${0.15 + v})` }} />)}
+      <div style={{ position: "absolute", left: q.x - 16, top: q.y - 16, width: 32, height: 32, borderRadius: "50%", background: "#fff", border: `7px solid ${col}`, boxShadow: `0 0 24px ${col}`, transform: `scale(${pop(t - p.t0)})` }} />
+      {p.big ? (
+        <div style={{ position: "absolute", left: lx, top: q.y - 200, width: w, transformOrigin: "50% 100%", transform: `scale(${pop(t - p.t0 - 0.15)})` }}>
+          <div style={{ background: "rgba(8,14,12,0.92)", border: `4px solid ${col}`, borderRadius: 24, padding: "14px 20px", boxShadow: `0 0 30px ${col}66`, textAlign: "center" }}>
+            <div style={{ fontFamily: F, fontWeight: 800, fontSize: 38, color: col, whiteSpace: "nowrap" }}>{p.label}</div>
+            {p.sub && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 24, color: WHITE, marginTop: 2 }}>{countText(p.sub, (t - p.t0 - 0.3) / 0.9)}</div>}
+          </div>
+          <div style={{ width: 5, height: 60, margin: "0 auto", marginLeft: q.x - lx - 2.5, background: col }} />
+        </div>
+      ) : (
+        <div style={{ position: "absolute", left: lx, top: q.y + 30, width: w, textAlign: "center" }}>
+          <span style={{ fontFamily: F, fontWeight: 700, fontSize: 25, color: WHITE, background: "rgba(11,20,16,0.88)", border: `2px solid ${col}`, borderRadius: 20, padding: "4px 14px", whiteSpace: "nowrap" }}>{p.label}</span>
+        </div>
+      )}
+    </div>);
+  });
+  // cột giá 3D
+  COLS.filter((k) => t > k.t0 && t < k.t1).forEach((k, i) => {
+    const R = ROADS[k.road];
+    const q = project(c, at(R.sp, k.u));
+    if (!onScreen(q, 400)) return;
+    const g = eout((t - k.t0) / 1.0);
+    const hgt = k.v * 5.2 * q.k * g;
+    const a = fade(t, k.t0, k.t1);
+    const w = 54 * q.k;
+    els.push(<div key={"c" + i} style={{ position: "absolute", left: 0, top: 0, opacity: a }}>
+      <div style={{ position: "absolute", left: q.x - w / 2, top: q.y - hgt, width: w, height: hgt, background: `linear-gradient(90deg, ${R.color}, ${R.color}aa 60%, ${R.color}66)`, borderRadius: "8px 8px 2px 2px", boxShadow: `0 0 26px ${R.color}88` }} />
+      <div style={{ position: "absolute", left: q.x - w / 2, top: q.y - hgt - 10, width: w, height: 20, borderRadius: "50%", background: "#fff", opacity: 0.85 }} />
+      <div style={{ position: "absolute", left: clampX(q.x, 200) - 100, top: q.y - hgt - 84, width: 200, textAlign: "center", fontFamily: F, opacity: cl((t - k.t0 - 0.3) * 4) }}>
+        {k.sub && <div style={{ fontWeight: 700, fontSize: 22, color: WHITE, textShadow: shadow }}>{k.sub}</div>}
+        <div style={{ fontWeight: 800, fontSize: 44, color: R.color, textShadow: shadow, whiteSpace: "nowrap" }}>{countText(k.txt, (t - k.t0) / 1.0)}</div>
       </div>
     </div>);
   });
@@ -448,38 +589,19 @@ const Panels: React.FC<{ t: number }> = ({ t }) => {
   /* đầu – cuối */
   if (t >= S.daucuoi - 0.1 && t < S.von) {
     const a = fade(t, S.daucuoi, S.von, 0.35);
-    const g = eio((t - 22.3) / 4.2); // tuyến vẽ từ S5 sang Tao Đàn
-    const x0 = 70, x1 = 794, y = 150;
-    const tr = x0 + (x1 - x0) * ((t * 0.18) % 1);
-    out.push(<Box key="dc" a={a} border={CYAN}>
-      <Kicker t={t} t0={S.daucuoi} txt="ĐIỂM ĐẦU – ĐIỂM CUỐI" color={CYAN} />
-      <div style={{ position: "relative", height: 360 }}>
-        <svg width={808} height={360} style={{ position: "absolute", left: 0, top: 0 }}>
-          <line x1={x0} y1={y} x2={x1} y2={y} stroke="rgba(255,255,255,0.12)" strokeWidth={14} strokeLinecap="round" />
-          <line x1={x0} y1={y} x2={x0 + (x1 - x0) * g} y2={y} stroke={CYAN} strokeWidth={14} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 10px ${CYAN})` }} />
-          {g > 0.99 && <rect x={tr - 34} y={y - 11} width={68} height={22} rx={11} fill="#E9FBFF" stroke={CYAN} strokeWidth={3} />}
-          {[x0, x1].map((x, i) => {
-            const tt = i ? 26.0 : 22.1;
-            return <g key={i} opacity={t > tt ? 1 : 0}><circle cx={x} cy={y} r={30 * pop(t - tt)} fill={DARK} stroke={i ? GOLD : CYAN} strokeWidth={8} /></g>;
-          })}
-          {t > 28.9 && <g transform={`translate(${x0 + (x1 - x0) * 0.82} ${y})`} opacity={cl((t - 28.9) * 4)}>
-            <line x1={0} y1={0} x2={0} y2={70 * eout((t - 28.9) / 0.5)} stroke={GOLD} strokeWidth={5} strokeDasharray="8 8" />
-            <rect x={-30} y={70} width={60} height={44} rx={8} fill={GOLD} transform={`scale(${pop(t - 29.2)})`} style={{ transformOrigin: "0px 92px" } as React.CSSProperties} />
-          </g>}
-        </svg>
-        <div style={{ position: "absolute", left: 0, top: 200, width: 360, opacity: cl((t - 22.1) * 4), fontFamily: F }}>
-          <div style={{ fontWeight: 800, fontSize: 40, color: CYAN }}>Ga S5</div>
-          <div style={{ fontWeight: 600, fontSize: 24, color: WHITE }}>metro TP mới Bình Dương – Suối Tiên</div>
-        </div>
-        <div style={{ position: "absolute", right: 0, top: 30, width: 380, textAlign: "right", opacity: cl((t - 26.0) * 4), fontFamily: F }}>
-          <div style={{ fontWeight: 800, fontSize: 40, color: GOLD }}>Ga Tao Đàn</div>
-          <div style={{ fontWeight: 600, fontSize: 24, color: WHITE }}>tuyến số 2 · phường Bến Thành</div>
-        </div>
-        {t > 28.9 && <div style={{ position: "absolute", right: 0, top: 280, width: 420, textAlign: "right", opacity: cl((t - 29.2) * 4), fontFamily: F }}>
-          <div style={{ fontWeight: 800, fontSize: 32, color: WHITE }}>Depot Hiệp Bình Phước</div>
-          <div style={{ fontWeight: 800, fontSize: 32, color: GOLD }}>khoảng {countText("26,8", (t - 30.8) / 0.8)} ha</div>
-        </div>}
+    const stops: [number, string, string, string, string][] = [
+      [22.1, "ĐIỂM ĐẦU", "Ga S5", "nối tuyến metro TP mới Bình Dương – Suối Tiên · phường Bình Dương", CYAN],
+      [26.0, "ĐIỂM CUỐI", "Ga Tao Đàn", "nối tuyến metro số 2 · phường Bến Thành", TUN],
+      [28.9, "DEPOT", "Hiệp Bình Phước", "khoảng 26,8 ha · phường Tam Bình, Hiệp Bình", GOLD]];
+    let k = 0; stops.forEach((s, i) => { if (t >= s[0]) k = i; });
+    const s = stops[k]; const p = pop(t - s[0]);
+    out.push(<Box key="dc" a={a} border={s[4]}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Kicker t={t} t0={s[0]} txt={s[1]} color={s[4]} />
+        <div style={{ display: "flex", gap: 10 }}>{stops.map((v, i) => <div key={i} style={{ width: i === k ? 40 : 14, height: 14, borderRadius: 7, background: i <= k ? v[4] : "rgba(255,255,255,0.2)" }} />)}</div>
       </div>
+      <div style={{ fontFamily: F, fontWeight: 800, fontSize: 76, lineHeight: 1.1, color: WHITE, transform: `translateX(${(1 - cl(p)) * 60}px)`, opacity: cl(p * 2) }}>{s[2]}</div>
+      <div style={{ fontFamily: F, fontWeight: 600, fontSize: 30, color: "rgba(255,255,255,0.9)", opacity: cl((t - s[0] - 0.2) * 4) }}>{countText(s[3], (t - s[0] - 0.3) / 0.9)}</div>
     </Box>);
   }
   /* vốn */
@@ -671,13 +793,16 @@ export const CBDSBoiThuongTDM: React.FC<{ safeCheck?: boolean; sfx?: boolean; ba
     <AbsoluteFill style={{ background: "#070B0E", overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, perspective: PERSP, perspectiveOrigin: `${W / 2}px ${CY}px` }}>
         <div style={{ position: "absolute", inset: 0, transformOrigin: `${W / 2}px ${CY}px`, transform: `rotateX(${c.tilt}deg)` }}>
-          <div style={{ position: "absolute", left: 0, top: 0, width: IW, height: IH, background: "#0C1215", boxShadow: "0 0 0 400px #0C1215", transformOrigin: "0 0", transform: `translate(${W / 2}px, ${CY}px) rotate(${c.rot}deg) scale(${c.s}) translate(${-c.cx}px, ${-c.cy}px)` }}>
+          <div style={{ position: "absolute", left: 0, top: 0, width: IW, height: IH, transformOrigin: "0 0", transform: `translate(${W / 2}px, ${CY}px) rotate(${c.rot}deg) scale(${c.s}) translate(${-c.cx}px, ${-c.cy}px)` }}>
+            <Img src={staticFile("cbds_bt/region.jpg")} style={{ position: "absolute", left: REGION.left, top: REGION.top, width: REGION.w, height: REGION.h, filter: "saturate(0.8) brightness(0.62)" }} />
+            <Img src={staticFile("cbds_bt/wide.jpg")} style={{ position: "absolute", left: WIDE.left, top: WIDE.top, width: WIDE.w, height: WIDE.h, filter: "saturate(0.8) brightness(0.62)" }} />
+            <Img src={staticFile("cbds_bt/sat.jpg")} style={{ position: "absolute", left: 0, top: 0, width: IW, height: IH, filter: "saturate(0.8) brightness(0.62)" }} />
             <MapLayer t={t} c={c} />
           </div>
         </div>
       </div>
       {/* sương mù chân trời + tối đáy */}
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, #070B0E 0%, rgba(7,11,14,0.95) 15%, rgba(7,11,14,0.5) 33%, rgba(7,11,14,0) 50%, rgba(7,11,14,0) 68%, rgba(7,11,14,0.7) 88%, rgba(7,11,14,0.9) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(7,11,14,0.85) 0%, rgba(7,11,14,0.35) 12%, rgba(7,11,14,0) 24%, rgba(7,11,14,0) 76%, rgba(7,11,14,0.4) 90%, rgba(7,11,14,0.7) 100%)" }} />
       <Overlays t={t} c={c} />
       {!bare && <>
         <div style={{ position: "absolute", left: 108, top: 170, width: 864, fontFamily: F, fontWeight: 700, fontSize: 25, color: WHITE, textShadow: shadow }}>
