@@ -259,9 +259,8 @@ const MapLayer: React.FC<{ t: number; c: Cam }> = ({ t, c }) => {
     </g>;
   };
   return (
-    <svg width={IW} height={IH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+    <svg width={IW} height={IH} style={{ position: "absolute", left: 0, top: 0, overflow: "hidden" }}>
       <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" /></filter></defs>
-      <rect x={-3000} y={-3000} width={IW + 6000} height={IH + 6000} fill="#0C1215" />
       <image href={staticFile("cbds_bt/sat.jpg")} width={IW} height={IH} opacity={0.5} style={{ filter: "saturate(0.6) brightness(0.55)" }} />
       <path d={multi(B.water)} fill="none" stroke="#3B86B8" strokeOpacity={0.8} strokeWidth={4.5 * sw} />
       <path d={multi(B.minor)} fill="none" stroke="#A9B6C1" strokeOpacity={0.36} strokeWidth={1.4 * sw} strokeLinecap="round" strokeLinejoin="round" />
@@ -672,7 +671,7 @@ export const CBDSBoiThuongTDM: React.FC<{ safeCheck?: boolean; sfx?: boolean; ba
     <AbsoluteFill style={{ background: "#070B0E", overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, perspective: PERSP, perspectiveOrigin: `${W / 2}px ${CY}px` }}>
         <div style={{ position: "absolute", inset: 0, transformOrigin: `${W / 2}px ${CY}px`, transform: `rotateX(${c.tilt}deg)` }}>
-          <div style={{ position: "absolute", left: 0, top: 0, width: IW, height: IH, transformOrigin: "0 0", transform: `translate(${W / 2}px, ${CY}px) rotate(${c.rot}deg) scale(${c.s}) translate(${-c.cx}px, ${-c.cy}px)` }}>
+          <div style={{ position: "absolute", left: 0, top: 0, width: IW, height: IH, background: "#0C1215", boxShadow: "0 0 0 400px #0C1215", transformOrigin: "0 0", transform: `translate(${W / 2}px, ${CY}px) rotate(${c.rot}deg) scale(${c.s}) translate(${-c.cx}px, ${-c.cy}px)` }}>
             <MapLayer t={t} c={c} />
           </div>
         </div>

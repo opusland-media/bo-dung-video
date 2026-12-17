@@ -62,3 +62,8 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
   - Quyền đăng (refresh token) lưu ở `~/.config/chuyenbds/yt_minhhoang.json` (chmod 600, không lên git). Nếu mất hoặc hết hạn: nhờ anh Hoàng cấp lại qua link OAuth (`YT_CLIENT_ID`, redirect `http://localhost`, scope `youtube.upload youtube.readonly`), anh dán lại địa chỉ `localhost/?code=...`.
   - Vẫn theo luật "duyệt trước rồi đăng": anh nói duyệt thì đăng cả Facebook và YouTube.
 - **TikTok**: anh tự đăng từ file trên Drive (đăng tự động cần ứng dụng được TikTok duyệt, chưa có).
+
+## Lưu ý: video có bản đồ 3D nghiêng (CSS perspective/rotateX)
+- Xuất bắt buộc `--concurrency=1`. Dựng nhiều khung cùng lúc thì trình duyệt bỏ sót lớp bản đồ 3D ở nhiều khung → video chớp nháy (đã gặp ở CBDSBoiThuongTDM, 17/12/2026). Ảnh xem thử (`remotion still`) không lộ lỗi này.
+- Sau khi xuất, kiểm tra độ sáng từng khung, số "jumps" phải bằng 0:
+  `ffmpeg -v error -i video.mp4 -vf "scale=108:192,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -f null - | grep YAVG`
