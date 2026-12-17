@@ -48,6 +48,8 @@ import { CBDSThumbM1kd } from "./compositions/CBDSThumbM1kd";
 import { CBDSMetro1KD, CBDS_M1KD_FRAMES } from "./compositions/CBDSMetro1KD";
 import { CBDSCaoTocCT, CBDS_CT_FRAMES } from "./compositions/CBDSCaoTocCT";
 import { CBDSThumbCt } from "./compositions/CBDSThumbCt";
+import { CBDSVanhDai4, CBDS_VD4_FRAMES } from "./compositions/CBDSVanhDai4";
+import { CBDSThumbVd4 } from "./compositions/CBDSThumbVd4";
 import { CBDSBoiThuongTDM, CBDS_BT_FRAMES } from "./compositions/CBDSBoiThuongTDM";
 import { CBDSThumbBt } from "./compositions/CBDSThumbBt";
 import { GSLMatBang, MB_FRAMES } from "./compositions/GSLMatBang";
@@ -270,6 +272,9 @@ export const Root: React.FC = () => {
       <Composition id="CBDSBoiThuongTDM" component={CBDSBoiThuongTDM} durationInFrames={CBDS_BT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSThumbBt" component={CBDSThumbBt} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
       <Composition id="CBDSThumbBtYT" component={CBDSThumbBt} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSVanhDai4" component={CBDSVanhDai4} durationInFrames={CBDS_VD4_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbVd4" component={CBDSThumbVd4} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbVd4YT" component={CBDSThumbVd4} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
       <Composition id="CBDSCaoTocCT" component={CBDSCaoTocCT} durationInFrames={CBDS_CT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSVanhDai3" component={CBDSVanhDai3} durationInFrames={CBDS_VD3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSMetro2" component={CBDSMetro} durationInFrames={cbdsFrames(METRO2)} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />

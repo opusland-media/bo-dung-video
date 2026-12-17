@@ -14,7 +14,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 1 | Vành đai 3: đi qua đâu, khu nào hưởng lợi | đã đăng FB 15/12/2026 (facebook.com/reel/1152547970742043) |
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795) |
 | 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219), YouTube youtube.com/shorts/Jc7RAn9iXdw |
-| 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | |
+| 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | đã làm 18/12/2026 (chờ duyệt; nay qua 3 địa phương: TP.HCM, Đồng Nai, Tây Ninh) |
 | 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | |
 | 6 | Đường sắt Thủ Thiêm – Long Thành | |
 | 7 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
