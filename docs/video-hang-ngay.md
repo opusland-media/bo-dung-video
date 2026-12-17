@@ -13,7 +13,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 0 | Metro Bình Dương – Tao Đàn (mẫu) | đã đăng FB 15/12/2026 (facebook.com/reel/3051478758552435) |
 | 1 | Vành đai 3: đi qua đâu, khu nào hưởng lợi | đã đăng FB 15/12/2026 (facebook.com/reel/1152547970742043) |
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795) |
-| 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219) |
+| 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219), YouTube youtube.com/shorts/Jc7RAn9iXdw |
 | 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | |
 | 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | |
 | 6 | Đường sắt Thủ Thiêm – Long Thành | |
@@ -57,4 +57,8 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
   - Ảnh bìa: POST `/<video_id>/thumbnails` (JPG, `is_preferred=true`).
   - Theo dõi `fields=status` đến khi `publishing_phase` = complete.
   - Mô tả lấy phần FACEBOOK trong `noi_dung_dang_bai.txt`.
-- **TikTok, YouTube**: anh tự đăng từ file trên Drive. Đăng tự động cần ứng dụng được duyệt, chưa có.
+- **YouTube**: đăng lên kênh **Minh Hoàng BĐS** (@minhhoangbatdongsan), KHÔNG dùng `YT_REFRESH_TOKEN` của môi trường (đó là kênh Borderwise).
+  - Mỗi lần cần anh Hoàng cấp quyền qua link OAuth (`YT_CLIENT_ID`, redirect `http://localhost`, scope `youtube.upload youtube.readonly`), anh dán lại địa chỉ `localhost/?code=...`.
+  - Luôn gọi `channels?mine=true` kiểm tra đúng tên kênh trước khi đăng.
+  - Tải lên kiểu resumable, mỗi phần 2 MB; tiêu đề, mô tả, thẻ lấy phần YOUTUBE SHORTS trong `noi_dung_dang_bai.txt`; công khai; rồi `thumbnails/set` bằng bìa ngang.
+- **TikTok**: anh tự đăng từ file trên Drive (đăng tự động cần ứng dụng được TikTok duyệt, chưa có).
