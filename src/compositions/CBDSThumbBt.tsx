@@ -15,7 +15,7 @@ const { fontFamily: SCRIPT } = loadScript("normal", { weights: ["700"], subsets:
 const GOLD_TEXT = "linear-gradient(180deg, #FFF6D2 0%, #F7D980 30%, #D59B2E 55%, #F3CF73 75%, #FFF0B8 100%)";
 const NAVY = "#0D2446", GOLDB = "#F2C230", CYAN = "#5FE3FF";
 const CREDIT = "Số liệu: CafeLand 16/12/2026 (theo Thanhnienviet) · Bản đồ: © OpenStreetMap contributors, Sentinel-2 cloudless by EOX";
-const MAP_FRAME = 1950; // cảnh định giá: 5 tuyến đường
+const MAP_FRAME = 2120; // cảnh định giá: 5 tuyến đường
 
 const Brush: React.FC<{ color: string; w: number; h: number; rot?: number; seed?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ color, w, h, rot = -2, seed = 3, children, style }) => (
   <div style={{ position: "relative", width: w, height: h, transform: `rotate(${rot}deg)`, display: "flex", alignItems: "center", justifyContent: "center", ...style }}>
@@ -51,11 +51,11 @@ const Chip: React.FC<{ big: string; small: string; c?: string; scale?: number }>
 const MapBg: React.FC<{ wide?: boolean }> = ({ wide }) => (
   <div style={{ position: "absolute", inset: 0, filter: "saturate(1.4) contrast(1.12) brightness(1.2)" }}>
     {wide ? (
-      <div style={{ position: "absolute", right: -330, top: -380, width: 1080, height: 1920, transform: "scale(1.05)", transformOrigin: "50% 50%" }}>
+      <div style={{ position: "absolute", right: -300, top: -880, width: 1080, height: 1920, transform: "scale(1.05)", transformOrigin: "50% 50%" }}>
         <CBDSBoiThuongTDM bare sfx={false} noCredit at={MAP_FRAME} />
       </div>
     ) : (
-      <div style={{ position: "absolute", left: 0, top: 380, width: 1080, height: 1920, transform: "scale(1.1)", transformOrigin: "50% 40%" }}>
+      <div style={{ position: "absolute", left: 0, top: -200, width: 1080, height: 1920, transform: "scale(1.15)", transformOrigin: "50% 40%" }}>
         <CBDSBoiThuongTDM bare sfx={false} noCredit at={MAP_FRAME} />
       </div>
     )}
