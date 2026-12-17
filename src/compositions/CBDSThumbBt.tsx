@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Freeze } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { loadFont as loadMont } from "@remotion/google-fonts/Montserrat";
 import { loadFont as loadScript } from "@remotion/google-fonts/DancingScript";
 import { CBDSBoiThuongTDM } from "./CBDSBoiThuongTDM";
@@ -51,12 +51,12 @@ const Chip: React.FC<{ big: string; small: string; c?: string; scale?: number }>
 const MapBg: React.FC<{ wide?: boolean }> = ({ wide }) => (
   <div style={{ position: "absolute", inset: 0, filter: "saturate(1.4) contrast(1.12) brightness(1.2)" }}>
     {wide ? (
-      <div style={{ position: "absolute", right: -150, top: -620, width: 1080, height: 1920, transform: "scale(1.05)", transformOrigin: "50% 50%" }}>
-        <Freeze frame={MAP_FRAME}><CBDSBoiThuongTDM bare sfx={false} noCredit /></Freeze>
+      <div style={{ position: "absolute", right: -330, top: -380, width: 1080, height: 1920, transform: "scale(1.05)", transformOrigin: "50% 50%" }}>
+        <CBDSBoiThuongTDM bare sfx={false} noCredit at={MAP_FRAME} />
       </div>
     ) : (
-      <div style={{ position: "absolute", left: 0, top: 330, width: 1080, height: 1920, transform: "scale(1.18)", transformOrigin: "50% 40%" }}>
-        <Freeze frame={MAP_FRAME}><CBDSBoiThuongTDM bare sfx={false} noCredit /></Freeze>
+      <div style={{ position: "absolute", left: 0, top: 380, width: 1080, height: 1920, transform: "scale(1.1)", transformOrigin: "50% 40%" }}>
+        <CBDSBoiThuongTDM bare sfx={false} noCredit at={MAP_FRAME} />
       </div>
     )}
   </div>

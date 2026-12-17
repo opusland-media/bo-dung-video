@@ -133,8 +133,9 @@ const Rich: React.FC<{ t: string; hi?: string }> = ({ t, hi = GOLD }) => (
 const shadow = "0 2px 4px rgba(0,0,0,0.8), 0 4px 22px rgba(0,0,0,0.6)";
 
 
-export const CBDSBoiThuongTDM: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false }) => {
-  const f = useCurrentFrame();
+export const CBDSBoiThuongTDM: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean; at?: number }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false, at }) => {
+  const cf = useCurrentFrame();
+  const f = at ?? cf;
   useSafeCheck(safeCheck, f);
   let bi = 0; BEATS.forEach((b, i) => { if (f >= startOf(b.k)) bi = i; });
   const beat = BEATS[bi];
