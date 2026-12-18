@@ -20,7 +20,7 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.25, 0.7, 0.25, 1);
 const inout = Easing.bezier(0.45, 0, 0.55, 1);
 const prog = (f: number, a: number, d: number) => interpolate(f, [a, a + d], [0, 1], { ...clamp, easing: ease });
-const win = (t: number, a: number, b: number, k = 0.5) => interpolate(t, [a, a + k, b - k, b], [0, 1, 1, 0], clamp);
+const win = (t: number, a: number, b: number, k = 0.5) => { k = Math.min(k, (b - a) / 2.05); return interpolate(t, [a, a + k, b - k, b], [0, 1, 1, 0], clamp); };
 
 type Pt = [number, number];
 const pt = (k: keyof typeof LT) => LT[k] as unknown as Pt;
@@ -94,7 +94,7 @@ const follow = (r: Route, car: (t: number) => number, t0: number, t1: number, s:
   return out;
 };
 const KEYS: K[] = [
-  [0, AIR[0], AIR[1], 0.62], [3.2, 3700, 1800, 0.36], [7.6, OV[0], OV[1], 0.235],
+  [0, AIR[0], AIR[1], 0.62], [3.6, 3950, 1900, 0.5], [5.6, OV[0], OV[1], 0.235], [7.6, OV[0], OV[1], 0.235],
   [9.6, AIR[0], AIR[1], 0.5], [13.4, AIR[0], AIR[1], 0.56], [20.6, AIR[0] - 30, AIR[1], 0.6],
   [22.6, 300, 1880, 0.72], [23.8, 300, 1880, 0.76],
   ...follow(RA, carA, 24.8, 30.6, 0.52),
@@ -184,52 +184,104 @@ const Pin: React.FC<{ at: Pt; sw: number; lf: number; color?: string; a?: number
   </g>;
 };
 
-/* ---------- khoanh vùng (sân bay, phường): viền vẽ dần + phát sáng, lòng thở nhẹ, ngoài tối đi ---------- */
+/* ---------- khoanh vùng: viền vẽ dần + phát sáng khi được nhắc; đã khoanh thì GIỮ NGUYÊN trên bản đồ ---------- */
 type Win = { a: number; b: number; name?: string; sub?: string; dim?: boolean };
-type Zone = { key: string; ring: Pt[]; color: string; wins: Win[] };
+type Zone = { key: string; ring: Pt[]; color: string; short: string; wins: Win[] };
+const AP = "Sân bay Long Thành";
 const ZONES: Zone[] = [
-  { key: "airport", ring: ring("airport"), color: GOLD, wins: [
-    { a: 9.0, b: 21.0, name: "Sân bay Long Thành", sub: "Khoảng 5.000 ha", dim: true }, { a: 35.0, b: 37.6 }, { a: 52.6, b: 54.2 }, { a: 62.6, b: 66.4 }] },
-  { key: "saigon", ring: ring("saigon"), color: CYAN, wins: [{ a: 22.3, b: 25.4, name: "Phường Sài Gòn", sub: "Trung tâm thành phố", dim: true }] },
-  { key: "dian", ring: ring("dian"), color: GOLD, wins: [{ a: 38.4, b: 41.6, name: "Phường Dĩ An", sub: "Bình Dương cũ", dim: true }, { a: 68.5, b: 73.0, name: "Dĩ An", dim: true }] },
-  { key: "thuduc", ring: ring("thuduc"), color: GOLD, wins: [{ a: 69.1, b: 73.0, name: "Thủ Đức", dim: true }] },
-  { key: "nhontrach", ring: ring("nhontrach"), color: GOLD, wins: [{ a: 69.6, b: 73.0, name: "Nhơn Trạch", dim: true }] },
+  { key: "airport", ring: ring("airport"), color: GOLD, short: AP, wins: [
+    { a: 1.9, b: 8.0, name: AP, sub: "Dự kiến đón khách từ 0h 24/12" }, { a: 8.3, b: 13.7, name: AP, sub: "Khoảng 5.000 ha", dim: true },
+    { a: 13.9, b: 21.2 }, { a: 35.8, b: 37.6 }, { a: 52.9, b: 54.2 }, { a: 60.7, b: 61.9 }, { a: 63.0, b: 64.2 }, { a: 66.9, b: 68.0 },
+    { a: 73.7, b: 75.8, name: AP }] },
+  { key: "saigon", ring: ring("saigon"), color: CYAN, short: "Phường Sài Gòn", wins: [
+    { a: 5.1, b: 8.2, name: "Phường Sài Gòn", sub: "Trung tâm thành phố" }, { a: 22.2, b: 24.2, name: "Phường Sài Gòn", sub: "Lối 1 bắt đầu", dim: true }] },
+  { key: "dian", ring: ring("dian"), color: GOLD, short: "Phường Dĩ An", wins: [
+    { a: 6.0, b: 8.2, name: "Phường Dĩ An", sub: "Bình Dương cũ" }, { a: 38.4, b: 40.9, name: "Phường Dĩ An", sub: "Lối 2 bắt đầu", dim: true },
+    { a: 68.6, b: 73.0, name: "Dĩ An" }] },
+  { key: "nhontrach", ring: ring("nhontrach"), color: GOLD, short: "Nhơn Trạch", wins: [
+    { a: 49.2, b: 50.5, name: "Nhơn Trạch" }, { a: 69.6, b: 73.0, name: "Nhơn Trạch" }] },
+  { key: "thuduc", ring: ring("thuduc"), color: GOLD, short: "Thủ Đức", wins: [{ a: 69.2, b: 73.0, name: "Thủ Đức" }] },
 ];
-const REST = 0.34; // độ đậm khi vùng đã khoanh nhưng không còn được nhắc
 const zoneActive = (z: Zone, t: number) => Math.max(0, ...z.wins.map((w) => win(t, w.a, w.b, 0.5)));
+const zoneNamed = (z: Zone, t: number) => z.wins.some((w) => w.name && t > w.a - 0.2 && t < w.b + 0.2);
 const ZoneShape: React.FC<{ z: Zone; t: number; sw: number }> = ({ z, t, sw }) => {
   const w0 = z.wins[0];
   if (t <= w0.a) return null;
-  const act = zoneActive(z, t), rest = t > w0.b - 0.5 ? REST : 0, a = Math.max(act, rest);
-  const c = z.color, d = poly(z.ring), draw = interpolate(t, [w0.a, w0.a + 1.8], [0, 1], { ...clamp, easing: inout });
+  const act = zoneActive(z, t);
+  const c = z.color, d = poly(z.ring), draw = interpolate(t, [w0.a, w0.a + 1.6], [0, 1], { ...clamp, easing: inout });
   const ln = { fill: "none", pathLength: 1, strokeDasharray: "1 1", strokeDashoffset: 1 - draw };
-  return <g opacity={a}>
-    <path d={d} fill={c} fillOpacity={0.035 + act * (0.06 + 0.05 * Math.sin((t - w0.a) * 3.2))} stroke="none" />
+  return <g>
+    <path d={d} fill={c} fillOpacity={(0.06 + act * (0.05 + 0.04 * Math.sin((t - w0.a) * 3.2))) * draw} stroke="none" />
     {act > 0 && <path d={d} {...ln} stroke={c} strokeWidth={4 * sw} strokeOpacity={0.6 * act} filter="url(#zoneGlow)" />}
     <path d={d} {...ln} stroke={c} strokeWidth={1.8 * sw} />
     <path d={d} {...ln} stroke="#FFF7D6" strokeOpacity={0.8} strokeWidth={0.7 * sw} />
   </g>;
 };
 
+/* ---------- máy bay cất / hạ cánh trên đường băng (ảnh vệ tinh z14) ---------- */
+const RW0: Pt = [3927, 1890], RW1: Pt = [4475, 1518];
+const RWL = Math.hypot(RW1[0] - RW0[0], RW1[1] - RW0[1]);
+const RWD: Pt = [(RW1[0] - RW0[0]) / RWL, (RW1[1] - RW0[1]) / RWL];
+const RWA = Math.atan2(RWD[1], RWD[0]) * 180 / Math.PI;
+type Fl = { t: number; land: boolean };
+const FLIGHTS: Fl[] = [
+  { t: 2.4, land: true }, { t: 9.0, land: false }, { t: 11.2, land: true },
+  { t: 14.4, land: true }, { t: 15.9, land: false }, { t: 17.2, land: true }, { t: 18.6, land: false }, { t: 19.6, land: true },
+  { t: 35.2, land: true }, { t: 52.4, land: true }, { t: 60.4, land: false }, { t: 62.8, land: true }, { t: 66.8, land: false }, { t: 73.4, land: true },
+];
+const FLD = { land: 3.4, up: 3.6 };
+const flight = (f: Fl, t: number) => {
+  const D = f.land ? FLD.land : FLD.up, u = (t - f.t) / D;
+  if (u < 0 || u > 1) return null;
+  let s: number, h: number, a: number;
+  if (f.land) {
+    if (u < 0.6) { const v = u / 0.6; s = -1100 + 1180 * v; h = 1 - v; }
+    else { const v = (u - 0.6) / 0.4; s = 80 + 340 * (1 - (1 - v) ** 2); h = 0; }
+    a = interpolate(u, [0, 0.12, 0.85, 1], [0, 1, 1, 0], clamp);
+  } else {
+    if (u < 0.38) { const v = u / 0.38; s = 120 + 280 * v * v; h = 0; }
+    else { const v = (u - 0.38) / 0.62; s = 400 + 1300 * v * (0.7 + 0.3 * v); h = v ** 1.4; }
+    a = interpolate(u, [0, 0.1, 0.8, 1], [0, 1, 1, 0], clamp);
+  }
+  return { p: [RW0[0] + RWD[0] * s, RW0[1] + RWD[1] * s] as Pt, h, a };
+};
+const PLANE = "M26 0 C25 -2 22 -3 18 -3 L4 -3 L-7 -24 L-12 -24 L-5 -3 L-17 -3 L-22 -10 L-25.5 -10 L-22.5 -1.6 L-26 0 L-22.5 1.6 L-25.5 10 L-22 10 L-17 3 L-5 3 L-12 24 L-7 24 L4 3 L18 3 C22 3 25 2 26 0 Z";
+const Plane: React.FC<{ f: Fl; t: number; sw: number }> = ({ f, t, sw }) => {
+  const q = flight(f, t);
+  if (!q) return null;
+  const { p, h, a } = q, k = sw * (1.05 + 0.75 * h), off = 46 * h * sw;
+  return <g opacity={a}>
+    <g transform={`translate(${p[0] + off} ${p[1] + off}) rotate(${RWA}) scale(${sw * 0.95})`}><path d={PLANE} fill="#000" opacity={0.5 - 0.25 * h} filter="url(#cShadow)" /></g>
+    <g transform={`translate(${p[0]} ${p[1]}) rotate(${RWA}) scale(${k})`}>
+      <circle r={30} fill="#fff" opacity={0.10} filter="url(#lineGlow)" />
+      <path d={PLANE} fill="url(#cBody)" stroke="#2A3236" strokeWidth={0.8} />
+      <circle cx={-6} cy={-12} r={1.2} fill="#FF5A5A" /><circle cx={-6} cy={12} r={1.2} fill="#5AFF8A" />
+    </g>
+  </g>;
+};
+
 /* ---------- nhãn tinh tế: chấm + đường dẫn mảnh + chữ quét ra, gạch chân mảnh ---------- */
+const GLASS = { background: "linear-gradient(135deg, rgba(18,28,26,0.90), rgba(9,15,14,0.80))", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
 const Callout: React.FC<{ x: number; y: number; title: string; kicker?: string; color: string; a: number; k: number }> = ({ x, y, title, kicker, color, a, k }) => {
-  // k: tiến trình hiện (0→1) để vẽ đường dẫn rồi quét chữ
-  const lead = 64, upward = y - lead - 70 > 560;
-  const ly = upward ? y - lead * Math.min(1, k * 2) : y + lead * Math.min(1, k * 2);
-  const right = x < 560; // chữ nằm bên phải đường dẫn nếu điểm ở nửa trái
-  const wipe = interpolate(k, [0.35, 1], [0, 100], clamp);
-  const tw = 520, bx = right ? Math.min(x, 970 - tw) : Math.max(110, x - tw);
-  const by = upward ? y - lead - 64 : y + lead - 6;
-  return <div style={{ position: "absolute", left: 0, top: 0, opacity: a }}>
+  // chấm + đường dẫn mảnh + thẻ kính mờ, viền nhấn màu phía đường dẫn
+  const lead = 58, upward = y - lead - 96 > 560;
+  const grow = Math.min(1, k * 2.2);
+  const ly = upward ? y - 8 - (lead - 8) * grow : y + 8 + (lead - 8) * grow;
+  const right = x < 560;
+  const ck = interpolate(k, [0.4, 1], [0, 1], clamp);
+  const ay = upward ? y - lead : y + lead;
+  const pos: React.CSSProperties = { position: "absolute", ...(right ? { left: x - 1.5 } : { right: W - x - 1.5 }), ...(upward ? { bottom: H - ay } : { top: ay }) };
+  return <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, opacity: a }}>
     <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-      <circle cx={x} cy={y} r={5} fill={color} /><circle cx={x} cy={y} r={11} fill="none" stroke={color} strokeOpacity={0.5} strokeWidth={1.2} />
-      <line x1={x} y1={y + (upward ? -7 : 7)} x2={x} y2={ly} stroke={color} strokeWidth={1.4} strokeOpacity={0.9} />
+      <circle cx={x} cy={y} r={11} fill={color} opacity={0.22} /><circle cx={x} cy={y} r={4.5} fill={color} stroke="#0B1410" strokeWidth={1.5} />
+      <line x1={x} y1={y + (upward ? -8 : 8)} x2={x} y2={ly} stroke={color} strokeWidth={1.5} />
     </svg>
-    <div style={{ position: "absolute", left: bx, top: by, width: tw, display: "flex", flexDirection: "column", alignItems: right ? "flex-start" : "flex-end",
-      clipPath: right ? `inset(0 ${100 - wipe}% 0 0)` : `inset(0 0 0 ${100 - wipe}%)`, paddingLeft: right ? (x - bx) + 12 : 0, paddingRight: right ? 0 : (bx + tw - x) + 12, boxSizing: "border-box" }}>
-      {kicker && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 17, letterSpacing: 3.5, color, textTransform: "uppercase", textShadow: shadow, whiteSpace: "nowrap" }}>{kicker}</div>}
-      <div style={{ fontFamily: F, fontWeight: 700, fontSize: 31, letterSpacing: 0.3, color: WHITE, textShadow: shadow, whiteSpace: "nowrap", lineHeight: 1.15 }}>{title}</div>
-      <div style={{ height: 1.5, width: `${60 * wipe / 100}%`, marginTop: 5, background: right ? `linear-gradient(90deg, ${color}, transparent)` : `linear-gradient(270deg, ${color}, transparent)` }} />
+    <div style={{ ...pos, ...GLASS, [right ? "borderLeft" : "borderRight"]: `3px solid ${color}`, borderRadius: 12, padding: "9px 18px 11px",
+      whiteSpace: "nowrap", textAlign: right ? "left" : "right", opacity: ck, transform: `scale(${0.94 + 0.06 * ck})`,
+      transformOrigin: `${right ? "left" : "right"} ${upward ? "bottom" : "top"}`,
+      clipPath: right ? `inset(0 ${100 - ck * 100}% 0 0 round 12px)` : `inset(0 0 0 ${100 - ck * 100}% round 12px)` }}>
+      {kicker && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 16, letterSpacing: 2.5, color, textTransform: "uppercase", marginBottom: 3 }}>{kicker}</div>}
+      <div style={{ fontFamily: F, fontWeight: 700, fontSize: 30, color: WHITE, lineHeight: 1.15 }}>{title}</div>
     </div>
   </div>;
 };
@@ -304,21 +356,22 @@ const BEATS: Beat[] = [
 ];
 
 // nhãn địa danh trên bản đồ: [điểm, chữ, màu, từ giây, đến giây]
-const LABELS: { at: Pt; t: string; c: string; a: number; b: number; dy?: number; k?: string }[] = [
-  { at: pt("term"), t: "Sân bay Long Thành", k: "Điểm đến", c: WHITE, a: 1.0, b: 7.8, dy: -1 },
-  { at: pt("start_sg"), t: "Phường Sài Gòn", k: "Lối 1", c: CYAN, a: 1.6, b: 7.8 },
-  { at: pt("start_da"), t: "Phường Dĩ An", k: "Lối 2", c: GOLD, a: 2.2, b: 7.8 },
-  { at: pt("ham"), t: "Hầm sông Sài Gòn", k: "Lối 1", c: CYAN, a: 24.4, b: 27.0 },
-  { at: pt("anphu"), t: "Đường Mai Chí Thọ", k: "Lối 1", c: CYAN, a: 25.2, b: 28.2, dy: -1 },
-  { at: pt("nutLT"), t: "Nút giao Long Thành", k: "Sang CT Biên Hòa – Vũng Tàu", c: CYAN, a: 31.6, b: 34.4, dy: -1 },
-  { at: pt("nutSB"), t: "Nút giao sân bay", k: "Rẽ trái vào nhà ga", c: CYAN, a: 34.4, b: 37.4 },
+const P_CT = RA.at(carA(26.6)), P_MPTV = RB.at(B_TV * 0.45);
+const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string }[] = [
+  { at: pt("term"), t: "Nhà ga T1", k: "Mở giai đoạn đầu", c: WHITE, a: 14.6, b: 21.2 },
+  { at: pt("ham"), t: "Hầm sông Sài Gòn", k: "Lối 1", c: CYAN, a: 24.2, b: 26.4 },
+  { at: pt("anphu"), t: "Đường Mai Chí Thọ", k: "Lối 1", c: CYAN, a: 25.1, b: 27.2 },
+  { at: P_CT, t: "Cao tốc TP.HCM – Long Thành", k: "Lối 1", c: CYAN, a: 26.0, b: 28.4 },
+  { at: pt("nutLT"), t: "Nút giao Long Thành", k: "Sang CT Biên Hòa – Vũng Tàu", c: CYAN, a: 31.5, b: 34.0 },
+  { at: pt("nutSB"), t: "Nút giao sân bay", k: "Rẽ trái qua cầu vượt", c: CYAN, a: 34.1, b: 36.0 },
+  { at: pt("term"), t: "Nhà ga T1", k: "Vào thẳng", c: WHITE, a: 36.1, b: 37.6 },
+  { at: P_MPTV, t: "Đường Mỹ Phước – Tân Vạn", k: "Lối 2", c: GOLD, a: 40.4, b: 41.7 },
   { at: pt("tanvan"), t: "Nút Tân Vạn", k: "Lên Vành đai 3", c: GOLD, a: 41.6, b: 44.0 },
-  { at: pt("hld"), t: "CT Long Thành – Dầu Giây", k: "Hết đoạn trên cao", c: PINK, a: 46.2, b: 48.4, dy: -1 },
-  { at: pt("cauNT"), t: "Cầu Nhơn Trạch", k: "Vành đai 3", c: GOLD, a: 48.9, b: 51.0 },
-  { at: pt("c25a"), t: "Đường 25C", k: "8 làn xe", c: GOLD, a: 50.2, b: 52.4, dy: -1 },
-  { at: pt("nut25C"), t: "Nút giao T1", k: "Vào sân bay", c: GOLD, a: 52.0, b: 53.9 },
-  { at: pt("anphu"), t: "Cửa ngõ An Phú", k: "Lối 2 không đi qua", c: ORANGE, a: 55.2, b: 56.7, dy: -1 },
-  { at: pt("term"), t: "Sân bay Long Thành", k: "Điểm đến", c: WHITE, a: 62.6, b: 66.4, dy: -1 },
+  { at: pt("hld"), t: "CT Long Thành – Dầu Giây", k: "Hết đoạn trên cao", c: PINK, a: 45.9, b: 47.9 },
+  { at: pt("cauNT"), t: "Cầu Nhơn Trạch", k: "Vành đai 3", c: GOLD, a: 48.9, b: 50.4 },
+  { at: pt("c25a"), t: "Đường 25C", k: "8 làn xe", c: GOLD, a: 50.4, b: 52.0 },
+  { at: pt("nut25C"), t: "Nút giao T1", k: "Vào sân bay", c: GOLD, a: 51.9, b: 53.9 },
+  { at: pt("anphu"), t: "Cửa ngõ An Phú", k: "Lối 2 không đi qua", c: ORANGE, a: 55.1, b: 56.7 },
 ];
 
 export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean; at?: number }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false, at }) => {
@@ -339,14 +392,14 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
 
   const dA = carA(t), dB = carB(t);
   // mở đầu: 2 lối tự vẽ (0,6 → 6 giây); sau đó mờ, rồi sáng lần lượt theo lời đọc
-  const intro = interpolate(t, [0.6, 6.0], [0, 1], { ...clamp, easing: inout });
+  const intro = interpolate(t, [6.5, 8.2], [0, 1], { ...clamp, easing: inout });
   const aOn = t < T.tong ? 1 : t >= T.caotoc - 0.2 && t < T.lo2 + 0.5 ? 1 : t >= T.anphu ? 1 : 0;
   const bOn = t < T.tong ? 1 : t >= T.vd3 - 0.2 && t < T.buyt + 4 ? 1 : t >= T.loiich ? 1 : 0;
   const aDraw = t < T.tong ? RA.total * intro : t < T.anphu ? dA : RA.total;
   const bDraw = t < T.tong ? RB.total * intro : t < T.anphu ? dB : RB.total;
-  const vd3Hl = Math.max(win(t, T.vd3 + 2.0, T.nt, 0.4), win(t, T.loiich + 3.4, T.cta, 0.5));
-  const c25Hl = Math.max(win(t, T.nt + 2.0, T.anphu, 0.4), win(t, T.duong25, T.buyt, 0.5));
-  const anPhu = win(t, T.anphu + 0.8, T.duong25, 0.4);
+  const vd3Hl = Math.max(win(t, 43.0, T.nt, 0.4), win(t, 70.6, T.cta, 0.5));
+  const c25Hl = Math.max(win(t, 50.1, T.anphu, 0.4), win(t, T.duong25, T.buyt, 0.5));
+  const anPhu = win(t, 55.1, T.duong25, 0.4);
   const actW = ZONES.flatMap((z) => z.wins.filter((w) => t > w.a && t < w.b).map((w) => ({ z, w })));
   const dimW = actW.filter((o) => o.w.dim);
   const dimA = Math.max(0, ...dimW.map((o) => win(t, o.w.a, o.w.b, 0.6))) * 0.4;
@@ -373,7 +426,7 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
           {c25Hl > 0 && <g opacity={c25Hl}><RouteLine d={RB.path(B_25, Math.min(B_T1, bDraw))} sw={sw} color={ORANGE} w={1.35} /></g>}
           {anPhu > 0 && <g opacity={anPhu}><circle cx={pt("anphu")[0]} cy={pt("anphu")[1]} r={170} fill={ORANGE} fillOpacity={0.12} stroke={ORANGE} strokeWidth={1.6 * sw} strokeDasharray={`${10 * sw} ${8 * sw}`} /></g>}
           {/* điểm mốc */}
-          {[pt("start_sg"), pt("start_da"), pt("term")].map((p, i) => <g key={i} opacity={interpolate(t, [0.8 + i * 0.5, 1.5 + i * 0.5], [0, 1], clamp)}>
+          {[pt("start_sg"), pt("start_da"), pt("term")].map((p, i) => <g key={i} opacity={interpolate(t, [[5.1, 6.0, 2.0][i], [5.6, 6.5, 2.5][i]], [0, 1], clamp)}>
             <circle cx={p[0]} cy={p[1]} r={12 * sw} fill="#0B1410" opacity={0.85} /><circle cx={p[0]} cy={p[1]} r={8 * sw} fill={i === 2 ? WHITE : i ? GOLD : CYAN} /><circle cx={p[0]} cy={p[1]} r={3.8 * sw} fill={DARK} />
           </g>)}
           {beat.k === "nutlt" && <Pin at={pt("nutLT")} sw={sw} lf={lf} color={CYAN} />}
@@ -381,6 +434,8 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
           {beat.k === "vd3" && <><Pin at={pt("tanvan")} sw={sw} lf={lf} color={GOLD} a={prog(lf, 30, 10)} /><Pin at={pt("hld")} sw={sw} lf={lf} color={PINK} a={prog(lf, 170, 10)} /></>}
           {beat.k === "nt" && <><Pin at={pt("cauNT")} sw={sw} lf={lf} color={GOLD} a={prog(lf, 25, 10)} /><Pin at={pt("nut25C")} sw={sw} lf={lf} color={GOLD} a={prog(lf, 120, 10)} /></>}
           {(beat.k === "ga" || beat.k === "tet") && <Pin at={pt("term")} sw={sw} lf={lf} color={WHITE} />}
+          {/* máy bay */}
+          {FLIGHTS.map((fl, i) => <Plane key={"p" + i} f={fl} t={t} sw={sw} />)}
           {/* xe chạy */}
           {t >= T.caotoc - 0.3 && t < T.lo2 + 0.6 && <Car r={RA} d={dA} sw={sw} lane={0} />}
           {t >= T.vd3 - 0.3 && t < T.anphu + 0.4 && <Car r={RB} d={dB} sw={sw} lane={0} />}
@@ -394,21 +449,33 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
       {!bare && <>
         <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 28%, rgba(0,0,0,0) 45%, rgba(0,0,0,0) 66%, rgba(0,0,0,0.3) 76%, rgba(0,0,0,0.72) 100%)" }} />
 
-        {/* nhãn vùng được khoanh: chữ in hoa giãn cách, hai vạch mảnh hai bên */}
-        {actW.filter((o) => o.w.name).map(({ z, w }, i) => {
-          const a = win(t, w.a + 0.6, w.b, 0.45);
-          if (a <= 0) return null;
-          const k = interpolate(t, [w.a + 0.6, w.a + 1.5], [0, 1], { ...clamp, easing: ease });
+        {/* tên vùng đã khoanh: thẻ nhỏ giữ lại trên bản đồ */}
+        {ZONES.map((z) => {
+          const w0 = z.wins[0];
+          if (t < w0.b - 0.3 || zoneNamed(z, t)) return null;
           const [x, y] = scr(centroid(z.ring));
-          const top = Math.max(600, Math.min(1300, y - 30 + (z.key === "airport" ? 70 : 0)));
-          const bar = 70 * k;
-          return <div key={"z" + i} style={{ position: "absolute", left: Math.max(118, Math.min(962 - 460, x - 230)), top, width: 460, display: "flex", flexDirection: "column", alignItems: "center", opacity: a }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: bar, height: 1.5, background: `linear-gradient(270deg, ${z.color}, transparent)` }} />
-              <div style={{ fontFamily: F, fontWeight: 600, fontSize: 30, letterSpacing: 2 + 4 * k, color: WHITE, textTransform: "uppercase", textShadow: shadow, whiteSpace: "nowrap", opacity: k }}>{w.name}</div>
-              <div style={{ width: bar, height: 1.5, background: `linear-gradient(90deg, ${z.color}, transparent)` }} />
+          const yy = y + (z.key === "airport" ? 70 : 0);
+          if (x < 150 || x > 930 || yy < 600 || yy > 1360) return null;
+          const a = Math.min(interpolate(t, [w0.b - 0.3, w0.b + 0.3], [0, 1], clamp), ...z.wins.filter((w) => w.name && w.a > w0.a).map((w) => interpolate(t, [w.a - 0.5, w.a - 0.2], [1, 0], clamp)), 1);
+          return <div key={"m" + z.key} style={{ position: "absolute", left: Math.max(118, Math.min(962 - 360, x - 180)), top: yy - 18, width: 360, display: "flex", justifyContent: "center", opacity: a }}>
+            <div style={{ fontFamily: F, fontWeight: 600, fontSize: 17, letterSpacing: 2.5, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap",
+              background: "rgba(10,16,15,0.72)", border: `1px solid ${z.color}99`, borderRadius: 20, padding: "5px 14px" }}>{z.short}</div>
+          </div>;
+        })}
+
+        {/* nhãn vùng đang được nhắc: thẻ kính mờ, chữ in hoa giãn cách */}
+        {actW.filter((o) => o.w.name).map(({ z, w }, i) => {
+          const a = win(t, w.a + 0.3, w.b, 0.4);
+          if (a <= 0) return null;
+          const k = interpolate(t, [w.a + 0.3, w.a + 1.1], [0, 1], { ...clamp, easing: ease });
+          const [x, y] = scr(centroid(z.ring));
+          const top = Math.max(600, Math.min(1300, y - 40 + (z.key === "airport" ? 70 : 0)));
+          return <div key={"z" + i} style={{ position: "absolute", left: Math.max(118, Math.min(962 - 560, x - 280)), top, width: 560, display: "flex", justifyContent: "center", opacity: a }}>
+            <div style={{ ...GLASS, borderRadius: 14, borderTop: `2px solid ${z.color}`, padding: "10px 24px 12px", display: "flex", flexDirection: "column", alignItems: "center",
+              transform: `translateY(${(1 - k) * 10}px) scale(${0.94 + 0.06 * k})` }}>
+              <div style={{ fontFamily: F, fontWeight: 700, fontSize: 26, letterSpacing: 2 + 3 * k, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap" }}>{w.name}</div>
+              {w.sub && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 19, letterSpacing: 0.8, color: z.color, marginTop: 4, whiteSpace: "nowrap", opacity: interpolate(k, [0.4, 1], [0, 1], clamp) }}>{w.sub}</div>}
             </div>
-            {w.sub && <div style={{ fontFamily: F, fontWeight: 500, fontSize: 21, letterSpacing: 1.5, color: z.color, textShadow: shadow, marginTop: 6, whiteSpace: "nowrap", opacity: interpolate(k, [0.5, 1], [0, 1], clamp) }}>{w.sub}</div>}
           </div>;
         })}
 
@@ -418,7 +485,7 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
           if (a <= 0) return null;
           const k = interpolate(t, [L.a, L.a + 0.9], [0, 1], { ...clamp, easing: ease });
           const [x, y] = scr(L.at);
-          if (x < 110 || x > 970 || y < 560 || y > 1380) return null;
+          if (x < 130 || x > 950 || y < 600 || y > 1360) return null;
           return <Callout key={i} x={x} y={y} title={L.t} kicker={L.k} color={L.c === WHITE ? GOLD : L.c} a={a} k={k} />;
         })}
 
