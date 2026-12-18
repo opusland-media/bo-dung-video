@@ -15,7 +15,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795), YouTube hẹn 19h 20/12/2026 youtube.com/shorts/IMpFSaYgw_w |
 | 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219), YouTube youtube.com/shorts/Jc7RAn9iXdw |
 | 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | đã đăng FB 18/12/2026 (facebook.com/reel/1128782559984317), YouTube youtube.com/shorts/yTjiSE10WiY |
-| 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | |
+| 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | đã làm 18/12/2026 (outputs/hang-ngay/2026-12-19), chờ duyệt đăng |
 | 6 | Đường sắt Thủ Thiêm – Long Thành | |
 | 7 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
 | 8 | Đường sắt tốc độ cao Bắc – Nam: ga phía Nam đặt ở đâu | |
