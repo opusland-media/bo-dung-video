@@ -402,7 +402,7 @@ const Tag: React.FC<{ x: number; y: number; txt: string; color: string; a: numbe
     <span style={{ display: "inline-block", fontFamily: F, fontWeight: 800, fontSize: size, color: WHITE, background: "rgba(11,20,16,0.9)", border: `3px solid ${color}`, borderRadius: 30, padding: "5px 16px", whiteSpace: "nowrap" }}>{txt}</span>
   </div>;
 };
-const Overlays: React.FC<{ t: number; c: Cam }> = ({ t, c }) => {
+const Overlays: React.FC<{ t: number; c: Cam; bare?: boolean }> = ({ t, c, bare }) => {
   const els: React.ReactNode[] = [];
   // nhãn đoạn trên cao / ngầm
   if (t > 14.9 && t < 22.3) {
@@ -415,7 +415,7 @@ const Overlays: React.FC<{ t: number; c: Cam }> = ({ t, c }) => {
   }
   // nhãn tên đường
   const seen = new Set<string>();
-  ROAD_ON.filter((o) => t > o.t0 + 0.4 && t < o.t1).forEach((o, i) => {
+  if (!bare) ROAD_ON.filter((o) => t > o.t0 + 0.4 && t < o.t1).forEach((o, i) => {
     if (seen.has(o.r)) return; seen.add(o.r);
     if (BUBBLES.some((b) => b.road === o.r && t > b.t && t < b.t1)) return;
     if (COLS.some((k) => k.road === o.r && t > k.t0 && t < k.t1)) return;
@@ -803,7 +803,7 @@ export const CBDSBoiThuongTDM: React.FC<{ safeCheck?: boolean; sfx?: boolean; ba
       </div>
       {/* sương mù chân trời + tối đáy */}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(7,11,14,0.85) 0%, rgba(7,11,14,0.35) 12%, rgba(7,11,14,0) 24%, rgba(7,11,14,0) 76%, rgba(7,11,14,0.4) 90%, rgba(7,11,14,0.7) 100%)" }} />
-      <Overlays t={t} c={c} />
+      <Overlays t={t} c={c} bare={bare} />
       {!bare && <>
         <div style={{ position: "absolute", left: 108, top: 170, width: 864, fontFamily: F, fontWeight: 700, fontSize: 25, color: WHITE, textShadow: shadow }}>
           <span style={{ display: "inline-block", width: 40, height: 8, background: CYAN, verticalAlign: "middle", marginRight: 10, boxShadow: `0 0 10px ${CYAN}` }} />Metro Thủ Dầu Một – Tao Đàn (đề xuất)
