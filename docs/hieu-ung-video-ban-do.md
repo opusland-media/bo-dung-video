@@ -4,7 +4,7 @@ Anh Hoàng dặn 18/12/2026: lưu lại các hiệu ứng để dùng cho video 
 
 ## Luật bắt buộc: nói tới vùng nào thì khoanh vùng đó
 Lời đọc nhắc tới **phường, xã, quận, huyện, thành phố, tỉnh hay đất nước** nào thì trên bản đồ phải **khoanh vùng** đúng nơi đó, đúng lúc lời đọc nhắc tới:
-1. Viền ranh giới **vẽ dần** quanh vùng (khoảng 2 giây), viền vàng có lớp phát sáng + lớp viền sáng mảnh bên trong.
+1. Viền ranh giới **vẽ dần** quanh vùng (khoảng 2 giây). **Viền MẢNH cho sang** (anh Hoàng dặn 18/12/2026: dày quá nhìn không sang): nét chính khoảng 2 px trên màn hình, lớp phát sáng nhẹ khoảng 4 px, chỉ sáng mảnh bên trong < 1 px.
 2. Lòng vùng tô màu nhạt, **nhịp thở nhẹ** (độ đậm dao động).
 3. Phần bên ngoài làm **tối đi** một chút để vùng nổi bật (nếu không che mất tuyến đường đang nói).
 4. Nhãn tên vùng bật ra ở giữa hoặc cạnh vùng (khung chữ, chữ vàng/trắng).

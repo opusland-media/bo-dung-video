@@ -10,7 +10,7 @@ Dùng:  python3 tools/tao-giong.py kichban.txt public/<thu-muc>/voice.wav
 Kịch bản: viết số và chữ viết tắt thành chữ ("bảy mươi sáu ki lô mét", "Thành phố Hồ Chí Minh").
 Cần GEMINI_API_KEY, ffmpeg, faster-whisper (model small).
 """
-import base64, json, os, re, subprocess, sys, unicodedata, urllib.request, wave
+import base64, time, json, os, re, subprocess, sys, unicodedata, urllib.request, wave
 import numpy as np
 
 STYLE = "Đọc bằng tiếng Việt, giọng nam miền Nam, tự tin, nhịp hơi nhanh như kênh tin tức hạ tầng trên TikTok: "
@@ -88,7 +88,13 @@ def main():
     ref = json.load(open(REF)) if os.path.exists(REF) else None
     best = None
     for attempt in range(1, 4):
-        pcm = tts(script)
+        try:
+            pcm = tts(script)
+        except Exception as e:  # 503 hay hết lượt: giữ bản tốt nhất đã có, không mất lượt trước
+            print(f"Lần {attempt} lỗi: {e}")
+            if best is not None: break
+            if attempt < 3: time.sleep(45); continue
+            raise
         ws = words(pcm)
         pcm = trim_style(pcm, ws, script)
         f0 = pitch(pcm); dur = len(pcm) / SR; rate = len(script.split()) / dur
