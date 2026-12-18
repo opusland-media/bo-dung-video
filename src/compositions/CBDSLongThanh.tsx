@@ -510,7 +510,7 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
       </div>
 
       {!bare && <>
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 28%, rgba(0,0,0,0) 45%, rgba(0,0,0,0) 66%, rgba(0,0,0,0.3) 76%, rgba(0,0,0,0.72) 100%)" }} />
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 28%, rgba(0,0,0,0) 45%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.05) 62%, rgba(0,0,0,0.14) 69%, rgba(0,0,0,0.26) 77%, rgba(0,0,0,0.38) 86%, rgba(0,0,0,0.48) 100%)" }} />
 
         {/* chú giải */}
         <div style={{ position: "absolute", left: 108, top: 170, width: 864, display: "flex", flexWrap: "wrap", columnGap: 24, rowGap: 6, fontFamily: F, fontWeight: 700, fontSize: 26, color: WHITE, textShadow: shadow }}>
@@ -574,8 +574,8 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
           </div>
         )}
       </>}
-      {!noCredit && <div style={{ position: "absolute", left: 108, top: bare ? 1726 : 1712, width: 864, fontFamily: F, fontWeight: 500, fontSize: bare ? 15 : 18, lineHeight: 1.35, color: "rgba(255,255,255,0.75)" }}>
-        Ảnh vệ tinh: © Mapbox © OpenStreetMap © Maxar · Tuyến minh hoạ theo Thanh Niên 02/12/2026 · Mốc khai thác theo ACV, có thể điều chỉnh
+      {!noCredit && <div data-nosafe style={{ position: "absolute", left: 0, top: 1884, width: W, textAlign: "center", fontFamily: F, fontWeight: 500, fontSize: 17, color: "rgba(255,255,255,0.7)" }}>
+        Nguồn: Thanh Niên, CafeF, Báo Xây dựng, Dân trí, VnExpress
       </div>}
 
       {!bare && <Audio src={staticFile("cbds_lt/voice.wav")} />}
