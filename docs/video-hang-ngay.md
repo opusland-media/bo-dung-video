@@ -79,3 +79,9 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
 - **Ảnh vệ tinh Sentinel-2 chỉ nét khoảng 10 m/điểm ảnh**: đừng zoom quá mức 14; cần cận cảnh khu phố thì dùng nhãn, mảng màu thay vì zoom sát. (Đang cân nhắc nguồn nét hơn như Mapbox Satellite, cần anh tạo tài khoản.)
 - **Độ dài & nền tảng**: video > 90 giây thì Facebook Reels không đăng qua API được → anh Hoàng tự đăng Reels; YouTube Shorts nhận tới 3 phút.
 - **Hẹn giờ YouTube**: `python3 tools/dang-youtube.py <thư mục> --hen 2026-12-19T12:00:00Z` (giờ UTC; 12:00Z = 19h Việt Nam). Video cũ chưa có trên YouTube thì hẹn mỗi ngày 1 cái lúc 19h, tránh trùng video sáng.
+
+## Ảnh vệ tinh Mapbox (thử 18/12/2026)
+- Mã công khai (pk.) của tài khoản anh Hoàng lưu ở `~/.config/chuyenbds/mapbox_token` (chmod 600, KHÔNG lên git).
+- Tải ảnh: `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}?access_token=...` (đường `v4/mapbox.satellite` bị báo 429).
+- Nét hơn Sentinel-2 rất nhiều (thấy từng mái nhà ở zoom 17).
+- **CHƯA dùng cho video đăng bài**: điều khoản Mapbox ghi rõ ứng dụng liên quan **bất động sản** phải mua giấy phép thương mại riêng mới được dùng thật. Chỉ dùng để thử nội bộ cho tới khi anh Hoàng có giấy phép (liên hệ bộ phận bán hàng Mapbox). Nếu được dùng: ghi "© Mapbox © OpenStreetMap © Maxar" và logo Mapbox trên video.
