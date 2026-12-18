@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Đăng video lên kênh YouTube Minh Hoàng BĐS.
-Dùng: python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>   (đọc video_*.mp4, noi_dung_dang_bai.txt, bia_ngang_youtube.jpg)
+Dùng: python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>   (đọc video_*.mp4, noi_dung_dang_bai.txt, bìa DỌC bia_doc_youtube_shorts.jpg)
+      python3 tools/dang-youtube.py --bia <videoId> <ảnh.jpg>   (đổi ảnh bìa video đã đăng)
       python3 tools/dang-youtube.py --kiem-tra                  (chỉ kiểm tra quyền + tên kênh)
 Quyền: ~/.config/chuyenbds/yt_minhhoang.json (refresh token, chmod 600, không lên git) + YT_CLIENT_ID/YT_CLIENT_SECRET.
 Chỉ chạy SAU KHI anh Hoàng duyệt. Không in token.
@@ -42,6 +43,9 @@ def main():
     print("Kênh:", ten)
     if sys.argv[1:] == ["--kiem-tra"]:
         return
+    if sys.argv[1] == "--bia":
+        api(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={sys.argv[2]}", at, open(sys.argv[3], "rb").read(), {"Content-Type": "image/jpeg"})
+        print("Đã đổi bìa:", sys.argv[2]); return
     D = sys.argv[1]
     F = sorted(glob.glob(os.path.join(D, "video_*.mp4")))[0]
     s = open(os.path.join(D, "noi_dung_dang_bai.txt"), encoding="utf8").read().split("==================== YOUTUBE SHORTS ====================")[1]
@@ -64,7 +68,7 @@ def main():
                 sys.exit(f"Lỗi tải lên {e.code}: {e.read().decode()[:300]}")
             rg = e.headers.get("Range"); off = int(rg.split("-")[1]) + 1 if rg else 0
     vid = v["id"]
-    bia = os.path.join(D, "bia_ngang_youtube.jpg")
+    bia = os.path.join(D, "bia_doc_youtube_shorts.jpg")  # anh Hoàng muốn bìa dọc (18/12/2026)
     if os.path.exists(bia):
         try:
             api(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", at, open(bia, "rb").read(), {"Content-Type": "image/jpeg"})

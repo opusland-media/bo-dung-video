@@ -14,7 +14,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 1 | Vành đai 3: đi qua đâu, khu nào hưởng lợi | đã đăng FB 15/12/2026 (facebook.com/reel/1152547970742043) |
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795) |
 | 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219), YouTube youtube.com/shorts/Jc7RAn9iXdw |
-| 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | đã làm 18/12/2026 (chờ duyệt; nay qua 3 địa phương: TP.HCM, Đồng Nai, Tây Ninh) |
+| 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | đã đăng FB 18/12/2026 (facebook.com/reel/1128782559984317), YouTube youtube.com/shorts/yTjiSE10WiY |
 | 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | |
 | 6 | Đường sắt Thủ Thiêm – Long Thành | |
 | 7 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
@@ -54,11 +54,11 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
 - **Facebook**: đăng lên trang "Chuyện BĐS" (id 154488524414527) bằng Graph API với `FB_PAGE_TOKEN`, rồi báo link bài đăng.
   - Dùng `graph-video.facebook.com/v21.0/<page>/videos` **tải từng phần** (upload_phase start → transfer → finish). Proxy của phiên đám mây chặn request lớn (413), nên mỗi phần ≤ 1–3 MB.
   - API Reels chỉ nhận video ≤ 90 giây. Đăng qua /videos thì video dọc vẫn hiện dạng reel.
-  - Ảnh bìa: POST `/<video_id>/thumbnails` (JPG, `is_preferred=true`).
+  - Ảnh bìa: POST `/<video_id>/thumbnails` (JPG, `is_preferred=true`). Luôn dùng **bìa dọc** `bia_doc_youtube_shorts.jpg` (anh Hoàng dặn 18/12/2026).
   - Theo dõi `fields=status` đến khi `publishing_phase` = complete.
   - Mô tả lấy phần FACEBOOK trong `noi_dung_dang_bai.txt`.
 - **YouTube**: đăng lên kênh **Minh Hoàng BĐS** (@minhhoangbatdongsan), KHÔNG dùng `YT_REFRESH_TOKEN` của môi trường (đó là kênh Borderwise).
-  - Đăng bằng `python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>`: tự kiểm tra đúng kênh, tải video, tiêu đề/mô tả/thẻ từ phần YOUTUBE SHORTS, công khai, gắn bìa ngang, ghi link vào `ket-qua.json`. Kiểm tra quyền: `--kiem-tra`.
+  - Đăng bằng `python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>`: tự kiểm tra đúng kênh, tải video, tiêu đề/mô tả/thẻ từ phần YOUTUBE SHORTS, công khai, gắn **bìa dọc** (anh Hoàng dặn 18/12/2026; đổi bìa video đã đăng: `--bia <videoId> <ảnh.jpg>`), ghi link vào `ket-qua.json`. Kiểm tra quyền: `--kiem-tra`.
   - Quyền đăng (refresh token) lưu ở `~/.config/chuyenbds/yt_minhhoang.json` (chmod 600, không lên git). Nếu mất hoặc hết hạn: nhờ anh Hoàng cấp lại qua link OAuth (`YT_CLIENT_ID`, redirect `http://localhost`, scope `youtube.upload youtube.readonly`), anh dán lại địa chỉ `localhost/?code=...`.
   - Vẫn theo luật "duyệt trước rồi đăng": anh nói duyệt thì đăng cả Facebook và YouTube.
 - **TikTok**: anh tự đăng từ file trên Drive (đăng tự động cần ứng dụng được TikTok duyệt, chưa có).
