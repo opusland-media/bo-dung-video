@@ -64,6 +64,18 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
 - **TikTok**: anh tự đăng từ file trên Drive (đăng tự động cần ứng dụng được TikTok duyệt, chưa có).
 
 ## Lưu ý: video có bản đồ 3D nghiêng (CSS perspective/rotateX)
-- Xuất bắt buộc `--concurrency=1`. Dựng nhiều khung cùng lúc thì trình duyệt bỏ sót lớp bản đồ 3D ở nhiều khung → video chớp nháy (đã gặp ở CBDSBoiThuongTDM, 17/12/2026). Ảnh xem thử (`remotion still`) không lộ lỗi này.
-- Sau khi xuất, kiểm tra độ sáng từng khung, số "jumps" phải bằng 0:
+- Xuất bắt buộc `--concurrency=1` (chậm: video 3 phút mất khoảng 70 phút). Dựng nhiều khung cùng lúc thì trình duyệt bỏ sót lớp bản đồ 3D ở nhiều khung → video chớp nháy (đã gặp ở CBDSBoiThuongTDM, 17/12/2026). Ảnh xem thử (`remotion still`) không lộ lỗi này.
+- Sau khi xuất, kiểm tra độ sáng từng khung, số "jumps" phải bằng 0 (nếu có bước nhảy đúng lúc đổi khung chữ thì cắt khung hình quanh đó ra xem: bản đồ còn nguyên là được):
   `ffmpeg -v error -i video.mp4 -vf "scale=108:192,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -f null - | grep YAVG`
+
+
+## Bài học dựng bản đồ (video bồi thường metro TDM, anh Hoàng góp ý 17–18/12/2026)
+- **Xuất bản xem thử chất lượng thấp trước** (`--scale=0.5`, gửi Drive), anh duyệt xong mới xuất 1080p.
+- **Bản đồ phủ kín màn hình**, không để khoảng đen; làm mờ nhẹ mép trên/dưới để chữ dễ đọc.
+- **Địa điểm nào lời đọc nhắc tới thì phải chỉ ra trên bản đồ**: ga đầu/cuối (S5, Tao Đàn), depot, các ga, ranh phường, tên đường được nói giá.
+- **Luôn có chuyển động minh hoạ trên bản đồ**, không để đoạn dài chỉ có đường kẻ và con tàu chạy: cột giá 3D mọc lên theo từng đường, ranh giới khu vực vẽ dần, dòng tiền chạy, nhãn bật ra đúng lúc lời đọc nhắc tới.
+- **Camera đi mượt một chiều** (đường cong spline qua các điểm chính), không lia qua lia lại.
+- **Ảnh bìa** dùng chế độ `bare`: ẩn nhãn tên đường và khung chữ để bìa sạch.
+- **Ảnh vệ tinh Sentinel-2 chỉ nét khoảng 10 m/điểm ảnh**: đừng zoom quá mức 14; cần cận cảnh khu phố thì dùng nhãn, mảng màu thay vì zoom sát. (Đang cân nhắc nguồn nét hơn như Mapbox Satellite, cần anh tạo tài khoản.)
+- **Độ dài & nền tảng**: video > 90 giây thì Facebook Reels không đăng qua API được → anh Hoàng tự đăng Reels; YouTube Shorts nhận tới 3 phút.
+- **Hẹn giờ YouTube**: `python3 tools/dang-youtube.py <thư mục> --hen 2026-12-19T12:00:00Z` (giờ UTC; 12:00Z = 19h Việt Nam). Video cũ chưa có trên YouTube thì hẹn mỗi ngày 1 cái lúc 19h, tránh trùng video sáng.
