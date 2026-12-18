@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Đăng video lên kênh YouTube Minh Hoàng BĐS.
-Dùng: python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>   (đọc video_*.mp4, noi_dung_dang_bai.txt, bìa DỌC bia_doc_youtube_shorts.jpg)
+Dùng: python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>   [--hen 2026-12-19T12:00:00Z]   (đọc video_*.mp4, noi_dung_dang_bai.txt, bìa DỌC bia_doc_youtube_shorts.jpg)
       python3 tools/dang-youtube.py --bia <videoId> <ảnh.jpg>   (đổi ảnh bìa video đã đăng)
       python3 tools/dang-youtube.py --kiem-tra                  (chỉ kiểm tra quyền + tên kênh)
 Quyền: ~/.config/chuyenbds/yt_minhhoang.json (refresh token, chmod 600, không lên git) + YT_CLIENT_ID/YT_CLIENT_SECRET.
@@ -47,6 +47,7 @@ def main():
         api(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={sys.argv[2]}", at, open(sys.argv[3], "rb").read(), {"Content-Type": "image/jpeg"})
         print("Đã đổi bìa:", sys.argv[2]); return
     D = sys.argv[1]
+    hen = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "--hen" else None  # giờ RFC3339, vd 2026-12-19T12:00:00Z
     F = sorted(glob.glob(os.path.join(D, "video_*.mp4")))[0]
     s = open(os.path.join(D, "noi_dung_dang_bai.txt"), encoding="utf8").read().split("==================== YOUTUBE SHORTS ====================")[1]
     title = s.split("Tiêu đề (dưới 100 ký tự):")[1].split("Mô tả:")[0].strip()[:100]
@@ -54,6 +55,8 @@ def main():
     tags = [t.strip() for t in s.split("Thẻ (tags):")[1].strip().split(",") if t.strip()]
     meta = {"snippet": {"title": title, "description": desc, "tags": tags, "categoryId": "22", "defaultLanguage": "vi", "defaultAudioLanguage": "vi"},
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+    if hen:  # hẹn giờ: YouTube để riêng tư rồi tự công khai đúng giờ
+        meta["status"].update({"privacyStatus": "private", "publishAt": hen})
     size = os.path.getsize(F)
     url = api("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", at, json.dumps(meta).encode(),
               {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)}).headers["Location"]
@@ -75,10 +78,10 @@ def main():
         except urllib.error.HTTPError as e:
             print("Gắn bìa lỗi (video vẫn đăng):", e.code)
     link = f"https://youtube.com/shorts/{vid}"
-    print("Đã đăng:", link, v["status"]["privacyStatus"])
+    print("Đã đăng:", link, v["status"]["privacyStatus"], ("hẹn công khai " + v["status"].get("publishAt", "")) if hen else "")
     p = os.path.join(D, "ket-qua.json")
     if os.path.exists(p):
-        k = json.load(open(p)); k["youtube"] = link
+        k = json.load(open(p)); k["youtube"] = link + (f" (hẹn {hen})" if hen else "")
         json.dump(k, open(p, "w"), ensure_ascii=False, indent=1)
 
 
