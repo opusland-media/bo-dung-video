@@ -261,7 +261,7 @@ const Plane: React.FC<{ f: Fl; t: number; sw: number }> = ({ f, t, sw }) => {
 };
 
 /* ---------- nhãn tinh tế: chấm + đường dẫn mảnh + chữ quét ra, gạch chân mảnh ---------- */
-const GLASS = { background: "linear-gradient(135deg, rgba(18,28,26,0.90), rgba(9,15,14,0.80))", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
+const GLASS = { background: "linear-gradient(135deg, rgba(18,28,26,0.92), rgba(9,15,14,0.84))", border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
 // Thẻ GHIM vào bản đồ: vẽ trong lớp bản đồ nên di chuyển + phóng to/thu nhỏ cùng bản đồ (không rung).
 // PIN: kích thước thẻ tính theo đơn vị ảnh; ở tỉ lệ máy quay 0,5 thẻ hiện bằng cỡ chữ thiết kế.
 const PIN = 2, ZPIN = 2.8; // ZPIN: tên vùng (thường hiện lúc máy quay ở xa)

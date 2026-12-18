@@ -47,3 +47,10 @@ Lời đọc nhắc tới **phường, xã, quận, huyện, thành phố, tỉn
 - `src/compositions/CBDSVanhDai4.tsx`: bản đồ 2D hai lớp (gần + vùng rộng), tuyến dài nhiều tỉnh, xe chạy, camera spline, thanh tiến độ.
 - `src/compositions/CBDSTuyen.tsx`, `CBDSMetro1KD.tsx`, `CBDSCaoTocCT.tsx`: các mẫu tuyến trước đó.
 - Ảnh bìa: `CBDSThumbVd4.tsx` (chỉ làm bìa dọc).
+
+## Thẻ chú thích & khoanh vùng (anh Hoàng duyệt 18/12/2026, video Long Thành)
+- Thẻ chú thích: nền tối đặc (không dùng `backdropFilter` — gây chớp khung khi xuất), bo góc 12, viền nhấn màu phía đường dẫn, dòng nhỏ in hoa màu + tên chữ trắng.
+- Thẻ **ghim vào bản đồ** (vẽ trong lớp bản đồ): đi theo bản đồ, máy quay lên cao thì thẻ nhỏ lại, xuống thấp thì to ra. Không đặt thẻ theo toạ độ màn hình (bị rung). Thẻ trôi gần mép khung thì mờ dần.
+- Vùng đã khoanh **giữ nguyên** tới hết video (không làm mờ); khi được nhắc lại thì sáng lên. Khi không nhắc, có thẻ tên nhỏ ở tâm vùng.
+- Hình phải chạy **khớp từng chữ giọng đọc** (lấy mốc từ words.json của Whisper): nói tới đâu khoanh/hiện thẻ tới đó.
+- Video sân bay: có máy bay cất/hạ cánh trên đường băng (có bóng đổ).
