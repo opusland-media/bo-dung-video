@@ -39,7 +39,7 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
    - nghe lại xem giọng có đọc sai số hay tên riêng không.
 9. **Xuất**:
    - video 1080×1920, nén `ffmpeg -crf 24 -preset slow -c:a copy -movflags +faststart` cho dưới khoảng 120 MB;
-   - bìa dọc PNG (TikTok/FB) và JPG < 2 MB (YouTube Shorts), bìa ngang 1280×720 cho YouTube, theo `CBDSThumbMetro.tsx`;
+   - bìa dọc PNG (TikTok/FB) và JPG < 2 MB (YouTube Shorts), theo `CBDSThumbMetro.tsx`. KHÔNG làm bìa ngang (anh Hoàng dặn 18/12/2026): chỉ khi làm video ngang mới cần bìa ngang 1280×720;
    - `noi_dung_dang_bai.txt` gồm caption TikTok, Facebook, YouTube (tiêu đề + mô tả + hashtag), có ghi nguồn số liệu.
    - Tất cả để trong `outputs/hang-ngay/<yyyy-mm-dd>/`.
 10. **Gửi Drive**: chạy `bash tools/gui-drive.sh <các file>`. Che khoá khi in log. Giữ lại các link.
