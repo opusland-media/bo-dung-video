@@ -190,7 +190,7 @@ type Zone = { key: string; ring: Pt[]; color: string; short: string; wins: Win[]
 const AP = "Sân bay Long Thành";
 const ZONES: Zone[] = [
   { key: "airport", ring: ring("airport"), color: GOLD, short: AP, wins: [
-    { a: 1.9, b: 8.0, name: AP, sub: "Dự kiến đón khách từ 0h 24/12" }, { a: 8.3, b: 13.7, name: AP, sub: "Khoảng 5.000 ha", dim: true },
+    { a: 1.9, b: 3.9, name: AP, sub: "Dự kiến đón khách từ 0h 24/12" }, { a: 3.9, b: 8.0 }, { a: 8.3, b: 13.7, name: AP, sub: "Khoảng 5.000 ha", dim: true },
     { a: 13.9, b: 21.2 }, { a: 35.8, b: 37.6 }, { a: 52.9, b: 54.2 }, { a: 60.7, b: 61.9 }, { a: 63.0, b: 64.2 }, { a: 66.9, b: 68.0 },
     { a: 73.7, b: 75.8, name: AP }] },
   { key: "saigon", ring: ring("saigon"), color: CYAN, short: "Phường Sài Gòn", wins: [
@@ -262,21 +262,22 @@ const Plane: React.FC<{ f: Fl; t: number; sw: number }> = ({ f, t, sw }) => {
 
 /* ---------- nhãn tinh tế: chấm + đường dẫn mảnh + chữ quét ra, gạch chân mảnh ---------- */
 const GLASS = { background: "linear-gradient(135deg, rgba(18,28,26,0.90), rgba(9,15,14,0.80))", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
-const Callout: React.FC<{ x: number; y: number; title: string; kicker?: string; color: string; a: number; k: number }> = ({ x, y, title, kicker, color, a, k }) => {
-  // chấm + đường dẫn mảnh + thẻ kính mờ, viền nhấn màu phía đường dẫn
-  const lead = 58, upward = y - lead - 96 > 560;
+// Thẻ GHIM vào bản đồ: vẽ trong lớp bản đồ nên di chuyển + phóng to/thu nhỏ cùng bản đồ (không rung).
+// PIN: kích thước thẻ tính theo đơn vị ảnh; ở tỉ lệ máy quay 0,5 thẻ hiện bằng cỡ chữ thiết kế.
+const PIN = 2, ZPIN = 2.8; // ZPIN: tên vùng (thường hiện lúc máy quay ở xa)
+const lblW = (title: string, kicker?: string) => Math.max(title.length * 16.5, (kicker ?? "").length * 12.5) + 44;
+const Callout: React.FC<{ at: Pt; title: string; kicker?: string; color: string; a: number; k: number; right: boolean; upward: boolean }> = ({ at, title, kicker, color, a, k, right, upward }) => {
+  const lead = 58;
   const grow = Math.min(1, k * 2.2);
-  const ly = upward ? y - 8 - (lead - 8) * grow : y + 8 + (lead - 8) * grow;
-  const right = x < 560;
   const ck = interpolate(k, [0.4, 1], [0, 1], clamp);
-  const ay = upward ? y - lead : y + lead;
-  const pos: React.CSSProperties = { position: "absolute", ...(right ? { left: x - 1.5 } : { right: W - x - 1.5 }), ...(upward ? { bottom: H - ay } : { top: ay }) };
-  return <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, opacity: a }}>
-    <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-      <circle cx={x} cy={y} r={11} fill={color} opacity={0.22} /><circle cx={x} cy={y} r={4.5} fill={color} stroke="#0B1410" strokeWidth={1.5} />
-      <line x1={x} y1={y + (upward ? -8 : 8)} x2={x} y2={ly} stroke={color} strokeWidth={1.5} />
+  const ly = upward ? -8 - (lead - 8) * grow : 8 + (lead - 8) * grow;
+  return <div style={{ position: "absolute", left: at[0], top: at[1], width: 0, height: 0, transform: `scale(${PIN})`, transformOrigin: "0 0", opacity: a }}>
+    <svg width={40} height={160} viewBox="-20 -80 40 160" style={{ position: "absolute", left: -20, top: -80, overflow: "visible" }}>
+      <circle r={11} fill={color} opacity={0.22} /><circle r={4.5} fill={color} stroke="#0B1410" strokeWidth={1.5} />
+      <line x1={0} y1={upward ? -8 : 8} x2={0} y2={ly} stroke={color} strokeWidth={1.5} />
     </svg>
-    <div style={{ ...pos, ...GLASS, [right ? "borderLeft" : "borderRight"]: `3px solid ${color}`, borderRadius: 12, padding: "9px 18px 11px",
+    <div style={{ position: "absolute", ...(right ? { left: -1.5 } : { right: -1.5 }), ...(upward ? { bottom: lead } : { top: lead }),
+      ...GLASS, [right ? "borderLeft" : "borderRight"]: `3px solid ${color}`, borderRadius: 12, padding: "9px 18px 11px",
       whiteSpace: "nowrap", textAlign: right ? "left" : "right", opacity: ck, transform: `scale(${0.94 + 0.06 * ck})`,
       transformOrigin: `${right ? "left" : "right"} ${upward ? "bottom" : "top"}`,
       clipPath: right ? `inset(0 ${100 - ck * 100}% 0 0 round 12px)` : `inset(0 0 0 ${100 - ck * 100}% round 12px)` }}>
@@ -284,6 +285,18 @@ const Callout: React.FC<{ x: number; y: number; title: string; kicker?: string; 
       <div style={{ fontFamily: F, fontWeight: 700, fontSize: 30, color: WHITE, lineHeight: 1.15 }}>{title}</div>
     </div>
   </div>;
+};
+// chọn phía đặt thẻ theo vị trí trên màn hình lúc thẻ bắt đầu hiện (cố định suốt thời gian hiện)
+const camScr = (p: Pt, t: number): Pt => { const c = camAt(t); return [(p[0] - c.cx) * c.s + W / 2, (p[1] - c.cy) * c.s + H / 2]; };
+// thẻ ghim trôi ra mép màn hình thì mờ dần (không cho chữ ra ngoài vùng an toàn)
+const inSafe = (sx: number, sy: number, hw: number, h: number) => Math.max(0, Math.min(1,
+  (sx - hw - SAFE.l) / 24, (SAFE.r - sx - hw) / 24, (sy - h - 560) / 24, (1380 - sy - h) / 24));
+// dời điểm neo tên vùng (đơn vị ảnh) để thẻ nằm trong vùng an toàn, tính 1 lần theo máy quay lúc bắt đầu
+const zoneAnchor = (z: { ring: Pt[]; key: string }, t: number, wPx: number): Pt => {
+  const c = centroid(z.ring), cam = camAt(t), [sx, sy] = camScr(c, t), hw = (wPx * ZPIN * cam.s) / 2;
+  const nx = Math.max(SAFE.l + 10 + hw, Math.min(SAFE.r - 10 - hw, sx));
+  const ny = Math.max(620, Math.min(1320, sy + (z.key === "airport" ? 70 : 0)));
+  return [c[0] + (nx - sx) / cam.s, c[1] + (ny - sy) / cam.s];
 };
 
 const useSafeCheck = (on: boolean, f: number) => {
@@ -360,8 +373,8 @@ const P_CT = RA.at(carA(26.6)), P_MPTV = RB.at(B_TV * 0.45);
 const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string }[] = [
   { at: pt("term"), t: "Nhà ga T1", k: "Mở giai đoạn đầu", c: WHITE, a: 14.6, b: 21.2 },
   { at: pt("ham"), t: "Hầm sông Sài Gòn", k: "Lối 1", c: CYAN, a: 24.2, b: 26.4 },
-  { at: pt("anphu"), t: "Đường Mai Chí Thọ", k: "Lối 1", c: CYAN, a: 25.1, b: 27.2 },
-  { at: P_CT, t: "Cao tốc TP.HCM – Long Thành", k: "Lối 1", c: CYAN, a: 26.0, b: 28.4 },
+  { at: pt("anphu"), t: "Đường Mai Chí Thọ", k: "Lối 1", c: CYAN, a: 25.1, b: 26.5 },
+  { at: P_CT, t: "Cao tốc TP.HCM – Long Thành", k: "Lối 1", c: CYAN, a: 26.0, b: 27.8 },
   { at: pt("nutLT"), t: "Nút giao Long Thành", k: "Sang CT Biên Hòa – Vũng Tàu", c: CYAN, a: 31.5, b: 34.0 },
   { at: pt("nutSB"), t: "Nút giao sân bay", k: "Rẽ trái qua cầu vượt", c: CYAN, a: 34.1, b: 36.0 },
   { at: pt("term"), t: "Nhà ga T1", k: "Vào thẳng", c: WHITE, a: 36.1, b: 37.6 },
@@ -444,50 +457,60 @@ export const CBDSLongThanh: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
             <Car r={RB} d={(q * RB.total + (t - T.anphu) * 160) % RB.total} sw={sw} />
           </React.Fragment>)}
         </svg>
+        {/* thẻ ghim trên bản đồ */}
+        {!bare && <>
+          {ZONES.map((z) => {
+            const w0 = z.wins[0];
+            if (t < w0.b - 0.3 || zoneNamed(z, t)) return null;
+            const c0 = centroid(z.ring), wx = c0[0], wy = c0[1] + (z.key === "airport" ? 130 : 0);
+            const tw = z.short.length * 13 + 40, [mx, my] = scr([wx, wy]);
+            const a = interpolate(t, [w0.b - 0.3, w0.b + 0.3], [0, 1], clamp) * inSafe(mx, my, (tw * ZPIN * cam.s) / 2, 20 * ZPIN * cam.s);
+            // nhường chỗ cho thẻ chú thích đang hiện gần đó
+            const near = Math.max(0, ...LABELS.map((L) => { const [lx, ly] = scr(L.at); const d = Math.hypot(lx - mx, ly - my);
+              return interpolate(t, [L.a - 0.4, L.a, L.b, L.b + 0.4], [0, 1, 1, 0], clamp) * interpolate(d, [260, 380], [1, 0], clamp); }));
+            const am = a * (1 - near);
+            if (am <= 0.01) return null;
+            return <div key={"m" + z.key} style={{ position: "absolute", left: wx, top: wy, width: 0, height: 0, transform: `scale(${ZPIN})`, transformOrigin: "0 0", opacity: am }}>
+              <div style={{ position: "absolute", left: 0, top: -16, transform: "translateX(-50%)", fontFamily: F, fontWeight: 600, fontSize: 17, letterSpacing: 2.5, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap",
+                background: "rgba(10,16,15,0.72)", border: `1px solid ${z.color}99`, borderRadius: 20, padding: "5px 14px" }}>{z.short}</div>
+            </div>;
+          })}
+          {actW.filter((o) => o.w.name).map(({ z, w }, i) => {
+            const a = win(t, w.a + 0.3, w.b, 0.4);
+            if (a <= 0) return null;
+            const k = interpolate(t, [w.a + 0.3, w.a + 1.1], [0, 1], { ...clamp, easing: ease });
+            const zw = Math.max(w.name!.length * 22, (w.sub ?? "").length * 11) + 56;
+            const [wx, wy] = zoneAnchor(z, w.a + 0.3, zw), [zx, zy] = scr([wx, wy]);
+            const fa = a * inSafe(zx, zy, (zw * ZPIN * cam.s) / 2, 60 * ZPIN * cam.s);
+            if (fa <= 0.01) return null;
+            return <div key={"z" + i} style={{ position: "absolute", left: wx, top: wy, width: 0, height: 0, transform: `scale(${ZPIN})`, transformOrigin: "0 0", opacity: fa }}>
+              <div style={{ position: "absolute", left: 0, top: -30, transform: `translateX(-50%) translateY(${(1 - k) * 10}px) scale(${0.94 + 0.06 * k})`,
+                ...GLASS, borderRadius: 14, borderTop: `2px solid ${z.color}`, padding: "10px 24px 12px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                <div style={{ fontFamily: F, fontWeight: 700, fontSize: 26, letterSpacing: 2 + 3 * k, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap" }}>{w.name}</div>
+                {w.sub && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 19, letterSpacing: 0.8, color: z.color, marginTop: 4, whiteSpace: "nowrap", opacity: interpolate(k, [0.4, 1], [0, 1], clamp) }}>{w.sub}</div>}
+              </div>
+            </div>;
+          })}
+          {LABELS.map((L, i) => {
+            const a = interpolate(t, [L.a, L.a + 0.25, L.b - 0.35, L.b], [0, 1, 1, 0], clamp);
+            if (a <= 0) return null;
+            const k = interpolate(t, [L.a, L.a + 0.9], [0, 1], { ...clamp, easing: ease });
+            const [sx, sy] = camScr(L.at, L.a + 0.4), s0 = camAt(L.a + 0.4).s;
+            const wpx = lblW(L.t, L.k) * PIN * s0, hpx = (L.k ? 84 : 62) * PIN * s0, lpx = 58 * PIN * s0;
+            const right = sx + wpx < SAFE.r - 8 ? true : sx - wpx > SAFE.l + 8 ? false : sx < W / 2;
+            const upward = sy - lpx - hpx > 600;
+            // vị trí thẻ hiện tại trên màn hình (thẻ ghim theo bản đồ) → mờ dần khi sắp ra mép
+            const [cx, cy] = scr(L.at), sc = PIN * cam.s, cw = lblW(L.t, L.k) * sc, chh = (L.k ? 84 : 62) * sc, cl = 58 * sc;
+            const bx = right ? cx + cw / 2 : cx - cw / 2, by = upward ? cy - cl - chh / 2 : cy + cl + chh / 2;
+            const fa = a * inSafe(bx, by + chh / 2, cw / 2 + 6, chh);
+            if (fa <= 0.01) return null;
+            return <Callout key={i} at={L.at} title={L.t} kicker={L.k} color={L.c === WHITE ? GOLD : L.c} a={fa} k={k} right={right} upward={upward} />;
+          })}
+        </>}
       </div>
 
       {!bare && <>
         <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 28%, rgba(0,0,0,0) 45%, rgba(0,0,0,0) 66%, rgba(0,0,0,0.3) 76%, rgba(0,0,0,0.72) 100%)" }} />
-
-        {/* tên vùng đã khoanh: thẻ nhỏ giữ lại trên bản đồ */}
-        {ZONES.map((z) => {
-          const w0 = z.wins[0];
-          if (t < w0.b - 0.3 || zoneNamed(z, t)) return null;
-          const [x, y] = scr(centroid(z.ring));
-          const yy = y + (z.key === "airport" ? 70 : 0);
-          if (x < 150 || x > 930 || yy < 600 || yy > 1360) return null;
-          const a = Math.min(interpolate(t, [w0.b - 0.3, w0.b + 0.3], [0, 1], clamp), ...z.wins.filter((w) => w.name && w.a > w0.a).map((w) => interpolate(t, [w.a - 0.5, w.a - 0.2], [1, 0], clamp)), 1);
-          return <div key={"m" + z.key} style={{ position: "absolute", left: Math.max(118, Math.min(962 - 360, x - 180)), top: yy - 18, width: 360, display: "flex", justifyContent: "center", opacity: a }}>
-            <div style={{ fontFamily: F, fontWeight: 600, fontSize: 17, letterSpacing: 2.5, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap",
-              background: "rgba(10,16,15,0.72)", border: `1px solid ${z.color}99`, borderRadius: 20, padding: "5px 14px" }}>{z.short}</div>
-          </div>;
-        })}
-
-        {/* nhãn vùng đang được nhắc: thẻ kính mờ, chữ in hoa giãn cách */}
-        {actW.filter((o) => o.w.name).map(({ z, w }, i) => {
-          const a = win(t, w.a + 0.3, w.b, 0.4);
-          if (a <= 0) return null;
-          const k = interpolate(t, [w.a + 0.3, w.a + 1.1], [0, 1], { ...clamp, easing: ease });
-          const [x, y] = scr(centroid(z.ring));
-          const top = Math.max(600, Math.min(1300, y - 40 + (z.key === "airport" ? 70 : 0)));
-          return <div key={"z" + i} style={{ position: "absolute", left: Math.max(118, Math.min(962 - 560, x - 280)), top, width: 560, display: "flex", justifyContent: "center", opacity: a }}>
-            <div style={{ ...GLASS, borderRadius: 14, borderTop: `2px solid ${z.color}`, padding: "10px 24px 12px", display: "flex", flexDirection: "column", alignItems: "center",
-              transform: `translateY(${(1 - k) * 10}px) scale(${0.94 + 0.06 * k})` }}>
-              <div style={{ fontFamily: F, fontWeight: 700, fontSize: 26, letterSpacing: 2 + 3 * k, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap" }}>{w.name}</div>
-              {w.sub && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 19, letterSpacing: 0.8, color: z.color, marginTop: 4, whiteSpace: "nowrap", opacity: interpolate(k, [0.4, 1], [0, 1], clamp) }}>{w.sub}</div>}
-            </div>
-          </div>;
-        })}
-
-        {/* nhãn địa danh gắn trên bản đồ (kiểu chú thích mảnh) */}
-        {LABELS.map((L, i) => {
-          const a = interpolate(t, [L.a, L.a + 0.25, L.b - 0.35, L.b], [0, 1, 1, 0], clamp);
-          if (a <= 0) return null;
-          const k = interpolate(t, [L.a, L.a + 0.9], [0, 1], { ...clamp, easing: ease });
-          const [x, y] = scr(L.at);
-          if (x < 130 || x > 950 || y < 600 || y > 1360) return null;
-          return <Callout key={i} x={x} y={y} title={L.t} kicker={L.k} color={L.c === WHITE ? GOLD : L.c} a={a} k={k} />;
-        })}
 
         {/* chú giải */}
         <div style={{ position: "absolute", left: 108, top: 170, width: 864, display: "flex", flexWrap: "wrap", columnGap: 24, rowGap: 6, fontFamily: F, fontWeight: 700, fontSize: 26, color: WHITE, textShadow: shadow }}>
