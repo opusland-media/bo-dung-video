@@ -15,7 +15,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795), YouTube hẹn 19h 20/12/2026 youtube.com/shorts/IMpFSaYgw_w |
 | 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219), YouTube youtube.com/shorts/Jc7RAn9iXdw |
 | 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | đã đăng FB 18/12/2026 (facebook.com/reel/1128782559984317), YouTube youtube.com/shorts/yTjiSE10WiY |
-| 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | đã làm 18/12/2026 (outputs/hang-ngay/2026-12-19), chờ duyệt đăng |
+| 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | FB + YouTube hẹn 10h 19/12/2026 (facebook.com/154488524414527/videos/1180009431183407, youtube.com/shorts/M--qAzK6R98) |
 | 6 | Đường sắt Thủ Thiêm – Long Thành | |
 | 7 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
 | 8 | Đường sắt tốc độ cao Bắc – Nam: ga phía Nam đặt ở đâu | |
@@ -56,6 +56,8 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
   - API Reels chỉ nhận video ≤ 90 giây. Đăng qua /videos thì video dọc vẫn hiện dạng reel.
   - Ảnh bìa: POST `/<video_id>/thumbnails` (JPG, `is_preferred=true`). Luôn dùng **bìa dọc** `bia_doc_youtube_shorts.jpg` (anh Hoàng dặn 18/12/2026).
   - Theo dõi `fields=status` đến khi `publishing_phase` = complete.
+  - Dùng sẵn: `python3 tools/dang-facebook.py outputs/hang-ngay/<ngày> [--hen 2026-12-19T03:00:00Z]` (tải từng phần, hẹn giờ, gắn bìa dọc, ghi ket-qua.json).
+  - Giờ đăng video hằng ngày: khoảng 10h sáng (03:00Z) cả FB và YouTube; khung 19h YouTube dành cho video cũ.
   - Mô tả lấy phần FACEBOOK trong `noi_dung_dang_bai.txt`.
 - **YouTube**: đăng lên kênh **Minh Hoàng BĐS** (@minhhoangbatdongsan), KHÔNG dùng `YT_REFRESH_TOKEN` của môi trường (đó là kênh Borderwise).
   - Đăng bằng `python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>`: tự kiểm tra đúng kênh, tải video, tiêu đề/mô tả/thẻ từ phần YOUTUBE SHORTS, công khai, gắn **bìa dọc** (anh Hoàng dặn 18/12/2026; đổi bìa video đã đăng: `--bia <videoId> <ảnh.jpg>`), ghi link vào `ket-qua.json`. Kiểm tra quyền: `--kiem-tra`.
@@ -88,4 +90,4 @@ Xem `docs/hieu-ung-video-ban-do.md` (bắt buộc khoanh vùng khi nói tới ph
 - Tải và ghép: `python3 tools/tai-ve-tinh.py <Z> <lon_tây> <lon_đông> <lat_nam> <lat_bắc> <thư mục>` → `sat.jpg` + `origin.txt`, lưới toạ độ giống cách cũ. Thêm `--nguon eox` để dùng lại Sentinel-2.
 - Nét hơn Sentinel-2 rất nhiều (thấy từng mái nhà ở zoom 16–17), zoom sát khu phố thoải mái. Khu rộng (cả tỉnh) thì dùng mức Z thấp hơn để ảnh không quá lớn (giữ cạnh dài dưới khoảng 16.000 px).
 - Điều khoản Mapbox yêu cầu giấy phép thương mại riêng cho lĩnh vực bất động sản; em đã báo, anh Hoàng vẫn quyết định dùng (18/12/2026).
-- Mọi video/bìa dùng Mapbox phải ghi nguồn trên hình và trong mô tả: "© Mapbox © OpenStreetMap © Maxar".
+- Trên video chỉ ghi 1 dòng ngắn sát đáy: "Nguồn: <tên báo>" (anh Hoàng dặn 18/12/2026, không ghi nguồn bản đồ trên hình). Ghi "© Mapbox © OpenStreetMap © Maxar" trong mô tả YouTube.
