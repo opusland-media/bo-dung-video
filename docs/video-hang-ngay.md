@@ -69,6 +69,9 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
   `ffmpeg -v error -i video.mp4 -vf "scale=108:192,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -f null - | grep YAVG`
 
 
+## Bộ hiệu ứng
+Xem `docs/hieu-ung-video-ban-do.md` (bắt buộc khoanh vùng khi nói tới phường/quận/TP/tỉnh/nước; hiệu ứng mới phải hỏi anh Hoàng trước).
+
 ## Bài học dựng bản đồ (video bồi thường metro TDM, anh Hoàng góp ý 17–18/12/2026)
 - **Xuất bản xem thử chất lượng thấp trước** (`--scale=0.5`, gửi Drive), anh duyệt xong mới xuất 1080p.
 - **Bản đồ phủ kín màn hình**, không để khoảng đen; làm mờ nhẹ mép trên/dưới để chữ dễ đọc.

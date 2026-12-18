@@ -12,6 +12,7 @@ Bộ dựng video, thumbnail, ảnh giá, bảng tính bằng Remotion (React). 
 - SFX: tiếng "tách" giòn khi chữ hiện, swoosh chỉ khi chuyển lớn, âm lượng rõ (`docs/feedback-sfx-theo-mau-tiktok.md`). Bộ SFX tự tạo ở `public/audio/cs_cut/`, `public/audio/cs_foley/`.
 - Giữ nguyên giọng gốc người dùng, không lọc/EQ (`docs/feedback-giu-giong-goc.md`).
 - Nhạc YouTube: chỉ dùng nhạc Thư viện âm thanh YouTube (`docs/feedback-nhac-ban-quyen-youtube.md`).
+- Video bản đồ: dùng bộ hiệu ứng đã duyệt trong `docs/hieu-ung-video-ban-do.md`. Nói tới phường/quận/thành phố/tỉnh/nước nào thì **khoanh vùng** nơi đó trên bản đồ. Muốn thêm hiệu ứng mới cho xịn hơn thì **hỏi anh Hoàng trước**.
 
 ## Cách làm việc
 - Cài lần đầu: `npm ci`. Cần `ffmpeg`.
