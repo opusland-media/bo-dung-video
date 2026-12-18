@@ -31,7 +31,7 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
 3. **Kịch bản**: nếu `docs/kich-ban/` đã có kịch bản cho chủ đề này thì dùng nó (bản anh đã duyệt được ưu tiên), chỉ cập nhật tin mới nhất. Nếu chưa có thì tự viết: khoảng 80–100 giây, 12–16 nhịp như `CBDSTdmTiming.ts`. Câu hook mở đầu bằng "Vì sao…" hoặc một con số gây tò mò. Chỉ nói lợi ích (`docs/feedback-video-chi-noi-loi-ich.md`). Kết bằng lời mời theo dõi kênh, không có số điện thoại.
 4. **Giọng đọc (chuẩn = giọng video Vành đai 3, anh Hoàng chọn 15/12/2026)**: lưu lời đọc vào `docs/kich-ban/<số>-<tên>.loi-doc.txt` (số, chữ viết tắt viết thành chữ), rồi chạy `python3 tools/tao-giong.py docs/kich-ban/<số>-<tên>.loi-doc.txt public/<thư mục>/voice.wav`. Công cụ đọc CẢ BÀI trong 1 lượt (Gemini `gemini-3.8-flash-tts`, giọng `Orus`, câu dặn giọng cố định), tự cắt phần câu dặn nếu mô hình đọc lẫn, rồi so cao độ và tốc độ với `tools/giong-mau.json` (khoảng 162 Hz, 4,47 chữ/giây); lệch quá 12% thì tạo lại, tối đa 3 lần. Luôn nghe/đọc lại bằng whisper xem đầu file có còn câu dặn không; nếu còn thì chạy `python3 tools/tao-giong.py --cat-lai <voice.wav> <loi-doc.txt>` (chỉ cắt, không tốn lượt TTS). KHÔNG tạo từng câu riêng (giọng sẽ trầm, khác hẳn như video metro). Gói miễn phí chỉ khoảng 10 lượt mỗi ngày.
 5. **Mốc thời gian**: faster-whisper (`pip install faster-whisper` nếu thiếu) với word timestamps để lấy mốc từng nhịp, tạo file `src/compositions/CBDS<Ten>Timing.ts`.
-6. **Bản đồ**: ảnh vệ tinh EOX Sentinel-2 cloudless (CC BY 4.0, ghi nguồn), zoom 14, cách làm như `public/cbds_metro_tdm/sat.jpg`. Vẽ tuyến theo toạ độ thật (OpenStreetMap / quyết định quy hoạch).
+6. **Bản đồ**: ảnh vệ tinh **Mapbox**, tải bằng `tools/tai-ve-tinh.py` (xem mục Mapbox cuối file; ghi nguồn "© Mapbox © OpenStreetMap © Maxar"). Trước 18/12/2026 dùng EOX Sentinel-2 zoom 14 như `public/cbds_metro_tdm/sat.jpg`. Vẽ tuyến theo toạ độ thật (OpenStreetMap / quyết định quy hoạch).
 7. **Dựng**: tạo `src/compositions/CBDS<Ten>.tsx` dựa trên `CBDSTuyen.tsx`. Giữ nguyên phong cách đã duyệt: tuyến có viền tối + glow, vật thể chuyển động thật (không hoạt hình), vòng bán kính 500 m / 1 km ở các điểm quan trọng nếu hợp chủ đề, thẻ số liệu, chú thích nguồn. Đăng ký trong `src/Root.tsx`.
 8. **Kiểm tra**:
    - vùng an toàn TikTok bằng `--props='{"safeCheck":true}'` (0 SAFE_FAIL);
@@ -80,8 +80,9 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
 - **Độ dài & nền tảng**: video > 90 giây thì Facebook Reels không đăng qua API được → anh Hoàng tự đăng Reels; YouTube Shorts nhận tới 3 phút.
 - **Hẹn giờ YouTube**: `python3 tools/dang-youtube.py <thư mục> --hen 2026-12-19T12:00:00Z` (giờ UTC; 12:00Z = 19h Việt Nam). Video cũ chưa có trên YouTube thì hẹn mỗi ngày 1 cái lúc 19h, tránh trùng video sáng.
 
-## Ảnh vệ tinh Mapbox (thử 18/12/2026)
-- Mã công khai (pk.) của tài khoản anh Hoàng lưu ở `~/.config/chuyenbds/mapbox_token` (chmod 600, KHÔNG lên git).
-- Tải ảnh: `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}?access_token=...` (đường `v4/mapbox.satellite` bị báo 429).
-- Nét hơn Sentinel-2 rất nhiều (thấy từng mái nhà ở zoom 17).
-- **CHƯA dùng cho video đăng bài**: điều khoản Mapbox ghi rõ ứng dụng liên quan **bất động sản** phải mua giấy phép thương mại riêng mới được dùng thật. Chỉ dùng để thử nội bộ cho tới khi anh Hoàng có giấy phép (liên hệ bộ phận bán hàng Mapbox). Nếu được dùng: ghi "© Mapbox © OpenStreetMap © Maxar" và logo Mapbox trên video.
+## Ảnh vệ tinh Mapbox (anh Hoàng chọn dùng từ 18/12/2026)
+- Mã công khai (pk.) của tài khoản anh Hoàng lưu ở `~/.config/chuyenbds/mapbox_token` (chmod 600, KHÔNG lên git). Mất mã thì xin lại anh Hoàng.
+- Tải và ghép: `python3 tools/tai-ve-tinh.py <Z> <lon_tây> <lon_đông> <lat_nam> <lat_bắc> <thư mục>` → `sat.jpg` + `origin.txt`, lưới toạ độ giống cách cũ. Thêm `--nguon eox` để dùng lại Sentinel-2.
+- Nét hơn Sentinel-2 rất nhiều (thấy từng mái nhà ở zoom 16–17), zoom sát khu phố thoải mái. Khu rộng (cả tỉnh) thì dùng mức Z thấp hơn để ảnh không quá lớn (giữ cạnh dài dưới khoảng 16.000 px).
+- Điều khoản Mapbox yêu cầu giấy phép thương mại riêng cho lĩnh vực bất động sản; em đã báo, anh Hoàng vẫn quyết định dùng (18/12/2026).
+- Mọi video/bìa dùng Mapbox phải ghi nguồn trên hình và trong mô tả: "© Mapbox © OpenStreetMap © Maxar".
