@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Đăng video dọc lên trang Facebook "Chuyện BĐS" (hiện dạng reel), có thể hẹn giờ.
+"""Đăng THƯỚC PHIM (Reels API video_reels) lên trang Facebook "Chuyện BĐS", có thể hẹn giờ.\nỨng dụng "đăng bài" đã chuyển Live ngày 19/12/2026 (trước đó ở chế độ thử nghiệm nên bài không ai xem).
 
 Cách dùng:
   python3 tools/dang-facebook.py outputs/hang-ngay/<ngày>                         # đăng ngay
   python3 tools/dang-facebook.py outputs/hang-ngay/<ngày> --hen 2026-12-19T03:00:00Z  # hẹn giờ (UTC)
+  python3 tools/dang-facebook.py outputs/hang-ngay/<ngày> --nhap   # chỉ lưu nháp (thử)
 
 - Mã trang lấy từ biến môi trường FB_PAGE_TOKEN (không in ra).
-- Tải từng phần ≤ 2 MB (proxy phiên đám mây chặn request lớn).
+- Tải từng phần ≤ 2 MB lên rupload.facebook.com (proxy phiên đám mây chặn request lớn).
 - Mô tả: phần FACEBOOK trong noi_dung_dang_bai.txt. Ảnh bìa: bia_doc_youtube_shorts.jpg (bìa dọc).
 - Ghi kết quả vào ket-qua.json (khoá "facebook").
 """
@@ -39,33 +40,41 @@ def main():
     size = os.path.getsize(F)
     desc = fb_desc(D)
     title = desc.splitlines()[0].strip()[:250]
-    r = requests.post(f"{G}/{PAGE}/videos", data={"upload_phase": "start", "file_size": size, "access_token": tok}).json()
-    if "upload_session_id" not in r:
+    # Cổng Reels (video_reels): đăng đúng dạng Thước phim
+    r = requests.post(f"{GG}/{PAGE}/video_reels", data={"upload_phase": "start", "access_token": tok}).json()
+    if "video_id" not in r:
         sys.exit(f"Lỗi start: {r.get('error', r)}")
-    sid, vid = r["upload_session_id"], r["video_id"]
-    st, en = int(r["start_offset"]), int(r["end_offset"])
+    vid = r["video_id"]
+    up = f"https://rupload.facebook.com/video-upload/v21.0/{vid}"
+    off = 0
     with open(F, "rb") as fh:
-        while st < size:
-            n = min(CHUNK, (en - st) if en > st else CHUNK)
-            fh.seek(st); chunk = fh.read(n)
+        while off < size:
+            fh.seek(off); chunk = fh.read()  # rupload nhận cả phần còn lại trong 1 lần (offset chỉ để nối lại khi đứt)
             for k in range(5):
                 try:
-                    rr = requests.post(f"{G}/{PAGE}/videos", data={"upload_phase": "transfer", "upload_session_id": sid, "start_offset": st, "access_token": tok},
-                                       files={"video_file_chunk": ("c", chunk)}, timeout=120).json()
-                    if "start_offset" in rr: break
-                    print("thử lại:", rr.get("error", {}).get("message", rr)); time.sleep(3 * (k + 1))
+                    rr = requests.post(up, headers={"Authorization": f"OAuth {tok}", "offset": str(off), "file_size": str(size)}, data=chunk, timeout=180)
+                    if rr.ok: break
+                    print("thử lại:", rr.status_code, rr.text[:200]); time.sleep(3 * (k + 1))
+                    try:  # hỏi máy chủ đã nhận tới đâu để nối tiếp
+                        st = requests.get(f"{GG}/{vid}", params={"fields": "status", "access_token": tok}).json()
+                        got = int(st.get("status", {}).get("uploading_phase", {}).get("bytes_transferred", off))
+                        if got != off: off = got; fh.seek(off); chunk = fh.read()
+                    except Exception: pass
                 except Exception as e:
                     print("thử lại:", e); time.sleep(3 * (k + 1))
             else:
                 sys.exit("Tải phần thất bại")
-            st, en = int(rr["start_offset"]), int(rr["end_offset"])
-            print(f"\r{st * 100 // size}%", end="", flush=True)
+            off += len(chunk)
+            print(f"\r{off * 100 // size}%", end="", flush=True)
     print()
-    fin = {"upload_phase": "finish", "upload_session_id": sid, "access_token": tok, "title": title, "description": desc}
-    if hen:
-        ts = int(datetime.datetime.fromisoformat(hen.replace("Z", "+00:00")).timestamp())
-        fin.update({"published": "false", "scheduled_publish_time": ts})
-    r = requests.post(f"{G}/{PAGE}/videos", data=fin).json()
+    fin = {"upload_phase": "finish", "video_id": vid, "access_token": tok, "description": desc, "title": title}
+    if "--nhap" in a:
+        fin["video_state"] = "DRAFT"
+    elif hen:
+        fin.update({"video_state": "SCHEDULED", "scheduled_publish_time": int(datetime.datetime.fromisoformat(hen.replace("Z", "+00:00")).timestamp())})
+    else:
+        fin["video_state"] = "PUBLISHED"
+    r = requests.post(f"{GG}/{PAGE}/video_reels", data=fin).json()
     if not r.get("success"):
         sys.exit(f"Lỗi finish: {r.get('error', r)}")
     # ảnh bìa dọc
@@ -79,10 +88,10 @@ def main():
             rb = requests.post(f"{GG}/{vid}/thumbnails", data={"is_preferred": "true", "access_token": tok}, files={"source": fh}).json()
         print("Ảnh bìa:", "ok" if rb.get("success") else rb.get("error", rb))
     link = f"https://www.facebook.com/{PAGE}/videos/{vid}"
-    print("Video id:", vid, "|", link, "| hẹn:", hen or "đăng ngay")
+    print("Video id:", vid, "|", link, "| chế độ:", "nháp" if "--nhap" in a else (hen or "đăng ngay"))
     kq = os.path.join(D, "ket-qua.json")
     j = json.load(open(kq, encoding="utf-8")) if os.path.exists(kq) else {}
-    j["facebook"] = link + (f" (hẹn {hen})" if hen else "")
+    if "--nhap" not in a: j["facebook"] = link + (f" (hẹn {hen})" if hen else "")
     json.dump(j, open(kq, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
