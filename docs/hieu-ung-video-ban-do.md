@@ -40,7 +40,7 @@ Lời đọc nhắc tới **phường, xã, quận, huyện, thành phố, tỉn
 - Phụ đề (`Caption`) bám theo lời đọc (mốc whisper), từ khoá đổi màu.
 - Khung chữ (`Box`, `Kicker`) trượt vào và mờ ra theo từng đoạn.
 - SFX "tách" khi chữ/nhãn hiện, swoosh chỉ khi chuyển cảnh lớn.
-- Dòng nguồn nhỏ cuối màn hình: nguồn số liệu + "© Mapbox © OpenStreetMap © Maxar".
+- Dòng nguồn nhỏ sát đáy màn hình: chỉ ghi "Nguồn: <tên báo>" (anh Hoàng dặn 18/12/2026). Ghi "© Mapbox © OpenStreetMap © Maxar" trong phần mô tả YouTube, không ghi trên hình.
 
 ## Mẫu code để chép
 - `src/compositions/CBDSBoiThuongTDM.tsx`: bản đồ 3D nghiêng, ranh phường, cột giá 3D, dòng tiền, bảng số liệu.
