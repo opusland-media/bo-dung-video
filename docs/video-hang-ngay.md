@@ -63,6 +63,7 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
   - Đăng bằng `python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>`: tự kiểm tra đúng kênh, tải video, tiêu đề/mô tả/thẻ từ phần YOUTUBE SHORTS, công khai, gắn **bìa dọc** (anh Hoàng dặn 18/12/2026; đổi bìa video đã đăng: `--bia <videoId> <ảnh.jpg>`), ghi link vào `ket-qua.json`. Kiểm tra quyền: `--kiem-tra`.
   - Quyền đăng (refresh token) lưu ở `~/.config/chuyenbds/yt_minhhoang.json` (chmod 600, không lên git). Nếu mất hoặc hết hạn: nhờ anh Hoàng cấp lại qua link OAuth (`YT_CLIENT_ID`, redirect `http://localhost`, scope `youtube.upload youtube.readonly`), anh dán lại địa chỉ `localhost/?code=...`.
   - Vẫn theo luật "duyệt trước rồi đăng": anh nói duyệt thì đăng cả Facebook và YouTube.
+- **⚠️ 19/12/2026: TẠM DỪNG đăng Facebook qua ứng dụng "đăng bài"** (app 953891310865362). Mọi bài đăng qua app chỉ 4–11 lượt xem, bài anh đăng tay 65–62.000 lượt → nghi app đang ở chế độ Development (bài chỉ người quản lý app thấy). Đến khi anh xác nhận app đã Live: KHÔNG dùng `tools/dang-facebook.py`, gửi file Drive để anh tự đăng tay.
 - **TikTok**: anh tự đăng từ file trên Drive (đăng tự động cần ứng dụng được TikTok duyệt, chưa có).
 
 ## Lưu ý: video có bản đồ 3D nghiêng (CSS perspective/rotateX)
