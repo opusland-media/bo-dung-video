@@ -15,12 +15,13 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 2 | Metro số 1 kéo dài từ Suối Tiên lên Bình Dương | đã đăng FB 16/12/2026 (facebook.com/reel/1471767157897795), YouTube hẹn 19h 20/12/2026 youtube.com/shorts/IMpFSaYgw_w |
 | 3 | Cao tốc TP.HCM – Thủ Dầu Một – Chơn Thành | đã đăng FB 17/12/2026 (facebook.com/reel/28657462337260219), YouTube youtube.com/shorts/Jc7RAn9iXdw |
 | 4 | Vành đai 4: vòng ngoài nối 5 tỉnh | đã đăng FB 18/12/2026 (facebook.com/reel/1128782559984317), YouTube youtube.com/shorts/yTjiSE10WiY |
-| 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | FB + YouTube hẹn 10h 19/12/2026 (facebook.com/154488524414527/videos/1180009431183407, youtube.com/shorts/M--qAzK6R98) |
-| 6 | Đường sắt Thủ Thiêm – Long Thành | |
-| 7 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
-| 8 | Đường sắt tốc độ cao Bắc – Nam: ga phía Nam đặt ở đâu | |
-| 9 | Bình Dương về chung TP.HCM: thay đổi gì cho người mua nhà | |
-| 10 | Cảng và logistics Bình Dương – Cái Mép | |
+| 5 | Sân bay Long Thành: đi từ Bình Dương, TP.HCM bằng đường nào | đã đăng FB 19/12/2026 qua app (facebook.com/reel/1712737213714272), YouTube 10h 19/12/2026 youtube.com/shorts/M--qAzK6R98 |
+| 6 | Metro số 4 TP.HCM: 31 nhà ga Sovico đề xuất đặt ở đâu (Đông Thạnh → Hiệp Phước). Nguồn chính: Tuổi Trẻ 16/12/2026 tuoitre.vn/31-nha-ga-cua-metro-so-4-tphcm-duoc-tap-doan-sovico-de-xuat-dat-o-dau-100261216145232727.htm (bản chép: inbox/bao-2026-12-20/bai.txt, không lên git) | làm sáng 20/12/2026; anh Hoàng ĐÃ DUYỆT đăng luôn FB + YouTube khoảng 10h 20/12 (tin nhắn 19/12) |
+| 7 | Đường sắt Thủ Thiêm – Long Thành | |
+| 8 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
+| 9 | Đường sắt tốc độ cao Bắc – Nam: ga phía Nam đặt ở đâu | |
+| 10 | Bình Dương về chung TP.HCM: thay đổi gì cho người mua nhà | |
+| 11 | Cảng và logistics Bình Dương – Cái Mép | |
 
 Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự làm chủ đề chưa duyệt.
 
