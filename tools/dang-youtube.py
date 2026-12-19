@@ -6,7 +6,7 @@ Dùng: python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>   [--hen 2026-12-
 Quyền: ~/.config/chuyenbds/yt_minhhoang.json (refresh token, chmod 600, không lên git) + YT_CLIENT_ID/YT_CLIENT_SECRET.
 Chỉ chạy SAU KHI anh Hoàng duyệt. Không in token.
 """
-import glob, json, os, sys, urllib.error, urllib.parse, urllib.request
+import time, glob, json, os, sys, urllib.error, urllib.parse, urllib.request
 
 KENH_ID = "UCtKn6wWf9PsCxxQ4aEIUBmA"
 CRED = os.path.expanduser("~/.config/chuyenbds/yt_minhhoang.json")
@@ -73,6 +73,14 @@ def main():
     vid = v["id"]
     bia = os.path.join(D, "bia_doc_youtube_shorts.jpg")  # anh Hoàng muốn bìa dọc (18/12/2026)
     if os.path.exists(bia):
+        # Gắn bìa ngay lúc vừa tải lên thì YouTube chỉ làm bản 16:9, ô Shorts vẫn hiện khung hình.
+        # Đợi xử lý xong rồi mới gắn để có bìa khung Shorts dọc (shortsAspectRatio) — kiểm 19/12/2026.
+        for _ in range(60):
+            st = json.load(api(f"https://www.googleapis.com/youtube/v3/videos?part=processingDetails&id={vid}", at))
+            pd = (st.get("items") or [{}])[0].get("processingDetails", {})
+            if pd.get("processingStatus") in ("succeeded", "failed", "terminated"):
+                break
+            time.sleep(20)
         try:
             api(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", at, open(bia, "rb").read(), {"Content-Type": "image/jpeg"})
         except urllib.error.HTTPError as e:
