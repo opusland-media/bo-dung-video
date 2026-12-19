@@ -28,6 +28,8 @@ const loadKnowledge = () => [KDIR, KT_DIR].filter((d) => fs.existsSync(d)).flatM
   fs.readdirSync(d).filter((f) => /\.(md|txt)$/i.test(f)).sort()
     .map((f) => `<tai_lieu ten="${f}">\n${fs.readFileSync(path.join(d, f), "utf8")}\n</tai_lieu>`)).join("\n\n");
 export const reloadKnowledge = () => { knowledge = loadKnowledge(); };
+// Cho phần trả lời bình luận Facebook (fb-binh-luan.mjs) dùng chung kho kiến thức.
+export const kienThuc = () => knowledge + (notes ? `\n\n<ghi_nho>\n${notes}\n</ghi_nho>` : "");
 // Ghi nhớ thêm do mọi người dạy trong nhóm ("@bot ghi nhớ: ..."), lưu trên VPS, không lên git.
 const NOTES = new URL("./data/ghi-nho.md", import.meta.url).pathname;
 const loadNotes = () => { try { return fs.readFileSync(NOTES, "utf8").trim(); } catch { return ""; } };

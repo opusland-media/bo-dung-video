@@ -7,6 +7,7 @@ import { imageSizeFromFile } from "image-size/fromFile";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { batDau as fbBatDau, trangThai as fbTrangThai } from "./fb-binh-luan.mjs";
 import { answer, canAnswer, PROVIDER, BOT_NAME, log, addNote, forgetLastNote, ANH_DIR, slug, KT_DIR, reloadKnowledge } from "./tro-ly.mjs";
 
 const PORT = Number(process.env.PORT || 80);
@@ -194,7 +195,7 @@ async function notifyAll({ text, image, imageBase64 }) {
 http.createServer(async (req, res) => {
   const send = (code, obj) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(obj)); };
   try {
-    if (req.method === "GET" && req.url === "/suc-khoe") return send(200, { ok: true, bot: ME, nhom: config.notifyGroups.length });
+    if (req.method === "GET" && req.url === "/suc-khoe") return send(200, { ok: true, bot: ME, nhom: config.notifyGroups.length, fb_binh_luan: fbTrangThai() });
     if (req.url === "/kien-thuc" && ["GET", "POST"].includes(req.method)) {
       // Kiến thức riêng (bảng giá, chính sách): chỉ lưu trên VPS ở data/kien-thuc/, không lên git.
       if (!NOTIFY_TOKEN || req.headers["x-token"] !== NOTIFY_TOKEN) return send(401, { ok: false, loi: "sai token" });
@@ -227,3 +228,7 @@ http.createServer(async (req, res) => {
     send(500, { ok: false, loi: String(e?.message || e) });
   }
 }).listen(PORT, () => log(`Cổng thông báo đang mở ở :${PORT}`));
+
+/* ---------- trả lời bình luận Facebook ---------- */
+// Khách hỏi mua / xin giá trên FB → báo vào các nhóm Zalo đã đăng ký nhận thông báo.
+fbBatDau((text) => (config.notifyGroups.length ? notifyAll({ text }) : null));

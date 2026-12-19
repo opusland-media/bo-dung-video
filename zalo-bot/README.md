@@ -15,6 +15,15 @@ Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thứ
 - Máy dựng video gửi `POST /thong-bao` (header `x-token: <NOTIFY_TOKEN>`, body `{"text": "...", "image": "<url ảnh, tuỳ chọn>"}`) → bot gửi vào các nhóm đã đăng ký.
 - `GET /suc-khoe` → kiểm tra bot còn chạy.
 
+## Trả lời bình luận Facebook (fanpage Chuyện BĐS)
+- `fb-binh-luan.mjs` chạy chung trong bot: cứ 3 phút đọc bình luận mới trên các bài 30 ngày gần nhất, Gemini viết câu trả lời ngắn (xưng "em", gọi "anh/chị"), đăng trả lời từ trang.
+- Chỉ dùng kiến thức trong `kien-thuc/` + nội dung bài; không bịa giá, không để số điện thoại, cần thông tin riêng thì mời nhắn tin trang (m.me/154488524414527).
+- Bỏ qua: tag bạn bè, spam, quảng cáo, tục tĩu, xúc phạm. Một người trong cùng chuỗi được trả lời tối đa 2 lần. Tối đa 150 câu/ngày.
+- Khách hỏi mua / xin giá / xin tư vấn → báo vào các nhóm Zalo đã đăng ký nhận thông báo, kèm link bình luận.
+- Lần chạy đầu chỉ ghi nhận bình luận cũ, không trả lời lại.
+- Cài: trên VPS `cd /opt/bdv && git pull && cd zalo-bot && npm run fb-token` (dán App secret + mã người dùng từ Graph API Explorer có quyền `pages_manage_engagement`, `pages_read_user_content`), rồi `systemctl restart zalo-bot`. Xem thử AI sẽ trả lời gì (không đăng): `npm run fb-thu`. Tắt: đặt `FB_TRA_LOI=0` trong `.env` rồi khởi động lại.
+- Theo dõi: `journalctl -u zalo-bot -f | grep FB:`; `GET /suc-khoe` có số câu đã trả lời hôm nay.
+
 ## Cài lên VPS (Ubuntu 22.04/24.04)
 1. Chép thư mục này lên VPS, ví dụ `/opt/zalo-bot`.
 2. `bash cai-dat.sh` (cài Node 22, thư viện, dịch vụ tự khởi động, tạo `.env` với mã NOTIFY_TOKEN ngẫu nhiên).
