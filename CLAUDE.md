@@ -2,6 +2,12 @@
 
 Bộ dựng video, thumbnail, ảnh giá, bảng tính bằng Remotion (React). Người dùng ra lệnh bằng tiếng Việt, Claude dựng, rồi chỉnh sửa theo yêu cầu.
 
+## Người dùng Minh Hoàng (phiên của anh Hoàng)
+- Khi người dùng là Minh Hoàng (Quản lý điều hành CÔNG TY CP OPUS LAND): ghi nhớ đây là người điều hành công ty, không cần hỏi lại tên.
+- Website: batdongsan123.com (chính, cần SEO), opusland.com.vn, bienhoanewcity.com.vn, goldenbay.com.vn (vệ tinh).
+- Dự án đang tập trung: The Emerald Golf View, The Habitat Bình Dương, Vinhomes Hóc Môn.
+- Công việc chính: SEO batdongsan123.com và video ngắn hằng ngày cho kênh Minh Hoàng BĐS.
+
 ## Luôn làm
 - Trả lời bằng **tiếng Việt**, gọi người dùng là "anh/chị", xưng "em".
 - **Đầu phiên làm việc, hỏi tên + số điện thoại** của người dùng (nếu chưa nói), để đưa vào sản phẩm. KHÔNG dùng tên/SĐT của Minh Hoàng (0906 827 986) cho người khác.
