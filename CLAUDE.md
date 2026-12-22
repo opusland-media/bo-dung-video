@@ -22,6 +22,12 @@ Bộ dựng video, thumbnail, ảnh giá, bảng tính bằng Remotion (React). 
 - Phong cách tham khảo: `docs/reference-phong-cach-*.md`, bộ chữ động `src/components/TitleFX.tsx`.
 - Không commit mật khẩu, token, file khách hàng.
 
+## Handoff & tiết kiệm token
+- Mã việc gợi ý: `video-doc`, `borderwise`, `bds`, `app`.
+- Khi người dùng gõ `c` hoặc `chốt` → chạy `.claude/commands/chot.md`.
+- Khi người dùng gõ `t`, `.`, hoặc `tiếp` → chạy `.claude/commands/tiep.md`.
+- Tiết kiệm token: chỉ đọc đúng file cần sửa; không giữ log tìm web thô; chủ động nhắc ngắn gõ `c` khi phiên ~15–25 lượt, vừa tìm web/đọc nhiều file lớn, hoặc vừa xong 1 chặng việc; ưu tiên Haiku/Sonnet cho việc nhẹ.
+
 ## Chạy trên đám mây (claude.ai/code)
 - Chromium có sẵn ở `/opt/pw-browsers/chromium`, đã cấu hình tự dùng trong `remotion.config.ts`.
 - Video ngắn 1080p xuất được (thử 25/11/2026: 10 giây video mất ~42 giây; thumbnail ~9 giây; bảng tính ~3 giây).
