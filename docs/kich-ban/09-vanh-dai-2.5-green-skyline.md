@@ -1,6 +1,6 @@
 # Kịch bản 09: Vành đai 2,5 TP.HCM → Green Skyline
 
-Trạng thái: đã dựng 23/12/2026 (`CBDSVd25`), chờ anh Hoàng duyệt đăng. Thay cho kịch bản 08 (sai đề). Bản 2 (sửa theo góp ý anh Hoàng), dài khoảng 86 giây.
+Trạng thái: đã dựng 23/12/2026 (`CBDSVd25`), đã đăng FB và YouTube 23/12/2026. Thay cho kịch bản 08 (sai đề). Bản 2 (sửa theo góp ý anh Hoàng), dài khoảng 86 giây.
 Lời đọc: `09-vanh-dai-2.5-green-skyline.loi-doc.txt`. Mốc từng nhịp: `src/compositions/CBDSVd25Timing.ts`.
 
 | Nhịp | Nội dung | Hình |

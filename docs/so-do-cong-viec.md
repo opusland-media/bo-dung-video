@@ -4,7 +4,7 @@ Mỗi mảng việc có **một nhà** (nơi lưu trí nhớ) và **một phiên
 
 | Mảng | Nhà | Chạy ở | Bàn giao mới nhất | Tình trạng |
 |---|---|---|---|---|
-| Video Chuyện BĐS (tin hạ tầng, bản đồ) | kho `bo-dung-video` | Đám mây | `docs/handoff-2026-12-23.md` | Vành đai 2.5 đã dựng, chờ duyệt đăng |
+| Video Chuyện BĐS (tin hạ tầng, bản đồ) | kho `bo-dung-video` | Đám mây | `docs/handoff-2026-12-23.md` | Vành đai 2.5 đã đăng FB, YouTube 23/12 |
 | Ảnh báo giá, bảng tính vay, phiếu app Opus Studio | kho `opus-studio` | Đám mây (+ mã app trên Mac `/Users/CLAUDE/apps/studio`) | `opus-studio/docs/handoff-2026-12-23.md` | Chờ thông tin 8 căn 2PN |
 | Bot Zalo, trả lời bình luận FB | kho `chuyen-bds-auto` + VPS | Đám mây/VPS | (chưa có) | Chờ token FB |
 | Video dọc dự án (Green Skyline 3PN, 4K, 3D) | Mac `bots/bds-video-engine` | Máy Mac (cần GPU, file nặng) | Mac `~/handoffs/video-doc-gsl-3pn-4k.md` | Xong |
