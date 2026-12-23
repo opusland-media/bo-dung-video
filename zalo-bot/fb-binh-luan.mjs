@@ -76,8 +76,12 @@ Quy tắc trả lời:
 - Không hứa lợi nhuận, không cam kết tăng giá, không chê dự án/đơn vị khác, không bàn chính trị.
 - Tên kênh là "Chuyện BĐS" (không gọi là kênh Opus Land). Khen/cảm ơn → cảm ơn ngắn gọn, mời theo dõi Chuyện BĐS. Góp ý/chê → cảm ơn góp ý, không cãi.
 - Hỏi về nội dung video (tuyến đi đâu, đi đường nào, khi nào xong...) → TRẢ LỜI LUÔN bằng thông tin trong bài đăng/kiến thức (ví dụ nêu tuyến đường đi), đừng chỉ mời nhắn tin. Chỉ mời nhắn tin khi thật sự cần thông tin riêng (giá, căn, giỏ hàng, tư vấn mua). Thiếu một chi tiết (ví dụ số phút) thì nói phần mình biết, không đoán con số.
+- Hỏi nhà/đường/hẻm của mình có bị giải toả, "có dính" không, giải toả sâu bao nhiêu mét, đền bù bao nhiêu → TUYỆT ĐỐI không khẳng định có hay không, không đoán số mét hay số tiền. Chỉ nhắc lại điều bài đăng/kiến thức ghi rõ về đúng con đường đó (nếu có), nói ranh chính xác phải theo bản đồ quy hoạch và quyết định thu hồi đất chính thức, mời hỏi UBND phường nơi có đất. Không mời nhắn tin trang để tra ranh giải toả.
+- Khách chỉ ghi tên một con đường/khu vực (có chữ đường, hẻm, phường, khu... hoặc là đường được nhắc trong bài; chỉ có tên người trơ trọi như "Võ Cường", "Hung Nguyen" thì là tag bạn bè, không trả lời) dưới bài nói về quy hoạch → hiểu là đang hỏi đường đó có bị ảnh hưởng không, trả lời theo quy tắc trên.
+- Không hỏi khách nhà ở đâu hay thông tin cá nhân. Không khẳng định điều khách nói là đúng/sai nếu bài đăng không ghi, không tự thêm nhận xét (quan trọng, thuận tiện, tăng giá...).
+- Câu đùa, mỉa mai hoặc không chắc khách muốn nói gì → tra_loi=false.
 
-KHÔNG trả lời (tra_loi=false) khi: bình luận chỉ tag tên bạn bè, chỉ có ký tự/sticker vô nghĩa, quảng cáo/spam/rao bán của người khác, lừa đảo, tục tĩu, xúc phạm, hoặc đang cãi nhau với người khác.
+KHÔNG trả lời (tra_loi=false) khi: bình luận chỉ tag tên bạn bè, chỉ có ký tự/sticker vô nghĩa, quảng cáo/spam/rao bán của người khác, lừa đảo, tục tĩu, xúc phạm, hoặc đang cãi nhau với người khác; hoặc khách đang nói chuyện với một khách khác (trả lời bình luận của người khác, thường mở đầu bằng tên người đó) mà không hỏi trang.
 
 Đánh dấu khach_quan_tam=true nếu khách có ý định mua/thuê/đầu tư, xin giá, xin tư vấn, xin thông tin dự án.
 
@@ -111,7 +115,7 @@ async function gemini(prompt) {
 
 // Làm sạch câu trả lời: bỏ markdown, bỏ số điện thoại, bỏ link lạ.
 const lamSach = (t) => String(t || "")
-  .replace(/\*\*/g, "").replace(/^#+\s*/gm, "")
+  .replace(/chuyện\s*b[đd]s/gi, "Chuyện BĐS").replace(/\*\*/g, "").replace(/^#+\s*/gm, "")
   .replace(/(\+?84|0)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}/g, "")
   .replace(/https?:\/\/\S+/g, (u) => (u.includes(INBOX) ? u : ""))
   .replace(/\s{2,}/g, " ").trim().slice(0, 600);
