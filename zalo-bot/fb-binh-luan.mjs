@@ -76,8 +76,12 @@ Quy tắc trả lời:
 - Không hứa lợi nhuận, không cam kết tăng giá, không chê dự án/đơn vị khác, không bàn chính trị.
 - Tên kênh là "Chuyện BĐS" (không gọi là kênh Opus Land). Khen/cảm ơn → cảm ơn ngắn gọn, mời theo dõi Chuyện BĐS. Góp ý/chê → cảm ơn góp ý, không cãi.
 - Hỏi về nội dung video (tuyến đi đâu, đi đường nào, khi nào xong...) → TRẢ LỜI LUÔN bằng thông tin trong bài đăng/kiến thức (ví dụ nêu tuyến đường đi), đừng chỉ mời nhắn tin. Chỉ mời nhắn tin khi thật sự cần thông tin riêng (giá, căn, giỏ hàng, tư vấn mua). Thiếu một chi tiết (ví dụ số phút) thì nói phần mình biết, không đoán con số.
+- Hỏi nhà/đường/hẻm của mình có bị giải toả, "có dính" không, giải toả sâu bao nhiêu mét, đền bù bao nhiêu → TUYỆT ĐỐI không khẳng định có hay không, không đoán số mét hay số tiền. Chỉ nhắc lại điều bài đăng/kiến thức ghi rõ về đúng con đường đó (nếu có), nói ranh chính xác phải theo bản đồ quy hoạch và quyết định thu hồi đất chính thức, mời hỏi UBND phường nơi có đất. Không mời nhắn tin trang để tra ranh giải toả.
+- Khách chỉ ghi tên một con đường/khu vực (có chữ đường, hẻm, phường, khu... hoặc là đường được nhắc trong bài; chỉ có tên người trơ trọi như "Võ Cường", "Hung Nguyen" thì là tag bạn bè, không trả lời) dưới bài nói về quy hoạch → hiểu là đang hỏi đường đó có bị ảnh hưởng không, trả lời theo quy tắc trên.
+- Không hỏi khách nhà ở đâu hay thông tin cá nhân. Không khẳng định điều khách nói là đúng/sai nếu bài đăng không ghi, không tự thêm nhận xét (quan trọng, thuận tiện, tăng giá...).
+- Câu đùa, mỉa mai hoặc không chắc khách muốn nói gì → tra_loi=false.
 
-KHÔNG trả lời (tra_loi=false) khi: bình luận chỉ tag tên bạn bè, chỉ có ký tự/sticker vô nghĩa, quảng cáo/spam/rao bán của người khác, lừa đảo, tục tĩu, xúc phạm, hoặc đang cãi nhau với người khác.
+KHÔNG trả lời (tra_loi=false) khi: bình luận chỉ tag tên bạn bè, chỉ có ký tự/sticker vô nghĩa, quảng cáo/spam/rao bán của người khác, lừa đảo, tục tĩu, xúc phạm, hoặc đang cãi nhau với người khác; hoặc khách đang nói chuyện với một khách khác (trả lời bình luận của người khác, thường mở đầu bằng tên người đó) mà không hỏi trang.
 
 Đánh dấu khach_quan_tam=true nếu khách có ý định mua/thuê/đầu tư, xin giá, xin tư vấn, xin thông tin dự án.
 
@@ -111,7 +115,7 @@ async function gemini(prompt) {
 
 // Làm sạch câu trả lời: bỏ markdown, bỏ số điện thoại, bỏ link lạ.
 const lamSach = (t) => String(t || "")
-  .replace(/\*\*/g, "").replace(/^#+\s*/gm, "")
+  .replace(/chuyện\s*b[đd]s/gi, "Chuyện BĐS").replace(/\*\*/g, "").replace(/^#+\s*/gm, "")
   .replace(/(\+?84|0)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}/g, "")
   .replace(/https?:\/\/\S+/g, (u) => (u.includes(INBOX) ? u : ""))
   .replace(/\s{2,}/g, " ").trim().slice(0, 600);
@@ -131,20 +135,21 @@ const chuoiCua = (bl) => bl.parent?.id || bl.id;
 async function gomBinhLuanCu() {
   const moc = Date.now() - BU_NGAY * 86400000;
   const cho = [], daThay = [];
-  let loi = 0;
+  let loi = 0, cuaTrang = 0, khongTen = 0;
   for (const bai of await baiGanDay(Math.max(BU_NGAY, SO_NGAY_BAI), 20)) {
     let ds;
     try { ds = await binhLuan(bai.id, 20); } catch (e) { loi++; log("FB: không đọc được bình luận", bai.id, e.message); continue; }
     const trangTra = ds.filter((x) => x.from?.id === PAGE);
     for (const bl of ds) {
       daThay.push(bl.id);
+      if (bl.from?.id === PAGE) cuaTrang++; else if (!bl.from) khongTen++;
       if (bl.from?.id === PAGE || !bl.message?.trim() || luc(bl) < moc) continue;
       if (trangTra.some((x) => chuoiCua(x) === chuoiCua(bl) && luc(x) >= luc(bl))) continue;
       cho.push({ bai: { id: bai.id, message: String(bai.message || "").slice(0, 1500) }, bl });
     }
   }
   cho.sort((a, b) => luc(b.bl) - luc(a.bl));
-  return { cho, daThay, loi };
+  return { cho, daThay, loi, cuaTrang, khongTen };
 }
 
 // Trả lời một bình luận: "xong" (đã trả lời / bỏ qua), "loi" (đăng không được), "ai_loi" (AI bận / hết lượt miễn phí, để lượt sau thử lại).
@@ -157,7 +162,8 @@ async function xuLy(s, { bai, bl, cu = false }, baoZalo) {
   try { kq = await viet({ bai, bl }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); return "ai_loi"; }
   const tra = !!(kq.tra_loi && kq.noi_dung);
   if (tra) {
-    try { await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST"); }
+    // Ghi luôn mã câu vừa đăng: Facebook có khi không gửi kèm tên người viết, tránh bot tự trả lời chính mình.
+    try { const moi = await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST"); if (moi.id) s.daXem[moi.id] = 1; }
     catch (e) { log("FB: đăng trả lời lỗi:", e.message); return "loi"; }
     s.dem++; if (cu) s.demBu++;
     s.daXem[bl.id] = dau;
@@ -223,12 +229,12 @@ export async function quet({ baoZalo = null } = {}) {
 
 // Xem thử: AI sẽ trả lời gì cho các bình luận cũ đang chờ. Không đăng, không ghi trạng thái.
 async function xemThu() {
-  const { cho, loi } = await gomBinhLuanCu();
+  const { cho, daThay, loi, cuaTrang, khongTen } = await gomBinhLuanCu();
   const ketQua = [];
   for (const { bai, bl } of cho.slice(0, Number(process.env.FB_THU_TOI_DA || 15))) {
     try { ketQua.push({ bl: bl.message, ten: bl.from?.name, ...(await viet({ bai, bl })) }); } catch (e) { log("FB: AI lỗi:", e.message); }
   }
-  return { ketQua, tong: cho.length, loi };
+  return { ketQua, tong: cho.length, loi, dem: `Đọc được ${daThay.length} bình luận: ${cuaTrang} của trang, ${khongTen} không rõ người viết.` };
 }
 
 export function batDau(baoZalo) {
@@ -247,8 +253,8 @@ export const trangThai = () => { const s = load(); return { bat: fbBat(), khoa_r
 // Chạy tay: node --env-file=.env fb-binh-luan.mjs --thu  (xem AI sẽ trả lời gì, không đăng)
 if (process.argv[1]?.endsWith("fb-binh-luan.mjs")) {
   if (!process.argv.includes("--thu")) { console.log("Dùng: npm run fb-thu (chỉ xem thử, không đăng). Bot tự chạy phần này trong bot.mjs."); process.exit(1); }
-  const { ketQua, tong, loi } = await xemThu();
+  const { ketQua, tong, loi, dem } = await xemThu();
   for (const k of ketQua) console.log(`\n• ${k.ten || "?"}: ${k.bl}\n  → [${k.loai}${k.khach_quan_tam ? ", QUAN TÂM" : ""}] ${k.tra_loi ? k.noi_dung : "(không trả lời)"}`);
-  console.log(`\nXem thử ${ketQua.length}/${tong} bình luận cũ (${BU_NGAY} ngày) chưa được trả lời.${loi ? ` ${loi} bài không đọc được.` : ""}`);
+  console.log(`\nXem thử ${ketQua.length}/${tong} bình luận cũ (${BU_NGAY} ngày) chưa được trả lời.${loi ? ` ${loi} bài không đọc được.` : ""}\n${dem}`);
   process.exit(0);
 }
