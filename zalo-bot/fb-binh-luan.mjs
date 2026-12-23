@@ -12,8 +12,9 @@ import { kienThuc, log } from "./tro-ly.mjs";
 const G = "https://graph.facebook.com/v21.0";
 const PAGE = process.env.FB_PAGE_ID || "154488524414527";
 const TOKEN = process.env.FB_PAGE_TOKEN || "";
-const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
-const MODELS = (process.env.GEMINI_MODELS || "gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-flash-latest").split(",").map((x) => x.trim()).filter(Boolean);
+// Khoá Gemini riêng cho Facebook (nếu có), để không ăn chung lượt miễn phí với bot Zalo.
+const GEMINI_KEY = process.env.FB_GEMINI_API_KEY || process.env.GEMINI_API_KEY || "";
+const MODELS = (process.env.FB_GEMINI_MODELS || process.env.GEMINI_MODELS || "gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-flash-latest").split(",").map((x) => x.trim()).filter(Boolean);
 const PHUT = Number(process.env.FB_CHU_KY_PHUT || 3);          // mấy phút quét một lần
 const TOI_DA_NGAY = Number(process.env.FB_TOI_DA_NGAY || 150);  // giới hạn số câu trả lời mỗi ngày
 const SO_NGAY_BAI = 30;                                         // chỉ xét bài đăng trong 30 ngày
@@ -241,7 +242,7 @@ export function batDau(baoZalo) {
   chay(); setInterval(chay, PHUT * 60000);
 }
 
-export const trangThai = () => { const s = load(); return { bat: fbBat(), hom_nay: s.dem, da_xem: Object.keys(s.daXem).length, cho_tra_bu: s.choBu?.length || 0 }; };
+export const trangThai = () => { const s = load(); return { bat: fbBat(), khoa_rieng: !!process.env.FB_GEMINI_API_KEY, hom_nay: s.dem, da_xem: Object.keys(s.daXem).length, cho_tra_bu: s.choBu?.length || 0 }; };
 
 // Chạy tay: node --env-file=.env fb-binh-luan.mjs --thu  (xem AI sẽ trả lời gì, không đăng)
 if (process.argv[1]?.endsWith("fb-binh-luan.mjs")) {
