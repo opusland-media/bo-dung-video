@@ -243,7 +243,7 @@ const BEATS: Beat[] = [
   { k: "hook", big: true, head: { kicker: "QUY HOẠCH TP.HCM TẦM NHÌN 100 NĂM", h1: "VÀNH ĐAI 2,5", h2: "CHẠY QUA NHỮNG ĐÂU?" },
     cap: [[0, "TP.HCM vừa đưa thêm *vành đai mới*"], [2.2, "vào *quy hoạch*"], [3.0, "*Vành đai 2,5*"], [4.15, "Tuyến này chạy *qua đâu*?"], [5.0, "Có *gần nhà bạn* không?"]] },
   { k: "quyhoach", big: true, cards: [{ big: "31/10/2026", small: "Phê duyệt quy hoạch tổng thể", at: 8.5 }, { big: "4 vành đai", small: "2,5 · 3,5 · 4,5 và Vành đai 5", color: CYAN, at: 12.2 }],
-    cap: [[6.4, "Quy hoạch tổng thể *tầm nhìn 100 năm*"], [8.5, "phê duyệt ngày *31/10/2026*"], [11.4, "nghiên cứu thêm *4 vành đai*"], [13.1, "*2,5* · *3,5* · *4,5* và *Vành đai 5*"]] },
+    cap: [[6.4, "Quy hoạch *tầm nhìn 100 năm*"], [8.5, "phê duyệt ngày *31/10/2026*"], [11.4, "nghiên cứu thêm *4 vành đai*"], [13.1, "*2,5* · *3,5* · *4,5* và *Vành đai 5*"]] },
   { k: "vong", info: { t: "Vòng trung gian", sub: "Nằm giữa Vành đai 2 và Vành đai 3", tag: "VÀNH ĐAI 2,5", color: CYAN },
     cap: [[16.4, "Vành đai 2,5 là *vòng trung gian*"], [18.2, "giữa *Vành đai 2* và *Vành đai 3*"]] },
   { k: "nam", big: true, info: { t: "Nhà Bè → Bình Chánh", sub: "Từ cầu Phú Mỹ 2, cắt Quốc lộ 50, gặp Quốc lộ 1", tag: "PHÍA NAM", color: GOLD },
