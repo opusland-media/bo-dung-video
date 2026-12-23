@@ -3,7 +3,7 @@
 Dùng: python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>   [--hen 2026-12-19T12:00:00Z]   (đọc video_*.mp4, noi_dung_dang_bai.txt, bìa DỌC bia_doc_youtube_shorts.jpg)
       python3 tools/dang-youtube.py --bia <videoId> <ảnh.jpg>   (đổi ảnh bìa video đã đăng)
       python3 tools/dang-youtube.py --kiem-tra                  (chỉ kiểm tra quyền + tên kênh)
-Quyền: ~/.config/chuyenbds/yt_minhhoang.json (refresh token, chmod 600, không lên git) + YT_CLIENT_ID/YT_CLIENT_SECRET.
+Quyền: ~/.config/chuyenbds/yt_minhhoang.json hoặc biến YT_MINHHOANG_REFRESH_TOKEN (refresh token, chmod 600, không lên git) + YT_CLIENT_ID/YT_CLIENT_SECRET.
 Chỉ chạy SAU KHI anh Hoàng duyệt. Không in token.
 """
 import time, glob, json, os, sys, urllib.error, urllib.parse, urllib.request
@@ -13,9 +13,14 @@ CRED = os.path.expanduser("~/.config/chuyenbds/yt_minhhoang.json")
 
 
 def access_token():
-    if not os.path.exists(CRED):
-        sys.exit("Chưa có quyền YouTube kênh Minh Hoàng BĐS (thiếu " + CRED + "). Nhờ anh Hoàng cấp lại qua link OAuth.")
-    rt = json.load(open(CRED))["refresh_token"]
+    # Ưu tiên file trong máy; phiên mới thì đọc biến môi trường YT_MINHHOANG_REFRESH_TOKEN
+    # (KHÔNG dùng YT_REFRESH_TOKEN: đó là quyền của kênh khác).
+    if os.path.exists(CRED):
+        rt = json.load(open(CRED))["refresh_token"]
+    elif os.environ.get("YT_MINHHOANG_REFRESH_TOKEN"):
+        rt = os.environ["YT_MINHHOANG_REFRESH_TOKEN"].strip()
+    else:
+        sys.exit("Chưa có quyền YouTube kênh Minh Hoàng BĐS (thiếu " + CRED + " và biến YT_MINHHOANG_REFRESH_TOKEN). Nhờ anh Hoàng cấp lại qua link OAuth.")
     d = urllib.parse.urlencode({"client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"],
                                 "refresh_token": rt, "grant_type": "refresh_token"}).encode()
     try:
