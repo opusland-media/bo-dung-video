@@ -1,6 +1,6 @@
 # Kịch bản 08: Đoạn gần 2,5 km Vành đai 2 nối Phạm Văn Đồng → Green Skyline
 
-Trạng thái: bản nháp 20/12/2026, chờ anh Hoàng duyệt. Chưa dựng.
+Trạng thái: ĐÃ DỰNG 23/12/2026 (CBDSVd2, outputs/hang-ngay/2026-12-23/), chờ duyệt đăng. Câu mở bỏ "Tròn một năm trước". Green Skyline khoanh vùng phường Đông Hòa (cạnh GO! Dĩ An), không nêu chiết khấu cụ thể.
 Mục đích: video tin hạ tầng giống các video báo đã làm (bản đồ vệ tinh Mapbox, khoanh vùng, thẻ ghim), phần cuối dẫn về **Green Skyline**.
 Thời lượng: khoảng 85–90 giây, khoảng 260 chữ. Video quảng cáo: chỉ nói lợi ích, không nhắc rủi ro chậm tiến độ.
 

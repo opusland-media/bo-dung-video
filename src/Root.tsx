@@ -58,6 +58,8 @@ import { CBDSThumbM4 } from "./compositions/CBDSThumbM4";
 import { CBDSThumbGd } from "./compositions/CBDSThumbGd";
 import { CBDSMetro4, CBDS_M4_FRAMES } from "./compositions/CBDSMetro4";
 import { CBDSGiaDinh, CBDS_GD_FRAMES } from "./compositions/CBDSGiaDinh";
+import { CBDSVd2, CBDS_VD2_FRAMES } from "./compositions/CBDSVd2";
+import { CBDSThumbVd2 } from "./compositions/CBDSThumbVd2";
 import { GSLMatBang, MB_FRAMES } from "./compositions/GSLMatBang";
 import { GSLBangTinh2PN, GSLBangTinhUnitCheck, BT2PN_FRAMES } from "./compositions/GSLBangTinh2PN";
 import { GSLMap3DVertical, MAP3D_FRAMES } from "./compositions/GSLMap3DVertical";
@@ -286,6 +288,8 @@ export const Root: React.FC = () => {
       <Composition id="CBDSThumbM4" component={CBDSThumbM4} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbGd" component={CBDSThumbGd} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSMetro4" component={CBDSMetro4} durationInFrames={CBDS_M4_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbVd2" component={CBDSThumbVd2} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSVd2" component={CBDSVd2} durationInFrames={CBDS_VD2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSGiaDinh" component={CBDSGiaDinh} durationInFrames={CBDS_GD_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSCaoTocCT" component={CBDSCaoTocCT} durationInFrames={CBDS_CT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSVanhDai3" component={CBDSVanhDai3} durationInFrames={CBDS_VD3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
