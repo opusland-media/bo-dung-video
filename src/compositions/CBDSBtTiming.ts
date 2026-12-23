@@ -1,0 +1,2 @@
+// Mốc từng nhịp (giây) theo public/cbds_bt/voice.wav, lấy bằng faster-whisper (medium) word timestamps.
+export const BT_TIMING = {"starts": {"hook": 0, "tuyen": 10.5, "daucuoi": 22.1, "von": 32.8, "tdm": 40.5, "tien": 52.4, "dinhgia": 61.6, "yersin": 71.1, "tqd": 81.8, "dlbd1": 87.7, "dlbd2": 100.2, "lhp": 105.7, "khac": 111.5, "tdc": 126.3, "hotro": 141.8, "tiendo": 154.7, "cta": 168.2}, "total": 177.8} as const;

@@ -8,3 +8,6 @@ inbox/
 .voiceover-cache/
 .DS_Store
 *.log
+
+!zalo-bot/.env.example
+__pycache__/

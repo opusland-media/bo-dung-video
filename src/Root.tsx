@@ -42,11 +42,33 @@ import { KineticOpenDemo, KOD_FRAMES } from "./compositions/KineticOpenDemo";
 import { GSLThumbMatBang } from "./compositions/GSLThumbMatBang";
 import { GSLThumbChinhSach } from "./compositions/GSLThumbChinhSach";
 import { GSLThumbSoHong } from "./compositions/GSLThumbSoHong";
+import { CBDSThumbMetro } from "./compositions/CBDSThumbMetro";
+import { CBDSThumbVd3 } from "./compositions/CBDSThumbVd3";
+import { CBDSThumbM1kd } from "./compositions/CBDSThumbM1kd";
+import { CBDSMetro1KD, CBDS_M1KD_FRAMES } from "./compositions/CBDSMetro1KD";
+import { CBDSCaoTocCT, CBDS_CT_FRAMES } from "./compositions/CBDSCaoTocCT";
+import { CBDSThumbCt } from "./compositions/CBDSThumbCt";
+import { CBDSVanhDai4, CBDS_VD4_FRAMES } from "./compositions/CBDSVanhDai4";
+import { CBDSThumbVd4 } from "./compositions/CBDSThumbVd4";
+import { CBDSLongThanh, CBDS_LT_FRAMES } from "./compositions/CBDSLongThanh";
+import { CBDSBoiThuongTDM, CBDS_BT_FRAMES } from "./compositions/CBDSBoiThuongTDM";
+import { CBDSThumbBt } from "./compositions/CBDSThumbBt";
+import { CBDSThumbLt } from "./compositions/CBDSThumbLt";
+import { CBDSThumbM4 } from "./compositions/CBDSThumbM4";
+import { CBDSThumbGd } from "./compositions/CBDSThumbGd";
+import { CBDSMetro4, CBDS_M4_FRAMES } from "./compositions/CBDSMetro4";
+import { CBDSGiaDinh, CBDS_GD_FRAMES } from "./compositions/CBDSGiaDinh";
+import { CBDSVd2, CBDS_VD2_FRAMES } from "./compositions/CBDSVd2";
+import { CBDSThumbVd2 } from "./compositions/CBDSThumbVd2";
 import { GSLMatBang, MB_FRAMES } from "./compositions/GSLMatBang";
 import { GSLBangTinh2PN, GSLBangTinhUnitCheck, BT2PN_FRAMES } from "./compositions/GSLBangTinh2PN";
 import { GSLMap3DVertical, MAP3D_FRAMES } from "./compositions/GSLMap3DVertical";
 import { GSLChinhSachMau, GSLCSToanBo, csFrames } from "./compositions/GSLCSToanBo";
 import { VOICE_WORDS, VOICE_END } from "./compositions/GSLCSVoice";
+import { GSLCachTT, GSL_CACHTT_FRAMES } from "./compositions/GSLCachTT";
+import { CBDSMetro, METRO2, cbdsFrames } from "./compositions/CBDSMetro";
+import { CBDSTuyen, CBDS_TUYEN_FRAMES } from "./compositions/CBDSTuyen";
+import { CBDSVanhDai3, CBDS_VD3_FRAMES } from "./compositions/CBDSVanhDai3";
 import { VIDEO } from "./design/tokens";
 
 /**
@@ -245,6 +267,34 @@ export const Root: React.FC = () => {
       <Composition id="BanGiao2PN" component={BanGiaoTour} durationInFrames={bangiaoFrames("2pn")} fps={30} width={3840} height={2160} defaultProps={{ unit: "2pn" }} />
       <Composition id="BanGiaoThumb" component={BanGiaoThumb} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ unit: "1pn" }} />
       <Composition id="BanGiaoCoverV" component={BanGiaoCoverV} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ unit: "1pn" }} />
+      <Composition id="CBDSThumbMetro" component={CBDSThumbMetro} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbMetroYT" component={CBDSThumbMetro} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSThumbVd3" component={CBDSThumbVd3} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbVd3YT" component={CBDSThumbVd3} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSTuyenTDM" component={CBDSTuyen} durationInFrames={CBDS_TUYEN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbM1kd" component={CBDSThumbM1kd} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbM1kdYT" component={CBDSThumbM1kd} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSMetro1KD" component={CBDSMetro1KD} durationInFrames={CBDS_M1KD_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbCt" component={CBDSThumbCt} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbCtYT" component={CBDSThumbCt} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSBoiThuongTDM" component={CBDSBoiThuongTDM} durationInFrames={CBDS_BT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbBt" component={CBDSThumbBt} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbBtYT" component={CBDSThumbBt} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSVanhDai4" component={CBDSVanhDai4} durationInFrames={CBDS_VD4_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbVd4" component={CBDSThumbVd4} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ wide: false }} />
+      <Composition id="CBDSThumbVd4YT" component={CBDSThumbVd4} durationInFrames={1} fps={30} width={1280} height={720} defaultProps={{ wide: true }} />
+      <Composition id="CBDSLongThanh" component={CBDSLongThanh} durationInFrames={CBDS_LT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbLt" component={CBDSThumbLt} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSThumbM4" component={CBDSThumbM4} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSThumbGd" component={CBDSThumbGd} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSMetro4" component={CBDSMetro4} durationInFrames={CBDS_M4_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumbVd2" component={CBDSThumbVd2} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSVd2" component={CBDSVd2} durationInFrames={CBDS_VD2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSGiaDinh" component={CBDSGiaDinh} durationInFrames={CBDS_GD_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSCaoTocCT" component={CBDSCaoTocCT} durationInFrames={CBDS_CT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSVanhDai3" component={CBDSVanhDai3} durationInFrames={CBDS_VD3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSMetro2" component={CBDSMetro} durationInFrames={cbdsFrames(METRO2)} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="GSLCachTT" component={GSLCachTT} durationInFrames={GSL_CACHTT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="GSLMapVertical" component={GSLMapVertical} durationInFrames={GSL_MAP_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ReelThue7tr" component={ReelThue7tr} durationInFrames={REEL_THUE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ voice: "reel1/voice-tam.wav", safeCheck: false }} />
       <Composition id="GSLVayVertical" component={GSLVayVertical} durationInFrames={GSL_VAY_FRAMES} fps={30} width={1080} height={1920} />
