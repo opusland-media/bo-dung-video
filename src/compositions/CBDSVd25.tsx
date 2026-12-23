@@ -15,6 +15,7 @@ const FPS = 30, W = 1080, H = 1920;
 const IW = 3495, IH = 3321; // Mapbox z15
 const REG = { left: VD.reg[0], top: VD.reg[1], w: 2621 * 8, h: 3262 * 8 }; // Mapbox z12 (×8)
 const Z14 = { left: VD.z14[0], top: VD.z14[1], w: VD.z14wh[0], h: VD.z14wh[1] }; // Mapbox z14 (×2)
+const Z17 = { left: 1520, top: 590, w: 470, h: 800 }; // Mapbox z17 (÷4) quanh Green Skyline
 const SAFE = { l: 108, r: 972, t: 150, b: 1770 };
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.25, 0.7, 0.25, 1);
@@ -185,17 +186,19 @@ const startOf = (k: keyof typeof T) => Math.round(T[k] * FPS);
 export const CBDS_VD25_FRAMES = Math.round((VD25_TIMING.total + 1.4) * FPS);
 
 /* ---------- hình học ---------- */
-const V25 = P(VD.pts), V2 = P(VD.vd2), V3 = P(VD.vd3), AX = P(VD.axis);
+const V25 = P(VD.pts), V2 = P(VD.vd2), V3 = P(VD.vd3), AX0 = P(VD.axis);
+const AX = AX0.slice(0, AX0.reduce((m, q, i) => (q[0] > AX0[m][0] ? i : m), 0) + 1); // bỏ đoạn quặt vào cổng dự án
 const R = mkRoute(V25), R2 = mkRoute([...V2, V2[0]]), RA = mkRoute(AX);
+const RV = mkRoute([...V25].reverse()), RAV = mkRoute([...AX].reverse()); // chạy ngược: từ Dĩ An ra cửa ngõ, vào trung tâm
 const PT = VD.pt as unknown as Record<string, Pt>;
 const WD = Object.fromEntries(Object.entries(VD.wards).map(([k, v]) => [k, P(v)])) as Record<keyof typeof VD.wards, Pt[]>;
 const on = (p: Pt) => R.at(R.distOf(p)); // chiếu điểm cắt lên đúng nét tuyến
 const X = { ql50: on(PT.ql50), ql1w: on(PT.ql1w), ql22: on(PT.ql22), river: on(PT.river), ql13: on(PT.ql13), ql1k: on(PT.ql1k), ql1e: PT.ql1e, pm2: PT.pm2 };
 const WC = Object.fromEntries(Object.entries(WD).map(([k, v]) => [k, on(centroid(v))])) as Record<keyof typeof VD.wards, Pt>;
 // mốc đầu tuyến chạy theo lời đọc [giây, quãng đường]
-const DK: [number, number][] = [[21.7, 0], [23.6, R.distOf(WC.nhabe)], [24.5, R.distOf(X.ql50)], [25.5, R.distOf(WC.binhchanh)], [26.2, R.distOf(X.ql1w)],
-  [28.9, R.distOf(WC.vinhloc)], [30.4, R.distOf(X.ql22)], [31.75, R.distOf(WC.thoian)], [32.8, R.distOf(X.river)], [34.15, R.distOf(X.ql13)],
-  [35.75, R.distOf(WC.binhhoa)], [36.35, R.distOf(WC.dian)], [37.25, R.distOf(X.ql1k)], [39.1, R.total]];
+const DK: [number, number][] = [[20.85, 0], [22.81, R.distOf(WC.nhabe)], [23.67, R.distOf(X.ql50)], [24.59, R.distOf(WC.binhchanh)], [25.22, R.distOf(X.ql1w)],
+  [28.08, R.distOf(WC.vinhloc)], [29.60, R.distOf(X.ql22)], [31.11, R.distOf(WC.thoian)], [32.08, R.distOf(X.river)], [33.36, R.distOf(X.ql13)],
+  [35.00, R.distOf(WC.binhhoa)], [35.63, R.distOf(WC.dian)], [36.54, R.distOf(X.ql1k)], [38.34, R.total]];
 const trace = (t: number) => interpolate(t, DK.map((d) => d[0]), DK.map((d) => d[1]), clamp);
 
 /* ---------- máy quay [giây, cx, cy, s] (Hermite, luôn hướng Bắc) ---------- */
@@ -206,30 +209,29 @@ const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 type K = [number, number, number, number];
 const k = (t: number, c: Pt, s: number, dx = 0, dy = 0): K => [t, c[0] + dx, c[1] + dy, s];
 const KEYS: K[] = [
-  k(0, OVC, OVS * 1.02), k(6.2, OVC, OVS * 1.08), k(15.6, OVC, OVS * 1.0),
-  k(18.6, B3.c, OV3S), k(20.2, B3.c, OV3S),
-  k(22.3, X.pm2, 0.3, -500), k(23.8, WC.nhabe, 0.32), k(24.7, X.ql50, 0.32), k(26.3, X.ql1w, 0.32),
-  k(28.7, WC.vinhloc, 0.27, 300, -300), k(30.6, X.ql22, 0.29, -700, -100), k(31.9, WC.thoian, 0.36), k(33.0, X.river, 0.4), k(34.2, X.ql13, 0.44),
-  k(35.9, WC.binhhoa, 0.46), k(37.4, X.ql1k, 0.5, -200, 60), k(39.3, X.ql1e, 0.52, -200, -200),
-  k(41.6, OVC, OVS * 1.06), k(43.6, OVC, OVS * 1.06), k(44.7, OVC, OVS * 1.07),
-  k(46.6, PT.gs, 0.62, 0, 100), k(48.4, PT.gs, 0.95, 0, 60), k(49.6, PT.gs, 0.9, 0, 80), k(51.4, mid(PT.gs, PT.pvd), 0.5, 0, -100),
-  k(53.2, PT.gs, 1.15, 0, 60), k(54.9, mid(PT.gs, PT.lhdh), 0.72, 0, -80), k(57.2, PT.gs, 0.8, 0, 60),
-  k(59.6, OVC, OVS * 1.1), k(VD25_TIMING.total + 1.4, OVC, OVS * 1.06),
+  k(0.00, OVC, OVS * 1.02), k(6.30, OVC, OVS * 1.08), k(15.19, OVC, OVS * 1.0),
+  k(18.10, B3.c, OV3S), k(19.54, B3.c, OV3S),
+  k(21.50, X.pm2, 0.3, -500), k(22.99, WC.nhabe, 0.32), k(23.88, X.ql50, 0.32), k(25.33, X.ql1w, 0.32),
+  k(27.87, WC.vinhloc, 0.27, 300, -300), k(29.84, X.ql22, 0.29, -700, -100), k(31.25, WC.thoian, 0.36), k(32.26, X.river, 0.4), k(33.41, X.ql13, 0.44),
+  k(35.16, WC.binhhoa, 0.46), k(36.68, X.ql1k, 0.5, -200, 60), k(38.54, X.ql1e, 0.52, -200, -200),
+  k(41.4, PT.gs, 0.5, -150, 60), k(43.9, mid(PT.gs, PT.pvd), 0.42, 0, -60),
+  k(46.9, OVC, OVS * 1.06), k(52.6, OVC, OVS * 1.08), k(54.8, mid(PT.gs, X.ql1k), 0.5, 0, 60), k(57.3, PT.gs, 0.95, 0, 60), k(63.6, PT.gs, 2.9, 0, -4), k(66.7, PT.gs, 3.9, 0, -4), k(69.8, PT.gs, 4.0, 0, -4),
+  k(74.0, OVC, OVS * 1.04), k(77.6, OVC, OVS * 1.12), k(VD25_TIMING.total + 1.4, OVC, OVS * 1.14),
 ];
 
 /* ---------- khoanh vùng ---------- */
 const ZONES: Zone[] = [
-  { key: "hcm", ring: WD.hcm, color: "#CFE3FF", short: "TP.HCM", wins: [{ a: 0.2, b: 5.6 }] },
-  { key: "nhabe", ring: WD.nhabe, color: GOLD, short: "Xã Nhà Bè", wins: [{ a: 22.9, b: 24.3, name: "Xã Nhà Bè" }] },
-  { key: "binhchanh", ring: WD.binhchanh, color: GREEN, short: "Xã Bình Chánh", wins: [{ a: 25.0, b: 26.6, name: "Xã Bình Chánh" }] },
-  { key: "vinhloc", ring: WD.vinhloc, color: GOLD, short: "Xã Vĩnh Lộc", wins: [{ a: 28.2, b: 29.35, name: "Xã Vĩnh Lộc" }] },
-  { key: "xts", ring: WD.xts, color: GREEN, short: "Xã Xuân Thới Sơn", wins: [{ a: 29.0, b: 30.4, name: "Xã Xuân Thới Sơn" }] },
-  { key: "thoian", ring: WD.thoian, color: GOLD, short: "Phường Thới An", wins: [{ a: 31.2, b: 32.6, name: "Phường Thới An" }] },
-  { key: "laithieu", ring: WD.laithieu, color: GREEN, short: "Phường Lái Thiêu", wins: [{ a: 33.0, b: 34.7, name: "Phường Lái Thiêu" }] },
-  { key: "binhhoa", ring: WD.binhhoa, color: GOLD, short: "Phường Bình Hòa", wins: [{ a: 35.2, b: 36.3, name: "Phường Bình Hòa" }] },
-  { key: "dian", ring: WD.dian, color: ORANGE, short: "Phường Dĩ An", wins: [{ a: 35.95, b: 37.6, name: "Phường Dĩ An" }, { a: 41.7, b: 44.4 }] },
-  { key: "linhxuan", ring: WD.linhxuan, color: GOLD, short: "Phường Linh Xuân", wins: [{ a: 38.6, b: 40.4, name: "Phường Linh Xuân" }] },
-  { key: "donghoa", ring: WD.donghoa, color: GREEN, short: "Phường Đông Hòa", wins: [{ a: 46.4, b: 48.2, name: "Phường Đông Hòa" }, { a: 55.5, b: 57.4 }] },
+  { key: "hcm", ring: WD.hcm, color: "#CFE3FF", short: "TP.HCM", wins: [{ a: 0.20, b: 5.69 }] },
+  { key: "nhabe", ring: WD.nhabe, color: GOLD, short: "Xã Nhà Bè", wins: [{ a: 22.14, b: 23.47, name: "Xã Nhà Bè" }] },
+  { key: "binhchanh", ring: WD.binhchanh, color: GREEN, short: "Xã Bình Chánh", wins: [{ a: 24.18, b: 25.66, name: "Xã Bình Chánh" }] },
+  { key: "vinhloc", ring: WD.vinhloc, color: GOLD, short: "Xã Vĩnh Lộc", wins: [{ a: 27.35, b: 28.53, name: "Xã Vĩnh Lộc" }] },
+  { key: "xts", ring: WD.xts, color: GREEN, short: "Xã Xuân Thới Sơn", wins: [{ a: 28.18, b: 29.60, name: "Xã Xuân Thới Sơn" }] },
+  { key: "thoian", ring: WD.thoian, color: GOLD, short: "Phường Thới An", wins: [{ a: 30.56, b: 31.90, name: "Phường Thới An" }] },
+  { key: "laithieu", ring: WD.laithieu, color: GREEN, short: "Phường Lái Thiêu", wins: [{ a: 32.26, b: 33.91, name: "Phường Lái Thiêu" }] },
+  { key: "binhhoa", ring: WD.binhhoa, color: GOLD, short: "Phường Bình Hòa", wins: [{ a: 34.43, b: 35.58, name: "Phường Bình Hòa" }] },
+  { key: "dian", ring: WD.dian, color: ORANGE, short: "Phường Dĩ An", wins: [{ a: 35.21, b: 36.88, name: "Phường Dĩ An" }, { a: 40.9, b: 44.6 }] },
+  { key: "linhxuan", ring: WD.linhxuan, color: GOLD, short: "Phường Linh Xuân", wins: [{ a: 37.85, b: 39.62, name: "Phường Linh Xuân" }] },
+  { key: "donghoa", ring: WD.donghoa, color: GREEN, short: "Phường Đông Hòa", wins: [{ a: 41.4, b: 43.4, name: "Phường Đông Hòa" }, { a: 53.6, b: 58 }] },
 ];
 
 /* ---------- nhịp nội dung ---------- */
@@ -241,47 +243,61 @@ type Beat = {
 };
 const BEATS: Beat[] = [
   { k: "hook", big: true, head: { kicker: "QUY HOẠCH TP.HCM TẦM NHÌN 100 NĂM", h1: "VÀNH ĐAI 2,5", h2: "CHẠY QUA NHỮNG ĐÂU?" },
-    cap: [[0, "TP.HCM vừa đưa thêm *vành đai mới*"], [2.2, "vào *quy hoạch*"], [3.0, "*Vành đai 2,5*"], [4.15, "Tuyến này chạy *qua đâu*?"], [5.0, "Có *gần nhà bạn* không?"]] },
-  { k: "quyhoach", big: true, cards: [{ big: "31/10/2026", small: "Phê duyệt quy hoạch tổng thể", at: 8.5 }, { big: "4 vành đai", small: "2,5 · 3,5 · 4,5 và Vành đai 5", color: CYAN, at: 12.2 }],
-    cap: [[6.4, "Quy hoạch *tầm nhìn 100 năm*"], [8.5, "phê duyệt ngày *31/10/2026*"], [11.4, "nghiên cứu thêm *4 vành đai*"], [13.1, "*2,5* · *3,5* · *4,5* và *Vành đai 5*"]] },
+    cap: [[0, "TP.HCM vừa đưa thêm *vành đai mới*"], [2.23, "vào *quy hoạch*"], [3.05, "*Vành đai 2,5*"], [4.21, "Tuyến này chạy *qua đâu*?"], [5.08, "Có *gần nhà bạn* không?"]] },
+  { k: "quyhoach", big: true, cards: [{ big: "31/10/2026", small: "Phê duyệt quy hoạch tổng thể", at: 8.8 }, { big: "4 vành đai", small: "2,5 · 3,5 · 4,5 và Vành đai 5", color: CYAN, at: 11.9 }],
+    cap: [[6.50, "Quy hoạch *tầm nhìn 100 năm*"], [8.36, "phê duyệt ngày *31/10/2026*"], [11.34, "nghiên cứu thêm *4 vành đai*"], [12.78, "*2,5* · *3,5* · *4,5* và *Vành đai 5*"]] },
   { k: "vong", info: { t: "Vòng trung gian", sub: "Nằm giữa Vành đai 2 và Vành đai 3", tag: "VÀNH ĐAI 2,5", color: CYAN },
-    cap: [[16.4, "Vành đai 2,5 là *vòng trung gian*"], [18.2, "giữa *Vành đai 2* và *Vành đai 3*"]] },
+    cap: [[15.96, "Vành đai 2,5 là *vòng trung gian*"], [17.74, "giữa *Vành đai 2* và *Vành đai 3*"]] },
   { k: "nam", big: true, info: { t: "Nhà Bè → Bình Chánh", sub: "Từ cầu Phú Mỹ 2, cắt Quốc lộ 50, gặp Quốc lộ 1", tag: "PHÍA NAM", color: GOLD },
-    cap: [[19.95, "Theo *sơ đồ giao thông* của thành phố"], [21.6, "bắt đầu từ *cầu Phú Mỹ 2*"], [23.1, "đi qua *Nhà Bè*"], [24.05, "cắt *Quốc lộ 50*"], [25.0, "tới *Bình Chánh*, gặp *Quốc lộ 1*"]] },
+    cap: [[19.32, "Theo *sơ đồ giao thông* của thành phố"], [20.74, "bắt đầu từ *cầu Phú Mỹ 2*"], [22.36, "đi qua *Nhà Bè*"], [23.22, "cắt *Quốc lộ 50*"], [24.18, "tới *Bình Chánh*, gặp *Quốc lộ 1*"]] },
   { k: "tay", info: { t: "Vĩnh Lộc → Xuân Thới Sơn", sub: "Cắt Quốc lộ 22", tag: "PHÍA TÂY", color: GOLD },
-    cap: [[27.0, "Tuyến vòng lên *phía tây*"], [28.55, "qua *Vĩnh Lộc*"], [29.2, "tới *Xuân Thới Sơn*"], [30.2, "cắt *Quốc lộ 22*"]] },
+    cap: [[26.10, "Tuyến vòng lên *phía tây*"], [27.72, "qua *Vĩnh Lộc*"], [28.38, "tới *Xuân Thới Sơn*"], [29.36, "cắt *Quốc lộ 22*"]] },
   { k: "bac", info: { t: "Thới An → Lái Thiêu", sub: "Vượt sông Sài Gòn, gặp Quốc lộ 13", tag: "PHÍA BẮC", color: GOLD },
-    cap: [[31.3, "Qua *Thới An*"], [32.2, "vượt *sông Sài Gòn*"], [33.15, "sang *Lái Thiêu*"], [33.85, "gặp *Quốc lộ 13*"]] },
+    cap: [[30.68, "Qua *Thới An*"], [31.54, "vượt *sông Sài Gòn*"], [32.40, "sang *Lái Thiêu*"], [33.06, "gặp *Quốc lộ 13*"]] },
   { k: "dong", info: { t: "Bình Hòa → Dĩ An → Linh Xuân", sub: "Cắt Quốc lộ 1K, nối vào Quốc lộ 1", tag: "PHÍA ĐÔNG BẮC", color: GOLD },
-    cap: [[34.85, "Chạy tiếp qua *Bình Hòa*, *Dĩ An*"], [36.8, "cắt *Quốc lộ 1K*"], [37.95, "nối vào *Quốc lộ 1* ở *Linh Xuân*"]] },
-  { k: "loiich", info: { t: "Thêm một đường vòng", sub: "Từ phía tây sang Dĩ An, không phải xuyên trung tâm", tag: "KHI HÌNH THÀNH", color: GREEN },
-    cap: [[40.1, "Khi *hình thành*"], [40.9, "xe từ *phía tây* sang *Dĩ An*"], [42.15, "có thêm *một đường vòng*"], [43.3, "*không phải xuyên trung tâm*"]] },
-  { k: "gsl", big: true, info: { t: "Green Skyline", sub: "Cuối trục Phạm Văn Đồng nối dài · đã xây xong", tag: "DỰ ÁN HIỆN HỮU", color: GREEN },
-    cap: [[44.8, "Gần khu vực tuyến cắt *Quốc lộ 1K*"], [46.6, "ở *phường Đông Hòa*"], [47.8, "là *Green Skyline*"], [48.6, "dự án *đã xây xong*"], [50.0, "cuối trục *Phạm Văn Đồng nối dài*"], [51.75, "kế bên *GO! Dĩ An*, *BV Hoàn Mỹ*"], [54.1, "*5 phút* tới Làng Đại học"]] },
-  { k: "bangiao", cards: [{ big: "Tháng 4/2027", small: "Green Skyline dự kiến bàn giao", color: GREEN, at: 55.4 }],
-    cap: [[55.3, "Dự kiến *bàn giao tháng 4/2027*"]] },
+    cap: [[34.06, "Chạy tiếp qua *Bình Hòa*, *Dĩ An*"], [36.10, "cắt *Quốc lộ 1K*"], [37.22, "nối vào *Quốc lộ 1* ở *Linh Xuân*"]] },
+  { k: "loiich", big: true, info: { t: "Dĩ An, Đông Hòa", sub: "Đã có trục Phạm Văn Đồng chạy thẳng vào trung tâm", tag: "ĐOẠN CUỐI TUYẾN", color: GREEN },
+    cap: [[39.32, "Đáng chú ý là *đoạn cuối này*"], [40.76, "Khu *Dĩ An*, *Đông Hòa*"], [42.14, "vốn đã có *trục Phạm Văn Đồng*"], [43.36, "chạy thẳng vào *trung tâm*"]] },
+  { k: "ketnoi", info: { t: "Thêm một vòng kết nối", sub: "Từ Dĩ An ra các cửa ngõ, không xuyên nội đô", tag: "KHI VÀNH ĐAI 2,5 HÌNH THÀNH", color: CYAN },
+    cap: [[44.88, "Khi *Vành đai 2,5* hình thành"], [46.28, "có thêm *một vòng kết nối*"], [47.78, "ra *Quốc lộ 13*"], [49.0, "qua *Quốc lộ 22*"], [50.16, "xuống *Quốc lộ 1* về *miền Tây*"], [51.58, "*không phải xuyên qua nội đô*"]] },
+  { k: "haituyen", cards: [{ big: "Một trục", small: "Phạm Văn Đồng vào nội đô", color: GOLD, at: 53.4 }, { big: "Một vòng", small: "Vành đai 2,5: ra các cửa ngõ", color: CYAN, at: 54.6 }],
+    cap: [[53.38, "*Một trục* vào trung tâm"], [54.62, "*một vòng* ra các cửa ngõ"], [56.02, "Gần nơi *hai tuyến gặp nhau*"]] },
+  { k: "gsl", big: true, head: { kicker: "GẦN NƠI HAI TUYẾN GẶP NHAU", h1: "GREEN SKYLINE", h2: "Dự án đã xây xong" },
+    cap: [[57.42, "chính là *Green Skyline*"]] },
+  { k: "dichuyen", cards: [{ big: "25 phút", small: "tới sân bay Tân Sơn Nhất", color: GOLD, at: 60.4 }, { big: "5 phút", small: "tới Làng Đại học", color: GREEN, at: 62.4 }],
+    cap: [[59.12, "Từ nhà ra *Phạm Văn Đồng*"], [60.38, "khoảng *25 phút* tới *Tân Sơn Nhất*"], [62.42, "*5 phút* tới *Làng Đại học*"]] },
+  { k: "keben", info: { t: "Mua sắm, khám bệnh kế bên", sub: "GO! Dĩ An · Bệnh viện Quốc tế Hoàn Mỹ", tag: "TIỆN ÍCH SÁT NHÀ", color: GREEN },
+    cap: [[63.8, "*GO! Dĩ An*"], [64.64, "và *BV Quốc tế Hoàn Mỹ*"], [65.6, "ở ngay *kế bên*"]] },
+  { k: "xayxong", cards: [{ big: "Đã xây xong", small: "Hồ bơi, vườn cây có sẵn", color: GREEN, at: 66.8 }, { big: "4/2027", small: "Dự kiến bàn giao", color: GOLD, at: 70.8 }],
+    cap: [[66.66, "Dự án *đã xây xong*"], [68.1, "*hồ bơi*"], [68.88, "*vườn cây xanh mát*"], [70.68, "dự kiến *bàn giao tháng 4/2027*"]] },
+  { k: "veo", info: { t: "Về ở trước", sub: "Hạ tầng mở tới đâu, đi lại thuận tiện tới đó", tag: "GREEN SKYLINE", color: GREEN },
+    cap: [[73.1, "*Về ở trước*"], [74.46, "*hạ tầng* mở tới đâu"], [75.7, "đi lại *thuận tiện* tới đó"]] },
   { k: "cta", big: true, head: { kicker: "MUỐN XEM CĂN & ƯU ĐÃI?", h1: "BÌNH LUẬN", h2: "GREEN SKYLINE" },
-    cap: [[57.65, "Muốn xem *căn* và *ưu đãi*"], [59.45, "bình luận *\u201cGreen Skyline\u201d*"], [60.8, "mình gửi *bảng giá*"], [62.1, "Cập nhật *hạ tầng mỗi ngày*"]] },
+    cap: [[77.36, "Muốn xem *căn* và *ưu đãi*"], [80.04, "bình luận *\u201cGreen Skyline\u201d*"], [81.64, "mình gửi *bảng giá*"], [82.6, "Cập nhật *hạ tầng mỗi ngày*"]] },
 ];
 
 // thẻ ghim: [điểm, chữ, màu, từ giây, đến giây]
-const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string }[] = [
-  { at: R.at(R.total * 0.52), t: "Vành đai 2,5", c: CYAN, a: 3.1, b: 6.2 },
-  { at: R2.at(0), t: "Vành đai 2", c: GOLD, a: 18.7, b: 20.4 },
-  { at: V3.reduce((a, p) => (p[0] < a[0] ? p : a)), t: "Vành đai 3", c: ORANGE, a: 19.2, b: 20.4 },
-  { at: X.pm2, t: "Cầu Phú Mỹ 2", k: "Bắt đầu", c: CYAN, a: 22.2, b: 23.4 },
-  { at: X.ql50, t: "Quốc lộ 50", c: WHITE, a: 24.2, b: 25.4 },
-  { at: X.ql1w, t: "Quốc lộ 1", c: WHITE, a: 25.95, b: 27.3 },
-  { at: X.ql22, t: "Quốc lộ 22", c: WHITE, a: 30.3, b: 31.6 },
-  { at: X.river, t: "Sông Sài Gòn", c: CYAN, a: 32.6, b: 33.8 },
-  { at: X.ql13, t: "Quốc lộ 13", c: WHITE, a: 34.0, b: 35.4 },
-  { at: X.ql1k, t: "Quốc lộ 1K", c: WHITE, a: 37.0, b: 38.7 },
-  { at: X.ql1e, t: "Quốc lộ 1", k: "Điểm nối", c: CYAN, a: 38.4, b: 40.4 },
-  { at: X.ql1k, t: "Quốc lộ 1K", c: WHITE, a: 45.8, b: 47.6 },
-  { at: RA.at(RA.total * 0.45), t: "Phạm Văn Đồng", c: GOLD, a: 50.4, b: 52.2 },
-  { at: PT.lhdh, t: "5 phút", k: "Làng Đại học", c: GREEN, a: 54.2, b: 56.0 },
+const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string; down?: boolean }[] = [
+  { at: R.at(R.total * 0.52), t: "Vành đai 2,5", c: CYAN, a: 3.15, b: 6.30 },
+  { at: R2.at(0), t: "Vành đai 2", c: GOLD, a: 18.19, b: 19.71 },
+  { at: V3.reduce((a, p) => (p[0] < a[0] ? p : a)), t: "Vành đai 3", c: ORANGE, a: 18.64, b: 19.71 },
+  { at: X.pm2, t: "Cầu Phú Mỹ 2", k: "Bắt đầu", c: CYAN, a: 21.39, b: 22.63 },
+  { at: X.ql50, t: "Quốc lộ 50", c: WHITE, a: 23.37, b: 24.50 },
+  { at: X.ql1w, t: "Quốc lộ 1", c: WHITE, a: 24.95, b: 26.41 },
+  { at: X.ql22, t: "Quốc lộ 22", c: WHITE, a: 29.48, b: 30.97 },
+  { at: X.river, t: "Sông Sài Gòn", c: CYAN, a: 31.90, b: 33.01 },
+  { at: X.ql13, t: "Quốc lộ 13", c: WHITE, a: 33.21, b: 34.64 },
+  { at: X.ql1k, t: "Quốc lộ 1K", c: WHITE, a: 36.29, b: 37.95 },
+  { at: X.ql1e, t: "Quốc lộ 1", k: "Điểm nối", c: CYAN, a: 37.66, b: 39.62 },
+  { at: RA.at(RA.total * 0.06), t: "Phạm Văn Đồng", k: "Vào trung tâm", c: GOLD, a: 42.6, b: 45.0 },
+  { at: X.ql13, t: "Quốc lộ 13", c: WHITE, a: 48.2, b: 53.2 },
+  { at: X.ql22, t: "Quốc lộ 22", c: WHITE, a: 49.3, b: 53.2 },
+  { at: X.ql1w, t: "Quốc lộ 1", k: "Về miền Tây", c: WHITE, a: 50.5, b: 53.2 },
+  { at: PT.go, t: "GO! Dĩ An", c: "#FF8A8A", a: 63.9, b: 66.6 },
+  { at: PT.hoanmy, t: "BV Quốc tế Hoàn Mỹ", c: GOLD, a: 64.7, b: 66.6, down: true },
 ];
 const SATMASK = "linear-gradient(180deg, transparent 0px, #000 260px, #000 calc(100% - 260px), transparent 100%), linear-gradient(90deg, transparent 0px, #000 300px, #000 calc(100% - 300px), transparent 100%)";
+const SATMASK17 = "linear-gradient(180deg, transparent 0px, #000 60px, #000 calc(100% - 60px), transparent 100%), linear-gradient(90deg, transparent 0px, #000 40px, #000 calc(100% - 40px), transparent 100%)";
 const mask = (m: string) => ({ WebkitMaskImage: m, maskImage: m, WebkitMaskComposite: "source-in", maskComposite: "intersect" } as React.CSSProperties);
 
 const Defs: React.FC = () => (
@@ -309,7 +325,7 @@ const Car: React.FC<{ r: Route; d: number; sw: number; scale?: number }> = ({ r,
 };
 // ghim dự án
 const ProjectPin: React.FC<{ at: Pt; k: number; pin: number; t: number }> = ({ at, k, pin, t }) => {
-  const sub = interpolate(t, [51.8, 52.2], [0, 1], clamp) * interpolate(t, [54.0, 54.4], [1, 0], clamp);
+  const sub = 0;
   const pulse = (t * 1.2) % 1;
   return <div style={{ position: "absolute", left: at[0], top: at[1], width: 0, height: 0, transform: `scale(${pin})`, transformOrigin: "0 0", opacity: Math.min(1, k * 1.6) }}>
     <svg width={200} height={200} viewBox="-100 -100 200 200" style={{ position: "absolute", left: -100, top: -100, overflow: "visible" }}>
@@ -317,12 +333,74 @@ const ProjectPin: React.FC<{ at: Pt; k: number; pin: number; t: number }> = ({ a
       <circle r={13} fill={GREEN} opacity={0.3} /><circle r={7} fill={GREEN} stroke="#06120D" strokeWidth={2} />
       <line x1={0} y1={-9} x2={0} y2={-70 * k} stroke={GREEN} strokeWidth={2} />
     </svg>
-    <div style={{ position: "absolute", left: 0, bottom: 72, transform: `translateX(-50%) scale(${0.85 + 0.15 * k})`, transformOrigin: "50% 100%", ...GLASS, borderRadius: 16, border: `2px solid ${GREEN}`, padding: "12px 26px 14px", textAlign: "center", whiteSpace: "nowrap" }}>
+    <div style={{ position: "absolute", left: 0, bottom: 72, transform: `translateX(${t > 63 ? -100 : -50}%) scale(${0.85 + 0.15 * k})`, transformOrigin: "50% 100%", ...GLASS, borderRadius: 16, border: `2px solid ${GREEN}`, padding: "12px 26px 14px", textAlign: "center", whiteSpace: "nowrap" }}>
       <div style={{ fontFamily: F, fontWeight: 600, fontSize: 17, letterSpacing: 3, color: GREEN }}>DỰ ÁN ĐÃ XÂY XONG</div>
       <div style={{ fontFamily: F, fontWeight: 800, fontSize: 38, letterSpacing: 2, color: WHITE }}>GREEN SKYLINE</div>
       {sub > 0 && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 21, color: WHITE, marginTop: 6, opacity: sub, maxHeight: 40 * sub, overflow: "hidden" }}>Kế bên <span style={{ color: "#FF8A8A" }}>GO! Dĩ An</span> · <span style={{ color: GREEN }}>BV Hoàn Mỹ</span></div>}
     </div>
   </div>;
+};
+
+/* ---------- giấy tờ, báo chí: trang giấy thật, máy quay lia tới dòng được đọc, tô bút dạ ---------- */
+// focus [giây, x, y, bề rộng vùng nhìn] và mark [x0, y0, x1, y1, giây] tính theo tỉ lệ bề rộng trang
+type Doc = { src: string; ar: number; a: number; b: number; rot: number; cam: [number, number, number, number][]; marks: [number, number, number, number, number][]; tag: string };
+const u = (v: number) => v / 595.32;
+const DOCS: Doc[] = [
+  { src: "tt2.jpg", ar: 1700 / 1520, a: 6.35, b: 8.35, rot: -1.2, tag: "Báo Tuổi Trẻ, 17/11/2026", cam: [[6.35, 0.5, 0.5, 1.0], [8.35, 0.5, 0.4, 0.98]],
+    marks: [[0.075, 0.232, 0.915, 0.285, 6.9], [0.075, 0.292, 0.17, 0.345, 7.5]] },
+  { src: "qd1.jpg", ar: 1.4142, a: 8.2, b: 11.3, rot: 0.8, tag: "Quyết định 7308/QĐ-UBND", cam: [[8.2, 0.5, 0.42, 0.98], [9.0, 0.5, 0.3, 0.9], [9.9, 0.6, 0.25, 0.68], [11.3, 0.61, 0.25, 0.66]],
+    marks: [[u(143), u(169.5), u(480), u(185.5), 8.45], [u(315), u(188), u(429), u(204), 8.8], [u(424), u(104), u(545), u(119.5), 9.3]] },
+  { src: "qd54.jpg", ar: 1.4142, a: 11.15, b: 15.6, rot: -0.6, tag: "Quyết định 7308/QĐ-UBND, trang 54", cam: [[11.15, 0.5, 0.6, 1.0], [12.4, 0.4, 0.59, 0.62], [15.6, 0.385, 0.595, 0.55]],
+    marks: [[u(414), u(332), u(540), u(347), 11.5], [u(84), u(348.5), u(194), u(363.5), 12.0], [u(195), u(348.5), u(217), u(363.5), 12.78], [u(220), u(348.5), u(242), u(363.5), 13.36], [u(244.5), u(348.5), u(263.5), u(363.5), 14.1], [u(282), u(348.5), u(345), u(363.5), 14.74]] },
+  { src: "tt1.jpg", ar: 1700 / 1520, a: 15.45, b: 17.75, rot: 1, tag: "Báo Tuổi Trẻ, 19/11/2026", cam: [[15.45, 0.5, 0.5, 1.0], [17.75, 0.5, 0.43, 0.98]],
+    marks: [[0.075, 0.232, 0.875, 0.285, 15.9]] },
+];
+const DW = 972, DH = 880, DT = 480;
+const DocCard: React.FC<{ d: Doc; t: number; last: boolean }> = ({ d, t, last }) => {
+  if (t < d.a || t > d.b) return null;
+  const k = interpolate(t, [d.a, d.a + 0.4], [0, 1], { ...clamp, easing: ease });
+  const out = last ? interpolate(t, [d.b - 0.35, d.b], [0, 1], { ...clamp, easing: inout }) : 0;
+  const T0 = d.cam.map((c) => c[0]), g = (j: 1 | 2 | 3) => interpolate(t, T0, d.cam.map((c) => c[j]), { ...clamp, easing: inout });
+  const pw = DW / g(3), x = DW / 2 - g(1) * pw, y = DH / 2 - g(2) * pw;
+  return <div style={{ position: "absolute", left: (W - DW) / 2, top: DT, width: DW, height: DH, borderRadius: 10, overflow: "hidden", background: "#fff", boxShadow: "0 30px 80px rgba(0,0,0,0.7)",
+    opacity: 1 - out, transform: `translateY(${(1 - k) * 1300 - out * 160}px) rotate(${d.rot * (2 - k)}deg)` }}>
+    <div style={{ position: "absolute", left: x, top: y, width: pw, height: pw * d.ar }}>
+      <Img src={staticFile("cbds_vd25/doc/" + d.src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none" }} />
+      {d.marks.map((m, i) => {
+        const mk = interpolate(t, [m[4], m[4] + 0.4], [0, 1], { ...clamp, easing: inout });
+        return <div key={i} style={{ position: "absolute", left: m[0] * pw, top: m[1] * pw, width: (m[2] - m[0]) * pw * mk, height: (m[3] - m[1]) * pw, background: "#FFE14D", mixBlendMode: "multiply", borderRadius: 4 }} />;
+      })}
+    </div>
+    <div data-nosafe style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "12px 64px 14px", background: "rgba(10,16,15,0.88)", fontFamily: F, fontWeight: 600, fontSize: 24, color: WHITE }}>Nguồn: {d.tag}</div>
+  </div>;
+};
+
+/* ---------- ảnh thật dự án, tràn khung ---------- */
+type Photo = { src: string; iw: number; ih: number; a: number; b: number; fx: [number, number]; z: [number, number]; reveal?: boolean; dim?: number };
+const PHOTOS: Photo[] = [
+  { src: "q01", iw: 810, ih: 1080, a: 58.0, b: 60.35, fx: [0.5, 0.5], z: [1.14, 1.02], reveal: true },
+  { src: "q03", iw: 1280, ih: 960, a: 60.2, b: 63.85, fx: [0.72, 0.62], z: [1.02, 1.06] },
+  { src: "p23", iw: 2560, ih: 1706, a: 66.5, b: 68.15, fx: [0.62, 0.55], z: [1.02, 1.05] },
+  { src: "p25", iw: 2560, ih: 1706, a: 68.0, b: 69.0, fx: [0.5, 0.54], z: [1.06, 1.02] },
+  { src: "p28", iw: 2560, ih: 1706, a: 68.85, b: 70.7, fx: [0.5, 0.56], z: [1.02, 1.07] },
+  { src: "p07", iw: 2560, ih: 1707, a: 70.55, b: 73.15, fx: [0.42, 0.52], z: [1.02, 1.05] },
+  { src: "q06", iw: 1107, ih: 1476, a: 73.0, b: 74.55, fx: [0.5, 0.5], z: [1.02, 1.08] },
+  { src: "q02", iw: 810, ih: 1080, a: 77.2, b: 99, fx: [0.5, 0.5], z: [1.02, 1.1], dim: 0.35 },
+];
+const PhotoLayer: React.FC<{ p: Photo; t: number; next?: Photo }> = ({ p, t, next }) => {
+  if (t < p.a || t > p.b) return null;
+  const q = interpolate(t, [p.a, Math.min(p.b, p.a + 9)], [0, 1], clamp);
+  const s = Math.max(W / p.iw, H / p.ih) * (p.z[0] + (p.z[1] - p.z[0]) * q), w = p.iw * s, h = p.ih * s, fx = p.fx[0] + (p.fx[1] - p.fx[0]) * q;
+  const x = Math.max(W - w, Math.min(0, W / 2 - fx * w)), y = (H - h) / 2;
+  const chain = next && next.a < p.b;
+  const op = interpolate(t, [p.a, p.a + 0.15], [p.reveal ? 1 : 0, 1], clamp) * (chain ? 1 : interpolate(t, [p.b - 0.2, p.b], [1, 0], clamp));
+  let clip: string | undefined;
+  if (p.reveal && t < p.a + 0.8) { const [cx, cy] = camScr(PT.gs, t); clip = `circle(${interpolate(t, [p.a, p.a + 0.75], [0, 1700], { ...clamp, easing: inout })}px at ${cx}px ${cy}px)`; }
+  return <AbsoluteFill style={{ opacity: op, clipPath: clip, overflow: "hidden" }}>
+    <Img src={staticFile(`images/gslcs/${p.src}.jpg`)} style={{ position: "absolute", left: x, top: y, width: w, height: h, maxWidth: "none" }} />
+    <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.45) 22%, rgba(0,0,0,0) 36%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.55) 76%, rgba(0,0,0,0.6) 100%)` }} />
+    {p.dim && <AbsoluteFill style={{ background: `rgba(0,0,0,${p.dim})` }} />}
+  </AbsoluteFill>;
 };
 
 export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean; at?: number }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false, at }) => {
@@ -341,16 +419,18 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
 
   // vòng 2,5 vẽ một lượt ở câu mở, giữ mờ; rồi vẽ lại từng đoạn theo lời đọc
   const ghost = interpolate(t, [0.3, 3.6], [0, 1], { ...clamp, easing: inout });
-  const ghostOp = interpolate(t, [20.2, 21.6, 39.2, 40.4], [1, 0.35, 0.35, 0], clamp);
+  const ghostOp = interpolate(t, [19.54, 20.74, 38.44, 39.62], [1, 0.35, 0.35, 0], clamp);
   const d25 = trace(t);
-  const ringOn = Math.max(interpolate(t, [18.6, 19.0], [0, 1], clamp) * interpolate(t, [20.4, 21.8], [1, 0.4], clamp), 0);
-  const v2Draw = interpolate(t, [18.5, 19.3], [0, 1], { ...clamp, easing: inout });
-  const v3Draw = interpolate(t, [19.0, 19.9], [0, 1], { ...clamp, easing: inout });
-  const axDraw = interpolate(t, [49.9, 51.3], [0, 1], { ...clamp, easing: inout });
-  const carOn = t > 40.3 && t < 45.2;
-  const dWest = R.distOf(X.ql1w), dEast = R.distOf(X.ql1k);
-  const gsK = interpolate(t, [47.8, 48.8], [0, 1], { ...clamp, easing: ease });
-  const gsOn = t > 47.8;
+  const ringOn = Math.max(interpolate(t, [18.10, 18.46], [0, 1], clamp) * interpolate(t, [19.71, 20.96], [1, 0.4], clamp), 0);
+  const v2Draw = interpolate(t, [18.01, 18.73], [0, 1], { ...clamp, easing: inout });
+  const v3Draw = interpolate(t, [18.46, 19.27], [0, 1], { ...clamp, easing: inout });
+  const axDraw = interpolate(t, [42.2, 43.5], [0, 1], { ...clamp, easing: inout });
+  const swIn = interpolate(t, [47.0, 51.2], [0, 1], { ...clamp, easing: inout }), swOp = interpolate(t, [47.0, 47.3, 53.4, 54.2], [0, 1, 1, 0], clamp);
+  const eD = RV.distOf(X.ql1k), wD = RV.distOf(X.ql1w), swD = eD + (wD - eD) * swIn;
+  const gsK = interpolate(t, [56.9, 57.8], [0, 1], { ...clamp, easing: ease });
+  const gsOn = t > 56.9;
+  const full = !bare && PHOTOS.some((p) => t > p.a + 0.1 && t < p.b - 0.1);
+  const docOn = !bare && t > DOCS[0].a && t < DOCS[DOCS.length - 1].b;
 
   return (
     <AbsoluteFill style={{ background: "#05080A", overflow: "hidden" }}>
@@ -358,6 +438,7 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
         <Img src={staticFile("cbds_vd2/region.jpg")} style={{ position: "absolute", left: REG.left, top: REG.top, width: REG.w, height: REG.h, filter: "saturate(0.9) brightness(0.72)" }} />
         <Img src={staticFile("cbds_vd25/z14.jpg")} style={{ position: "absolute", left: Z14.left, top: Z14.top, width: Z14.w, height: Z14.h, maxWidth: "none", filter: "saturate(0.92) brightness(0.8)", ...mask(SATMASK) }} />
         <Img src={staticFile("cbds_vd2/sat.jpg")} style={{ position: "absolute", left: 0, top: 0, width: IW, height: IH, filter: "saturate(0.92) brightness(0.8)", ...mask(SATMASK) }} />
+        {cam.s > 1 && <Img src={staticFile("cbds_vd25/z17.jpg")} style={{ position: "absolute", left: Z17.left, top: Z17.top, width: Z17.w, height: Z17.h, maxWidth: "none", opacity: interpolate(cam.s, [1, 1.6], [0, 1], clamp), filter: "saturate(0.95) brightness(0.8)", ...mask(SATMASK17) }} />}
         <svg width={IW} height={IH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
           <Defs />
           {ZONES.map((z) => <ZoneShape key={z.key} z={z} t={t} sw={sw} />)}
@@ -372,13 +453,12 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
           {d25 > 0 && d25 < R.total && <Car r={R} d={d25} sw={sw} scale={1.4} />}
           {([["ql50", 24.2], ["ql1w", 25.95], ["ql22", 30.3], ["ql13", 34.0], ["ql1k", 37.0], ["ql1e", 38.6]] as const).map(([q, a]) =>
             t > a && <g key={q}>{t < a + 1.6 && <Pin at={X[q]} sw={sw} lf={Math.round((t - a) * FPS)} color={WHITE} />}<circle cx={X[q][0]} cy={X[q][1]} r={5 * sw} fill="#fff" stroke="#071016" strokeWidth={1.6 * sw} /></g>)}
-          {carOn && <g opacity={interpolate(t, [40.3, 40.7, 44.8, 45.2], [0, 1, 1, 0], clamp)}>{[0, 0.16, 0.32].map((q) => {
-            const u = interpolate(t, [40.4 + q * 2, 44.6 + q * 1.5], [0, 1], { ...clamp, easing: inout });
-            return <Car key={q} r={R} d={dWest + (dEast - dWest) * u} sw={sw} scale={1.4} />;
-          })}</g>}
-          {t > 58.6 && [0.05, 0.38, 0.72].map((q, i) => {
-            const d = (q * R.total + (t - 58.6) * 700) % R.total;
-            return <g key={i} opacity={interpolate(t, [58.6, 59.2], [0, 1], clamp)}><Car r={R} d={d} sw={sw} scale={1.4} /></g>;
+          {swOp > 0 && <g opacity={swOp}><RouteLine d={RV.path(eD, swD)} sw={sw} color={GREEN} w={2.3} />
+            {[0, 420, 840].map((q) => swD - eD > q && <Car key={q} r={RV} d={swD - q} sw={sw} scale={1.4} />)}</g>}
+          {t > 43.0 && t < 58.2 && !(t > 46 && t < 53.4) && [0, 0.33, 0.66].map((q) => <Car key={"x" + q} r={RAV} d={(q * RAV.total + (t - 43) * 330) % RAV.total} sw={sw} scale={1.1} />)}
+          {t > 74 && [0.05, 0.38, 0.72].map((q, i) => {
+            const d = (q * R.total + (t - 74) * 700) % R.total;
+            return <g key={i} opacity={interpolate(t, [74, 74.4], [0, 1], clamp)}><Car r={R} d={d} sw={sw} scale={1.4} /></g>;
           })}
         </svg>
         {!bare && <>
@@ -424,7 +504,7 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
             const [sx, sy] = camScr(L.at, L.a + 0.4);
             const wpx = lblW(L.t, L.k), hpx = L.k ? 84 : 62, lpx = 58;
             const right = sx + wpx < SAFE.r - 8 ? true : sx - wpx > SAFE.l + 8 ? false : sx < W / 2;
-            const upward = sy - lpx - hpx > 620;
+            const upward = !L.down && sy - lpx - hpx > 620;
             const cx = L.at[0] * cam.s + tx, cy = L.at[1] * cam.s + ty, sc = pin * cam.s, cw = wpx * sc, chh = hpx * sc, cl = lpx * sc;
             const bx = right ? cx + cw / 2 : cx - cw / 2, by = upward ? cy - cl - chh / 2 : cy + cl + chh / 2;
             const fa = a * inSafe(bx, by + chh / 2, cw / 2 + 6, chh);
@@ -434,13 +514,18 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
         </>}
       </div>
 
+      {!bare && PHOTOS.map((p, i) => <PhotoLayer key={p.src} p={p} t={t} next={PHOTOS[i + 1]} />)}
+      {docOn && <AbsoluteFill style={{ background: "#05080A", opacity: 0.55 * interpolate(t, [DOCS[0].a, DOCS[0].a + 0.4, 17.4, 17.75], [0, 1, 1, 0], clamp) }} />}
+      {docOn && DOCS.map((d, i) => <DocCard key={d.src} d={d} t={t} last={i === DOCS.length - 1} />)}
+
       {!bare && <>
         <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 28%, rgba(0,0,0,0) 45%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.05) 62%, rgba(0,0,0,0.14) 69%, rgba(0,0,0,0.26) 77%, rgba(0,0,0,0.38) 86%, rgba(0,0,0,0.48) 100%)" }} />
 
-        <div style={{ position: "absolute", left: 108, top: 170, width: 864, display: "flex", flexWrap: "wrap", columnGap: 20, rowGap: 6, fontFamily: F, fontWeight: 700, fontSize: 24, color: WHITE, textShadow: shadow }}>
+        {full && <div style={{ position: "absolute", left: 108, top: 170, fontFamily: F, fontWeight: 600, fontSize: 24, color: WHITE, textShadow: shadow }}>Ảnh thực tế dự án Green Skyline</div>}
+        {!full && <div style={{ position: "absolute", left: 108, top: 170, width: 864, display: "flex", flexWrap: "wrap", columnGap: 20, rowGap: 6, fontFamily: F, fontWeight: 700, fontSize: 24, color: WHITE, textShadow: shadow }}>
           {([[CYAN, "Vành đai 2,5"], [GOLD, "Vành đai 2"], [ORANGE, "Vành đai 3"]] as const).map(([c, n]) => <span key={n}><span style={{ display: "inline-block", width: 32, height: 8, background: c, verticalAlign: "middle", marginRight: 9 }} />{n}</span>)}
           <span><span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 7, background: GREEN, verticalAlign: "middle", marginRight: 9 }} />Green Skyline</span>
-        </div>
+        </div>}
 
         {beat.head && (() => {
           const a = bi === 0 ? 1 : prog(lf, 0, 8);
@@ -448,7 +533,7 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
           return (
             <div style={{ position: "absolute", left: 108, top: 230, width: 864, opacity: a, transform: `translateY(${(1 - a) * 30}px)`, textShadow: shadow }}>
               <div style={{ fontFamily: F, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: GOLD }}>{beat.head.kicker}</div>
-              <div style={{ fontFamily: F, fontWeight: 800, fontSize: cta ? 92 : 100, lineHeight: 1.08, letterSpacing: -2, color: WHITE, whiteSpace: "nowrap", marginTop: 10 }}>{beat.head.h1}</div>
+              <div style={{ fontFamily: F, fontWeight: 800, fontSize: cta || beat.k === "gsl" ? 92 : 100, lineHeight: 1.08, letterSpacing: -2, color: WHITE, whiteSpace: "nowrap", marginTop: 10 }}>{beat.head.h1}</div>
               <div style={{ fontFamily: F, fontWeight: 800, fontSize: cta ? 84 : 58, lineHeight: 1.12, letterSpacing: -1, color: cta ? GREEN : GOLD, whiteSpace: "nowrap" }}>{beat.head.h2}</div>
             </div>
           );
@@ -497,7 +582,7 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
             <div style={{ fontFamily: F, fontWeight: 800, fontSize: 42, color: DARK, background: GOLD, borderRadius: 60, padding: "16px 36px" }}>Theo dõi @chuyen..bds</div>
           </div>
         )}
-        {beat.k !== "cta" && <div style={{ position: "absolute", left: 108, top: 1712, width: 864, textAlign: "center", fontFamily: F, fontWeight: 600, fontSize: 22, color: "rgba(255,255,255,0.8)", textShadow: shadow }}>Hướng tuyến theo sơ đồ định hướng, có thể điều chỉnh</div>}
+        {!full && <div style={{ position: "absolute", left: 108, top: 1712, width: 864, textAlign: "center", fontFamily: F, fontWeight: 600, fontSize: 22, color: "rgba(255,255,255,0.8)", textShadow: shadow }}>Hướng tuyến theo sơ đồ định hướng, có thể điều chỉnh</div>}
       </>}
       {!noCredit && <div data-nosafe style={{ position: "absolute", left: 0, top: 1884, width: W, textAlign: "center", fontFamily: F, fontWeight: 500, fontSize: 17, color: "rgba(255,255,255,0.7)" }}>
         Nguồn: Quyết định 7308/QĐ-UBND, Sở Quy hoạch – Kiến trúc TP.HCM, Tuổi Trẻ
@@ -509,6 +594,9 @@ export const CBDSVd25: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
           <Audio src={staticFile(`audio/cs_cut/${i === 0 ? "hit" : b.big ? "swoosh" : b.cards ? "snap" : "tick"}.wav`)} volume={0.6} />
         </Sequence>
       ))}
+      {sfx && !bare && DOCS.map((d) => <Sequence key={d.src} from={Math.round(d.a * FPS)} durationInFrames={40}><Audio src={staticFile("audio/cs_foley/paper_slide.wav")} volume={0.7} /></Sequence>)}
+      {sfx && !bare && DOCS.flatMap((d) => d.marks).map((m) => <Sequence key={"m" + m[4]} from={Math.round(m[4] * FPS)} durationInFrames={14}><Audio src={staticFile("audio/cs_foley/pencil.wav")} volume={0.45} /></Sequence>)}
+      {sfx && !bare && PHOTOS.slice(1).map((p) => <Sequence key={"p" + p.src} from={Math.round(p.a * FPS)} durationInFrames={20}><Audio src={staticFile("audio/cs_foley/shutter.wav")} volume={0.35} /></Sequence>)}
       {sfx && !bare && LABELS.map((L, i) => (
         <Sequence key={"l" + i} from={Math.max(0, Math.round(L.a * FPS))} durationInFrames={20}>
           <Audio src={staticFile("audio/cs_cut/tick.wav")} volume={0.35} />
