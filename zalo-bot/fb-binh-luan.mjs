@@ -146,14 +146,14 @@ async function gomBinhLuanCu() {
   return { cho, daThay, loi };
 }
 
-// Trả lời một bình luận: "xong" (đã trả lời / bỏ qua), "loi" (để lượt sau thử lại).
+// Trả lời một bình luận: "xong" (đã trả lời / bỏ qua), "loi" (đăng không được), "ai_loi" (AI bận / hết lượt miễn phí, để lượt sau thử lại).
 async function xuLy(s, { bai, bl, cu = false }, baoZalo) {
   const chuoi = chuoiCua(bl);
   const dau = `tra:${chuoi}:${bl.from?.id}`;
   // Đã trả lời người này trong cùng chuỗi bao nhiêu lần (tránh đối đáp qua lại mãi).
   if (Object.values(s.daXem).filter((v) => v === dau).length >= 2) { s.daXem[bl.id] = 1; return "xong"; }
   let kq;
-  try { kq = await viet({ bai, bl }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); return "loi"; }
+  try { kq = await viet({ bai, bl }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); return "ai_loi"; }
   const tra = !!(kq.tra_loi && kq.noi_dung);
   if (tra) {
     try { await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST"); }
@@ -211,8 +211,9 @@ export async function quet({ baoZalo = null } = {}) {
   if (s.choBu?.length && gio >= 8 && gio < 21 && s.demBu < BU_MOI_NGAY && s.dem < TOI_DA_NGAY) {
     const muc = s.choBu[0];
     const kq = await xuLy(s, { ...muc, cu: true }, baoZalo);
-    s.choBu.shift();
-    // Lỗi (AI bận, bình luận đã bị xoá...) thì đẩy xuống cuối, quá 3 lần thì bỏ.
+    // AI bận / hết lượt miễn phí: giữ nguyên hàng đợi, có lượt lại thì làm tiếp.
+    if (kq !== "ai_loi") s.choBu.shift();
+    // Đăng lỗi (bình luận đã bị xoá...) thì đẩy xuống cuối, quá 3 lần thì bỏ.
     if (kq === "loi" && (muc.lan = (muc.lan || 0) + 1) < 3) s.choBu.push(muc);
     if (!s.choBu.length) log("FB: đã trả lời bù xong bình luận cũ.");
   }
