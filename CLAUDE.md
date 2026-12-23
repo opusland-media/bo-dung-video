@@ -15,6 +15,7 @@ Bộ dựng video, thumbnail, ảnh giá, bảng tính bằng Remotion (React). 
 - Video bản đồ: dùng bộ hiệu ứng đã duyệt trong `docs/hieu-ung-video-ban-do.md`. Nói tới phường/quận/thành phố/tỉnh/nước nào thì **khoanh vùng** nơi đó trên bản đồ. Muốn thêm hiệu ứng mới cho xịn hơn thì **hỏi anh Hoàng trước**.
 
 ## Cách làm việc
+- **Đầu phiên**: đọc bản bàn giao mới nhất `docs/handoff-*.md` (việc đang dở, việc chờ duyệt). Video bản đồ tin hạ tầng: dùng skill `video-ban-do-ha-tang`. Cuối phiên: cập nhật bản bàn giao.
 - Cài lần đầu: `npm ci`. Cần `ffmpeg`.
 - Xem thử: `npx remotion still src/index.ts <Composition> outputs/x.png --scale=1`
 - Xuất video: `npx remotion render src/index.ts <Composition> outputs/x.mp4` (1080p; 4K thêm `--scale=2`, chỉ khi người dùng cần).
