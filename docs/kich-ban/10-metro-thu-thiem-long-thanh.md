@@ -28,3 +28,11 @@ Lời đọc: `10-metro-thu-thiem-long-thanh.loi-doc.txt`. Mốc từng nhịp: 
 ## Ghi chú giọng đọc
 **Phải làm lại bằng `gemini-3.8-flash-tts`** (góp ý 23/12: giọng không thống nhất với các video trước). Bản hiện tại:
 Hết lượt `gemini-3.8-flash-tts` trong ngày nên dùng `gemini-3.8-flash-lite-tts`, cùng giọng Orus (cao độ 162 Hz, bằng giọng mẫu). Bản gốc đọc chậm hơn: đã rút khoảng lặng dài và tăng nhịp 1,07 lần, không lọc/EQ.
+
+## Bản 2 (làm ngày 24/12, theo góp ý của người dùng 23/12)
+Góp ý: giọng không thống nhất; tĩnh nhiều; không quay nghiêng bản đồ kiểu 3D; toàn quay xa nhìn chán.
+- **Giọng:** `gemini-3.8-flash-tts`, không chỉnh nhịp, khớp lại mốc theo giọng mới.
+- **Máy quay nghiêng 3D** (hiệu ứng đã duyệt, mẫu `CBDSBoiThuongTDM.tsx` dòng 794): mở đầu nghiêng bay dọc tuyến; đoạn tàu chạy nghiêng khoảng 50–60°, xoay nhẹ theo hướng tàu. Nhãn, thẻ chữ để ngoài lớp nghiêng, chiếu toạ độ ra màn hình cho chữ luôn đứng thẳng.
+- **Quay gần:** bám sát tàu ở Thủ Thiêm, Phú Hữu, qua sông cạnh cầu Nhơn Trạch, đường 25B, cửa hầm, nhà ga sân bay. Tải Mapbox z16–z17 dọc tuyến; toàn cảnh chỉ dùng 2–3 lần, mỗi lần dưới 3 giây.
+- **Khối nổi 3D:** đường ray trên cao có trụ và bóng đổ, ga là cột sáng dựng đứng, đoạn ngầm chìm xuống.
+- **Bỏ đoạn tĩnh:** từ giây 35 đến 72 hiện gần như một khung toàn cảnh. Đổi: ga bật sáng khi máy lướt dọc tuyến; hai nút thắt có máy quay lượn quanh Thủ Thiêm và ranh giới trên sông; đoạn sân bay hạ thấp vào nhà ga. Không để hình đứng quá 2 giây.
