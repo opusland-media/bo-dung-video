@@ -1,0 +1,29 @@
+# Kịch bản 10: Metro Thủ Thiêm – Long Thành, sao chưa khởi công?
+
+Trạng thái: đã dựng 23/12/2026 (`CBDSMetroTTLT`), **chờ anh Hoàng duyệt, chưa đăng**. Dài 84 giây.
+Lời đọc: `10-metro-thu-thiem-long-thanh.loi-doc.txt`. Mốc từng nhịp: `src/compositions/CBDSMetroTTLTTiming.ts`.
+
+| Nhịp | Nội dung | Hình |
+|---|---|---|
+| hook | Hơn 46 km, 18 ga, Thủ Thiêm ra thẳng sân bay Long Thành | Tuyến tự vẽ, khoanh sân bay |
+| lich | Từng đặt mục tiêu khởi công trước 30/6, tới giờ vẫn chưa | Tờ lịch 30/6/2026, đóng dấu "Chưa khởi công" |
+| visao | Vì sao, và chạy qua đâu? | Lao từ toàn cảnh xuống Thủ Thiêm |
+| thuthiem, binhtrung, phuhuu | Gặp metro số 2; trên cao qua Bình Trưng; Phú Hữu gặp metro số 6 đi Tân Sơn Nhất | Tàu chạy, metro số 2 và số 6 tự vẽ, khoanh phường, sân bay |
+| re, vd3 | Qua Long Trường, rẽ nam, bám Vành đai 3, vượt sông Đồng Nai cạnh cầu Nhơn Trạch | Tàu qua sông, vẽ Vành đai 3 |
+| dongnai, sanbay, depot | Giữa đường 25B, Nhơn Trạch, vượt QL51, xuống ngầm vào ga trong sân bay, depot Cẩm Đường | Tuyến đổi màu xanh ở đoạn ngầm |
+| ga, von | 18 ga, giai đoạn 1 làm 14 ga; khoảng 134.000 tỷ, chưa gồm giải phóng mặt bằng | Ga bật sáng từng điểm |
+| vuong, quydat | Nút thắt 1: quỹ đất trả cho nhà đầu tư chưa chốt | Bài Dân trí tô bút dạ, sơ đồ hợp đồng BT |
+| hai, haidp, coche | Nút thắt 2: qua hai địa phương (hơn 11 km và hơn 35 km), cơ chế chưa thống nhất | Tuyến chia hai màu theo ranh, bài Dân trí |
+| muctieu | Khởi công quý I/2027, hoàn thành 2030 | Trục thời gian |
+| lui, duongbo | Bộ Xây dựng đề xuất lùi khai thác sân bay sang 10/2027; mấy năm đầu đi đường bộ | Bài Thanh Niên, xe chạy cao tốc |
+| dem, chon, cta | Khi có metro, lên tàu tới thẳng nhà ga; bạn chọn metro hay xe? | Bản đồ đêm sáng đèn, tàu và máy bay |
+
+## Nguồn
+- Dân trí 23/12/2026 (Ngọc Tân): số km, số ga, vốn, PPP/BT, hai nút thắt, mục tiêu quý I/2027 và 2030, mục tiêu cũ trước 30/6. https://dantri.com.vn/thoi-su/metro-thu-thiem-long-thanh-cham-khoi-cong-vi-chua-chot-duoc-quy-dat-bt-20261223121326467.htm
+- Thanh Niên 5/6/2026: hướng tuyến (Bình Trưng, Long Trường, song song Vành đai 3, trái cầu Nhơn Trạch, giữa đường 25B, vượt QL51, ngầm khi tới ranh sân bay), 14 ga giai đoạn 1.
+- Thanh Niên 21/12/2026: Bộ Xây dựng báo cáo Chính phủ lùi khai thác sân bay Long Thành sang tháng 10/2027. **Mới là đề xuất**, Chính phủ chưa quyết.
+- Tuyến, vị trí ga, ranh phường: OpenStreetMap (đang quy hoạch), đối chiếu bản đồ Dân trí. Đo trên bản đồ: ranh TP.HCM – Đồng Nai ở km 11,8 (báo ghi hơn 11 km), cả tuyến 45,7 km (báo ghi hơn 46 km).
+- Trên hình chỉ chấm 13/14 ga giai đoạn 1: chưa tìm được vị trí chắc chắn của ga Long Thành 2.
+
+## Ghi chú giọng đọc
+Hết lượt `gemini-3.8-flash-tts` trong ngày nên dùng `gemini-3.8-flash-lite-tts`, cùng giọng Orus (cao độ 162 Hz, bằng giọng mẫu). Bản gốc đọc chậm hơn: đã rút khoảng lặng dài và tăng nhịp 1,07 lần, không lọc/EQ.
