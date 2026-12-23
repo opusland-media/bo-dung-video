@@ -26,4 +26,5 @@ Lời đọc: `10-metro-thu-thiem-long-thanh.loi-doc.txt`. Mốc từng nhịp: 
 - Trên hình chỉ chấm 13/14 ga giai đoạn 1: chưa tìm được vị trí chắc chắn của ga Long Thành 2.
 
 ## Ghi chú giọng đọc
+**Phải làm lại bằng `gemini-3.8-flash-tts`** (góp ý 23/12: giọng không thống nhất với các video trước). Bản hiện tại:
 Hết lượt `gemini-3.8-flash-tts` trong ngày nên dùng `gemini-3.8-flash-lite-tts`, cùng giọng Orus (cao độ 162 Hz, bằng giọng mẫu). Bản gốc đọc chậm hơn: đã rút khoảng lặng dài và tăng nhịp 1,07 lần, không lọc/EQ.
