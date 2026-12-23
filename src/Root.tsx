@@ -37,6 +37,7 @@ import { GSLChinhSach, CSPOL_FRAMES } from "./compositions/GSLChinhSach";
 import { GSLBangTinhCan, BT_W, BT_H } from "./compositions/GSLBangTinhCan";
 import { GSLBangTinhNgang, BTN_W, BTN_H } from "./compositions/GSLBangTinhNgang";
 import { GSLBangTinhVay, BTV_W, BTV_H } from "./compositions/GSLBangTinhVay";
+import { BanDoFXDemo, BDFX_FRAMES } from "./compositions/BanDoFXDemo";
 import { TitleFXDemo, TFX_FRAMES } from "./compositions/TitleFXDemo";
 import { KineticOpenDemo, KOD_FRAMES } from "./compositions/KineticOpenDemo";
 import { GSLThumbMatBang } from "./compositions/GSLThumbMatBang";
@@ -321,6 +322,7 @@ export const Root: React.FC = () => {
       <Composition id="GSLBangTinhNgang3PN" component={GSLBangTinhNgang} durationInFrames={1} fps={30} width={BTN_W} height={BTN_H} defaultProps={{ unit: "3pn" }} />
       <Composition id="GSLBangTinhNgangT3A1208" component={GSLBangTinhNgang} durationInFrames={1} fps={30} width={BTN_W} height={BTN_H} defaultProps={{ unit: "3pn-t3a" }} />
       <Composition id="GSLBangTinhNgangT11704" component={GSLBangTinhNgang} durationInFrames={1} fps={30} width={BTN_W} height={BTN_H} defaultProps={{ unit: "2pnp-t1" }} />
+      <Composition id="BanDoFXDemo" component={BanDoFXDemo} durationInFrames={BDFX_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TitleFXDemo" component={TitleFXDemo} durationInFrames={TFX_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="KineticOpenDemo" component={KineticOpenDemo} durationInFrames={KOD_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GSLThumbChinhSach" component={GSLThumbChinhSach} durationInFrames={1} fps={30} width={1080} height={1920} />

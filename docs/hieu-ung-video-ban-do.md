@@ -54,3 +54,15 @@ Lời đọc nhắc tới **phường, xã, quận, huyện, thành phố, tỉn
 - Vùng đã khoanh **giữ nguyên** tới hết video (không làm mờ); khi được nhắc lại thì sáng lên. Khi không nhắc, có thẻ tên nhỏ ở tâm vùng.
 - Hình phải chạy **khớp từng chữ giọng đọc** (lấy mốc từ words.json của Whisper): nói tới đâu khoanh/hiện thẻ tới đó.
 - Video sân bay: có máy bay cất/hạ cánh trên đường băng (có bóng đổ).
+
+## 4 hiệu ứng mới (anh Hoàng duyệt 23/12/2026, học cách kể từ kênh Team Rùa Review)
+Mã: `src/components/BanDoFX.tsx`. Xem thử: composition `BanDoFXDemo` (22 giây, lấy khu sân bay Long Thành làm ví dụ). Dùng khi hợp nội dung, không nhồi cả bốn vào một video.
+1. **Đặt chồng diện tích** (`ChongDienTich`): nhấc nguyên một vùng (cắt từ ảnh vệ tinh theo ranh) đặt lên vùng khác, chạm xuống thì có vòng lan. Dùng khi nói "rộng gấp mấy lần".
+   - Bắt buộc tính `tyLe` bằng `tyLeThat()` (bản đồ web phóng to theo vĩ độ, đặt bừa là sai diện tích). Số lần tính bằng `dienTichHa()` hoặc theo tài liệu, luôn kèm "khoảng".
+   - Ranh OpenStreetMap có thể khác diện tích quy hoạch: ranh sân bay Long Thành trên OSM chỉ khoảng 2.800 ha (khu đang xây), không phải 5.000 ha. Trên hình phải nói rõ đang so phần nào.
+2. **Ảnh vệ tinh qua các năm** (`VeTinhQuaNam` + `NhanNam`): cùng một khung đất, vệt sáng quét ngang đổi năm. Tải ảnh: `tools/anh-lich-su.py`.
+   - **Năm ghi trên hình là năm CHỤP** (`ngay-chup.json`), không phải năm phát hành: bản phát hành 2019 của khu Long Thành thật ra chụp tháng 2/2018, bản 2024 chụp 2023.
+   - Ghi nguồn "Ảnh vệ tinh: Esri, Maxar".
+3. **Con dấu, tờ lịch** (`ConDau`, `ToLich`): đóng dấu đỏ lên ảnh/giấy tờ, tờ lịch lật tới ngày cần nói. Tiếng `cs_foley/desk_thock.wav` đúng lúc dấu chạm, `cs_foley/paper_slide.wav` lúc lật lịch.
+   - Chữ trên dấu phải đúng tình trạng pháp lý (mới là chủ trương thì không đóng "ĐÃ DUYỆT"). Không vẽ giả con dấu của cơ quan nhà nước (không quốc huy, không tên cơ quan).
+4. **Bản đồ ban đêm** (`BanDoDem`): trời tối, đèn lan ra từ nơi đang nói. Tạo ảnh: `tools/ban-do-dem.py` (đèn rải theo đường thật trên OSM). Hợp với đoạn kết, nói về tương lai. Trên hình ghi "Minh họa".
