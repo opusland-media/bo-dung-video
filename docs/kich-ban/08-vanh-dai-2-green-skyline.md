@@ -4,7 +4,7 @@ Trạng thái: ĐÃ DỰNG 23/12/2026 (CBDSVd2, outputs/hang-ngay/2026-12-23/), 
 Mục đích: video tin hạ tầng giống các video báo đã làm (bản đồ vệ tinh Mapbox, khoanh vùng, thẻ ghim), phần cuối dẫn về **Green Skyline**.
 Thời lượng: khoảng 85–90 giây, khoảng 260 chữ. Video quảng cáo: chỉ nói lợi ích, không nhắc rủi ro chậm tiến độ.
 
-> Ghi chú tên gọi: TP.HCM không có tuyến tên "Vành đai 2.5" (tên này là tuyến ở Hà Nội). Báo chí TP.HCM gọi là **"đoạn 2,5 km Vành đai 2"**: đoạn Võ Nguyên Giáp – Phạm Văn Đồng (bài 2026 ghi khoảng 2,4 km, VnExpress 2023 ghi gần 2,5 km). Kịch bản dùng cách gọi này.
+> SAI ĐỀ (anh Hoàng nhắc 23/12/2026): anh muốn **Vành đai 2.5 TP.HCM**, tuyến vành đai trung gian (giữa VĐ2 và VĐ3) mới bổ sung trong Quy hoạch tổng thể TP.HCM 2025–2050, tầm nhìn 100 năm (QĐ 7308/QĐ-UBND ngày 31/10/2026 theo Znews 22/11/2026; Tuổi Trẻ 19/11/2026). Ghi chú cũ "TP.HCM không có Vành đai 2.5" là SAI. Video CBDSVd2 này nói về đoạn 2,5 km Vành đai 2, KHÔNG đăng khi anh chưa duyệt lại. Báo chí đến 23/12/2026 chưa công bố hướng tuyến VĐ2.5 (chỉ Biggee nói một phần trùng vành đai Tây Bắc số 1).
 
 | # | Thời gian | Lời đọc | Hình trên bản đồ vệ tinh |
 |---|-----------|---------|--------------------------|
