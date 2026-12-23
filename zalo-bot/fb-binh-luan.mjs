@@ -131,20 +131,21 @@ const chuoiCua = (bl) => bl.parent?.id || bl.id;
 async function gomBinhLuanCu() {
   const moc = Date.now() - BU_NGAY * 86400000;
   const cho = [], daThay = [];
-  let loi = 0;
+  let loi = 0, cuaTrang = 0, khongTen = 0;
   for (const bai of await baiGanDay(Math.max(BU_NGAY, SO_NGAY_BAI), 20)) {
     let ds;
     try { ds = await binhLuan(bai.id, 20); } catch (e) { loi++; log("FB: không đọc được bình luận", bai.id, e.message); continue; }
     const trangTra = ds.filter((x) => x.from?.id === PAGE);
     for (const bl of ds) {
       daThay.push(bl.id);
+      if (bl.from?.id === PAGE) cuaTrang++; else if (!bl.from) khongTen++;
       if (bl.from?.id === PAGE || !bl.message?.trim() || luc(bl) < moc) continue;
       if (trangTra.some((x) => chuoiCua(x) === chuoiCua(bl) && luc(x) >= luc(bl))) continue;
       cho.push({ bai: { id: bai.id, message: String(bai.message || "").slice(0, 1500) }, bl });
     }
   }
   cho.sort((a, b) => luc(b.bl) - luc(a.bl));
-  return { cho, daThay, loi };
+  return { cho, daThay, loi, cuaTrang, khongTen };
 }
 
 // Trả lời một bình luận: "xong" (đã trả lời / bỏ qua), "loi" (đăng không được), "ai_loi" (AI bận / hết lượt miễn phí, để lượt sau thử lại).
@@ -157,7 +158,8 @@ async function xuLy(s, { bai, bl, cu = false }, baoZalo) {
   try { kq = await viet({ bai, bl }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); return "ai_loi"; }
   const tra = !!(kq.tra_loi && kq.noi_dung);
   if (tra) {
-    try { await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST"); }
+    // Ghi luôn mã câu vừa đăng: Facebook có khi không gửi kèm tên người viết, tránh bot tự trả lời chính mình.
+    try { const moi = await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST"); if (moi.id) s.daXem[moi.id] = 1; }
     catch (e) { log("FB: đăng trả lời lỗi:", e.message); return "loi"; }
     s.dem++; if (cu) s.demBu++;
     s.daXem[bl.id] = dau;
@@ -223,12 +225,12 @@ export async function quet({ baoZalo = null } = {}) {
 
 // Xem thử: AI sẽ trả lời gì cho các bình luận cũ đang chờ. Không đăng, không ghi trạng thái.
 async function xemThu() {
-  const { cho, loi } = await gomBinhLuanCu();
+  const { cho, daThay, loi, cuaTrang, khongTen } = await gomBinhLuanCu();
   const ketQua = [];
   for (const { bai, bl } of cho.slice(0, Number(process.env.FB_THU_TOI_DA || 15))) {
     try { ketQua.push({ bl: bl.message, ten: bl.from?.name, ...(await viet({ bai, bl })) }); } catch (e) { log("FB: AI lỗi:", e.message); }
   }
-  return { ketQua, tong: cho.length, loi };
+  return { ketQua, tong: cho.length, loi, dem: `Đọc được ${daThay.length} bình luận: ${cuaTrang} của trang, ${khongTen} không rõ người viết.` };
 }
 
 export function batDau(baoZalo) {
@@ -247,8 +249,8 @@ export const trangThai = () => { const s = load(); return { bat: fbBat(), khoa_r
 // Chạy tay: node --env-file=.env fb-binh-luan.mjs --thu  (xem AI sẽ trả lời gì, không đăng)
 if (process.argv[1]?.endsWith("fb-binh-luan.mjs")) {
   if (!process.argv.includes("--thu")) { console.log("Dùng: npm run fb-thu (chỉ xem thử, không đăng). Bot tự chạy phần này trong bot.mjs."); process.exit(1); }
-  const { ketQua, tong, loi } = await xemThu();
+  const { ketQua, tong, loi, dem } = await xemThu();
   for (const k of ketQua) console.log(`\n• ${k.ten || "?"}: ${k.bl}\n  → [${k.loai}${k.khach_quan_tam ? ", QUAN TÂM" : ""}] ${k.tra_loi ? k.noi_dung : "(không trả lời)"}`);
-  console.log(`\nXem thử ${ketQua.length}/${tong} bình luận cũ (${BU_NGAY} ngày) chưa được trả lời.${loi ? ` ${loi} bài không đọc được.` : ""}`);
+  console.log(`\nXem thử ${ketQua.length}/${tong} bình luận cũ (${BU_NGAY} ngày) chưa được trả lời.${loi ? ` ${loi} bài không đọc được.` : ""}\n${dem}`);
   process.exit(0);
 }
