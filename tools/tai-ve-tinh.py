@@ -3,7 +3,7 @@
 
 Dùng: python3 tools/tai-ve-tinh.py <Z> <kinh_do_tay> <kinh_do_dong> <vi_do_nam> <vi_do_bac> <thư_mục_ra> [--nguon mapbox|eox]
 
-- Mặc định nguồn Mapbox (nét, thấy từng mái nhà; anh Hoàng chọn 18/12/2026). Mã ở ~/.config/chuyenbds/mapbox_token.
+- Mặc định nguồn Mapbox (nét, thấy từng mái nhà; anh Hoàng chọn 18/12/2026). Mã ở biến MAPBOX_TOKEN hoặc ~/.config/chuyenbds/mapbox_token.
 - Lưới toạ độ giống hệt cách cũ: 256 px mỗi ô ở mức Z (toạ độ điểm ảnh = (lon+180)/360 * 2^Z * 256),
   nên các file *Data.ts tính theo origin.txt dùng lại được.
 - Ra: <thư_mục_ra>/sat.jpg và origin.txt ("x0 y0" điểm ảnh toàn cầu ở mức Z của góc trên trái).
@@ -19,7 +19,10 @@ if "--nguon" in a:
     i = a.index("--nguon"); nguon = a[i + 1]; del a[i:i + 2]
 Z = int(a[0]); LON0, LON1, LAT0, LAT1 = map(float, a[1:5]); OUT = a[5]
 N = 2 ** Z
-TOKEN = open(os.path.expanduser("~/.config/chuyenbds/mapbox_token")).read().strip() if nguon == "mapbox" else ""
+_tf = os.path.expanduser("~/.config/chuyenbds/mapbox_token")
+TOKEN = ((open(_tf).read() if os.path.exists(_tf) else os.environ.get("MAPBOX_TOKEN", "")).strip()) if nguon == "mapbox" else ""
+if nguon == "mapbox" and not TOKEN:
+    sys.exit("Thiếu khóa Mapbox: đặt biến môi trường MAPBOX_TOKEN (hoặc file ~/.config/chuyenbds/mapbox_token).")
 
 
 def xy(lon, lat):

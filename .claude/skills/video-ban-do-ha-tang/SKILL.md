@@ -14,7 +14,7 @@ Mẫu code mới nhất: `src/compositions/CBDSVd2.tsx` (+ `CBDSVd2Data.ts`, `CB
 - Số liệu chỉ lấy từ báo/tài liệu, giá kèm "khoảng/hơn"; video quảng cáo chỉ nói lợi ích. Không để SĐT.
 - Nhắc phường/quận/TP/tỉnh nào thì khoanh vùng nơi đó (viền mảnh). Thêm hiệu ứng mới phải hỏi trước.
 - Chữ trong vùng an toàn x108–972, y150–1770. Bìa chỉ làm DỌC. Dòng nguồn dưới đáy chỉ ghi tên báo.
-- Không in token/khóa ra log; YouTube chỉ dùng `~/.config/chuyenbds/yt_minhhoang.json`.
+- Không in token/khóa ra log; YouTube chỉ dùng `~/.config/chuyenbds/yt_minhhoang.json` hoặc biến `YT_MINHHOANG_REFRESH_TOKEN` (không dùng `YT_REFRESH_TOKEN`). Mapbox: biến `MAPBOX_TOKEN`.
 
 ## Các bước
 1. **Kịch bản** `docs/kich-ban/NN-ten.md` (bảng nhịp + lời đọc liền mạch, số viết thành chữ, nguồn) + `NN-ten.loi-doc.txt`.
@@ -26,6 +26,6 @@ Mẫu code mới nhất: `src/compositions/CBDSVd2.tsx` (+ `CBDSVd2Data.ts`, `CB
 7. **Kiểm tra**: vùng an toàn `npx remotion render ... --props='{"safeCheck":true,"sfx":false}' --scale=0.25 --every-nth-frame=5 --muted --log=verbose | grep SAFE_FAIL` (phải 0). Xuất `--concurrency=1`, nén `ffmpeg -crf 24 -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart`, kiểm tra chớp nháy bằng signalstats YAVG (không có cặp nhảy >3 đổi dấu).
 8. **Bìa dọc**: chép `CBDSThumbVd2.tsx` (nền = khung video `bare`), xuất PNG + JPG (`ffmpeg -q:v 3`).
 9. **Gói đăng** `outputs/hang-ngay/<ngày>/`: video, `bia_doc_tiktok_facebook.png`, `bia_doc_youtube_shorts.jpg`, `noi_dung_dang_bai.txt` (TikTok/FB/YouTube), `ket-qua.json`. Drive: `bash tools/gui-drive.sh <files> | sed "s/${DRIVE_HOP_KEY}/***/g"`.
-10. **Báo Zalo** (lịch 9h30): POST `http://103.98.152.62/thong-bao`, header `x-token` đọc từ `~/.config/chuyenbds/notify_token`, JSON `{text, imageBase64}`; ghi `da_bao_zalo` vào ket-qua.json.
+10. **Báo Zalo** (làm ngay khi video xong, không còn lịch 9h30): POST `http://103.98.152.62/thong-bao`, header `x-token` đọc từ biến `ZALO_NOTIFY_TOKEN` (hoặc file `~/.config/chuyenbds/notify_token`), JSON `{text, imageBase64}`; ghi `da_bao_zalo` vào ket-qua.json.
 11. **Đăng (chỉ khi duyệt)**: `python3 tools/dang-facebook.py outputs/hang-ngay/<ngày>` và `python3 tools/dang-youtube.py outputs/hang-ngay/<ngày>`. Trước khi chạy lại vì lỗi, kiểm tra kênh đã có video chưa (tránh trùng). Ghi link vào ket-qua.json + bảng chủ đề trong `docs/video-hang-ngay.md`, commit.
 12. Commit code + `public/<thu-muc>` (không commit `outputs/`, `inbox/`). Cuối phiên cập nhật `docs/handoff-<ngày>.md`.
