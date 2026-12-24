@@ -24,7 +24,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 11 | Bình Dương về chung TP.HCM: thay đổi gì cho người mua nhà | |
 | 12 | Cảng và logistics Bình Dương – Cái Mép | |
 | 13 | Vành đai 2,5 TP.HCM chạy qua những đâu → Green Skyline (kịch bản 09) | đã đăng 23/12/2026: FB facebook.com/154488524414527/videos/1868080834431378, YouTube youtube.com/shorts/UWiYiWdnJnI |
-| 14 | Vành đai 3: 17 km trên cao dự kiến thông xe 26/12 (kịch bản 11, Tuổi Trẻ và Kiến Thức 23/12/2026) | Lời đọc ĐÃ DUYỆT 24/12/2026, chưa dựng (tạm dừng theo lời anh Hoàng) |
+| 14 | Vành đai 3: 17 km trên cao dự kiến thông xe 26/12 (kịch bản 11, Tuổi Trẻ và Kiến Thức 23/12/2026) | Lời đọc ĐÃ DUYỆT 24/12/2026, video đã dựng, CHỜ DUYỆT VIDEO |
 
 Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự làm chủ đề chưa duyệt.
 

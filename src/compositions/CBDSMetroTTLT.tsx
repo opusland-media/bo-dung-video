@@ -22,14 +22,14 @@ const SAFE = { l: 108, r: 972, t: 150, b: 1770 };
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.25, 0.7, 0.25, 1);
 const inout = Easing.bezier(0.45, 0, 0.55, 1);
-const prog = (f: number, a: number, d: number) => interpolate(f, [a, a + d], [0, 1], { ...clamp, easing: ease });
-const win = (t: number, a: number, b: number, k = 0.5) => { k = Math.min(k, (b - a) / 2.05); return interpolate(t, [a, a + k, b - k, b], [0, 1, 1, 0], clamp); };
+export const prog = (f: number, a: number, d: number) => interpolate(f, [a, a + d], [0, 1], { ...clamp, easing: ease });
+export const win = (t: number, a: number, b: number, k = 0.5) => { k = Math.min(k, (b - a) / 2.05); return interpolate(t, [a, a + k, b - k, b], [0, 1, 1, 0], clamp); };
 
-type Pt = [number, number];
-const P = (L: readonly (readonly number[])[]) => L as unknown as Pt[];
+export type Pt = [number, number];
+export const P = (L: readonly (readonly number[])[]) => L as unknown as Pt[];
 
 /* ---------- hình học tuyến ---------- */
-const mkRoute = (PTS: Pt[]) => {
+export const mkRoute = (PTS: Pt[]) => {
   const cum: number[] = [0];
   for (let i = 1; i < PTS.length; i++) cum.push(cum[i - 1] + Math.hypot(PTS[i][0] - PTS[i - 1][0], PTS[i][1] - PTS[i - 1][1]));
   const total = cum[cum.length - 1];
@@ -61,16 +61,16 @@ const mkRoute = (PTS: Pt[]) => {
   return { cum, total, at, distOf, path, angle };
 };
 type Route = ReturnType<typeof mkRoute>;
-const centroid = (L: Pt[]): Pt => { let x = 0, y = 0; L.forEach((p) => { x += p[0]; y += p[1]; }); return [x / L.length, y / L.length]; };
+export const centroid = (L: Pt[]): Pt => { let x = 0, y = 0; L.forEach((p) => { x += p[0]; y += p[1]; }); return [x / L.length, y / L.length]; };
 /* ---------- khoanh vùng: viền vẽ dần + sáng khi được nhắc; đã khoanh thì GIỮ NGUYÊN ---------- */
-type Win = { a: number; b: number; name?: string; sub?: string };
-type Zone = { key: string; ring: Pt[]; color: string; short: string; wins: Win[] };
+export type Win = { a: number; b: number; name?: string; sub?: string };
+export type Zone = { key: string; ring: Pt[]; color: string; short: string; wins: Win[] };
 const zoneActive = (z: Zone, t: number) => Math.max(0, ...z.wins.map((w) => win(t, w.a, w.b, 0.5)));
 
 /* ---------- thẻ ghim trên bản đồ ---------- */
-const GLASS = { background: MAU.bac.the, border: `2px solid ${MAU.bac.vien}`, boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
-const lblW = (title: string, kicker?: string) => Math.max(title.length * 16.5, (kicker ?? "").length * 12.5) + 44;
-const Callout: React.FC<{ at: Pt; title: string; kicker?: string; color: string; a: number; k: number; right: boolean; upward: boolean; pin: number }> = ({ at, title, kicker, color, a, k, right, upward, pin }) => {
+export const GLASS = { background: MAU.bac.the, border: `2px solid ${MAU.bac.vien}`, boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
+export const lblW = (title: string, kicker?: string) => Math.max(title.length * 16.5, (kicker ?? "").length * 12.5) + 44;
+export const Callout: React.FC<{ at: Pt; title: string; kicker?: string; color: string; a: number; k: number; right: boolean; upward: boolean; pin: number }> = ({ at, title, kicker, color, a, k, right, upward, pin }) => {
   const lead = 58;
   const grow = Math.min(1, k * 2.2);
   const ck = interpolate(k, [0.4, 1], [0, 1], clamp);
@@ -90,10 +90,10 @@ const Callout: React.FC<{ at: Pt; title: string; kicker?: string; color: string;
     </div>
   </div>;
 };
-const inSafe = (sx: number, sy: number, hw: number, h: number) => Math.max(0, Math.min(1,
+export const inSafe = (sx: number, sy: number, hw: number, h: number) => Math.max(0, Math.min(1,
   (sx - hw - SAFE.l) / 24, (SAFE.r - sx - hw) / 24, (sy - h - 470) / 24, (1425 - sy) / 24));
 
-const useSafeCheck = (on: boolean, f: number) => {
+export const useSafeCheck = (on: boolean, f: number) => {
   React.useEffect(() => {
     if (!on) return;
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -118,11 +118,11 @@ const useSafeCheck = (on: boolean, f: number) => {
 const Rich: React.FC<{ t: string; hi?: string }> = ({ t, hi = GOLD }) => (
   <>{t.split("*").map((p, i) => (i % 2 ? <span key={i} style={{ color: hi, whiteSpace: p.length <= 22 ? "nowrap" : undefined }}>{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>))}</>
 );
-const shadow = "0 0 3px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.6), 0 2px 24px rgba(0,0,0,.55)";
+export const shadow = "0 0 3px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.6), 0 2px 24px rgba(0,0,0,.55)";
 
 /* ---------- nhịp thời gian: toàn bộ mốc trong file tính theo giọng bản 1 ("giờ gốc"); moc đổi sang giọng thật ---------- */
 const MOC_GIONG = TTLT_TIMING.moc as unknown as [number, number][];
-const don = (M: number[][], v: number, a: 0 | 1) => { // nội suy bậc ba đơn điệu cho máy quay không giật khi đổi giọng
+export const don = (M: number[][], v: number, a: 0 | 1) => { // nội suy bậc ba đơn điệu cho máy quay không giật khi đổi giọng
   const n = M.length, X = M.map((m) => m[a]), Y = M.map((m) => m[1 - a]);
   if (v <= X[0]) return Y[0] + v - X[0]; if (v >= X[n - 1]) return Y[n - 1] + v - X[n - 1];
   const dl = (j: number) => (Y[j + 1] - Y[j]) / (X[j + 1] - X[j]), m = (j: number) => { if (j === 0) return dl(0); if (j === n - 1) return dl(n - 2); const p = dl(j - 1), q = dl(j); return p * q <= 0 ? 0 : (2 * p * q) / (p + q); };
@@ -132,7 +132,7 @@ const don = (M: number[][], v: number, a: 0 | 1) => { // nội suy bậc ba đơ
 };
 const gocTu = (that: number) => don(MOC_GIONG, that, 1);
 const thatTu = (g: number) => { let lo = 0, hi = TTLT_TIMING.total + 2; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (gocTu(m) < g) lo = m; else hi = m; } return Math.max(0, (lo + hi) / 2); };
-const herm = (K: number[][], t: number) => {
+export const herm = (K: number[][], t: number) => {
   const n = K.length; if (t <= K[0][0]) return K[0].slice(1); if (t >= K[n - 1][0]) return K[n - 1].slice(1);
   let i = 0; while (K[i + 1][0] < t) i++;
   const k0 = K[Math.max(0, i - 1)], k1 = K[i], k2 = K[i + 1], k3 = K[Math.min(n - 1, i + 2)], h = k2[0] - k1[0], u = (t - k1[0]) / h;
@@ -145,7 +145,7 @@ export const CBDS_TTLT_FRAMES = Math.round((TTLT_TIMING.total + 1.4) * FPS);
 
 /* ---------- hình học ---------- */
 // bo tròn khúc cua (cắt góc tối đa 34 px mỗi lần)
-const bo3 = (L: Pt[], n = 3): Pt[] => { for (let v = 0; v < n; v++) { const o: Pt[] = [L[0]]; for (let i = 1; i < L.length - 1; i++) { const p = L[i], c = (q: Pt): Pt => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = Math.min(0.3, 34 / 2 ** v / l); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; }; o.push(c(L[i - 1]), c(L[i + 1])); } o.push(L[L.length - 1]); L = o; } return L; };
+export const bo3 = (L: Pt[], n = 3): Pt[] => { for (let v = 0; v < n; v++) { const o: Pt[] = [L[0]]; for (let i = 1; i < L.length - 1; i++) { const p = L[i], c = (q: Pt): Pt => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = Math.min(0.3, 34 / 2 ** v / l); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; }; o.push(c(L[i - 1]), c(L[i + 1])); } o.push(L[L.length - 1]); L = o; } return L; };
 // làm mềm đường cao tốc: trung bình trượt để mặt đường rộng không bị gãy ở khúc cua
 const muot = (L: Pt[], r: number): Pt[] => { const m = mkRoute(L), n = Math.ceil(m.total / 10); return Array.from({ length: n + 1 }, (_, i): Pt => { const d = (i / n) * m.total, e = Math.min(r, d, m.total - d); let x = 0, y = 0; for (let k0 = -6; k0 <= 6; k0++) { const p = m.at(d + (k0 / 6) * e); x += p[0]; y += p[1]; } return [x / 13, y / 13]; }); };
 const R = mkRoute(bo3(P(D.tl))), M2 = mkRoute(P(D.m2)), M6 = mkRoute(P(D.m6)), V3 = mkRoute(P(D.vd3)), BO = mkRoute(muot(P(D.bo), 55));
@@ -268,7 +268,7 @@ const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string; 
 ];
 
 /* ---------- cụm chữ bạc 3D (giờ gốc): [dòng trên], chữ khối, dòng dưới; gon = nhường chỗ cho ảnh báo ---------- */
-type Cum = { tren: [string, number][]; khoi: string; tk: number; manh?: string; tm?: number; tay?: string; tt?: number; gon?: boolean };
+export type Cum = { tren: [string, number][]; khoi: string; tk: number; manh?: string; tm?: number; tay?: string; tt?: number; gon?: boolean };
 const CUM: Cum[] = [
   { tren: [["Thủ Thiêm", -2], ["ra Long Thành hơn", -2]], khoi: "46 KM METRO", tk: -1.2, manh: "qua", tm: 0.9, tay: "18 nhà ga", tt: 1.2 },
   { tren: [["Từng đặt", 4.55], ["mục tiêu", 4.8]], khoi: "KHỞI CÔNG", tk: 5.0, manh: "trước ngày", tm: 5.6, tay: "30/6", tt: 5.95 },
@@ -295,7 +295,7 @@ const CUM: Cum[] = [
 ];
 
 /* ---------- báo chí ---------- */
-type Doc = { src: string; ar: number; a: number; b: number; rot: number; cam: [number, number, number, number][]; marks: [number, number, number, number, number][]; tag: string };
+export type Doc = { src: string; ar: number; a: number; b: number; rot: number; cam: [number, number, number, number][]; marks: [number, number, number, number, number][]; tag: string };
 
 const DOCS: Doc[] = [
   { src: "dt.jpg", ar: 3000 / 1446, a: 41.75, b: 45.65, rot: -0.8, tag: "Báo Dân trí, 23/12/2026", cam: [[41.75, 0.5, 0.45, 1.0], [43.9, 0.5, 0.42, 1.0], [45.6, 0.5, 0.36, 0.97]],
@@ -306,7 +306,7 @@ const DOCS: Doc[] = [
     marks: [[0.033, 0.085, 0.609, 0.155, 66.1], [0.39, 0.158, 0.804, 0.227, 66.5], [0.75, 0.495, 0.962, 0.527, 66.75], [0.033, 0.535, 0.289, 0.568, 67.2]] },
 ];
 const DW = 972, DH = 880, DT = 480;
-const DocCard: React.FC<{ d: Doc; t: number; last: boolean }> = ({ d, t, last }) => {
+export const DocCard: React.FC<{ d: Doc; t: number; last: boolean }> = ({ d, t, last }) => {
   if (t < d.a || t > d.b) return null;
   const k = interpolate(t, [d.a, d.a + 0.4], [0, 1], { ...clamp, easing: ease });
   const out = last ? interpolate(t, [d.b - 0.35, d.b], [0, 1], { ...clamp, easing: inout }) : 0;
@@ -315,7 +315,7 @@ const DocCard: React.FC<{ d: Doc; t: number; last: boolean }> = ({ d, t, last })
   return <div style={{ position: "absolute", left: (W - DW) / 2, top: DT, width: DW, height: DH, overflow: "hidden", background: "#fff", boxShadow: "0 30px 80px rgba(0,0,0,0.7)",
     opacity: 1 - out, transform: `translateY(${(1 - k) * 1300 - out * 160}px) rotate(${d.rot * (2 - k)}deg)` }}>
     <div style={{ position: "absolute", left: x, top: y, width: pw, height: pw * d.ar }}>
-      <Img src={staticFile("cbds_ttlt/doc/" + d.src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none" }} />
+      <Img src={staticFile(d.src.includes("/") ? d.src : "cbds_ttlt/doc/" + d.src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none" }} />
       {d.marks.map((m, i) => {
         const mk = interpolate(t, [m[4], m[4] + 0.4], [0, 1], { ...clamp, easing: inout });
         return <div key={i} style={{ position: "absolute", left: m[0] * pw, top: m[1] * pw, width: (m[2] - m[0]) * pw * mk, height: (m[3] - m[1]) * pw, background: "#FFE14D", mixBlendMode: "multiply", borderRadius: 4 }} />;
@@ -328,8 +328,8 @@ const DocCard: React.FC<{ d: Doc; t: number; last: boolean }> = ({ d, t, last })
 
 /*VE3D*/
 /* ---------- vẽ khối 3D ---------- */
-const doan = (r: Route, a: number, b: number, buoc: number): Pt[] => { if (b - a < 0.5) return []; const n = Math.max(1, Math.ceil((b - a) / buoc)); return Array.from({ length: n + 1 }, (_, i) => r.at(a + ((b - a) * i) / n)); };
-const huong = (r: Route, d: number, e = 6) => { const a = r.at(d - e), b = r.at(d + e); return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+export const doan = (r: Route, a: number, b: number, buoc: number): Pt[] => { if (b - a < 0.5) return []; const n = Math.max(1, Math.ceil((b - a) / buoc)); return Array.from({ length: n + 1 }, (_, i) => r.at(a + ((b - a) * i) / n)); };
+export const huong = (r: Route, d: number, e = 6) => { const a = r.at(d - e), b = r.at(d + e); return Math.atan2(b[1] - a[1], b[0] - a[0]); };
 const CAU_PX = 27, CAO_PX = 32;
 const caoTai = (b: But3D, d: number) => CAO_PX * b.w(R.at(d)) * interpolate(b.cam.s, [0.3, 1], [0.3, 1], clamp) * interpolate(d, [D_NGAM - 190, D_NGAM], [1, 0], { ...clamp, easing: inout });
 const veMetro = (b: But3D, a: number, c: number, o: { op?: number; mau?: string; sang?: number; dem?: number; t: number }) => {
