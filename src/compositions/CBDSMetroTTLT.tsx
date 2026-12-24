@@ -5,6 +5,7 @@ import { ConDau, ToLich } from "../components/BanDoFX";
 import { BanDo3D, But3D, Cam3, ORieng, chieu, mayBay, nhaGa, oTo, toaTau, xeLon } from "../components/BanDo3D";
 import { TTLT_TIMING } from "./CBDSMetroTTLTTiming";
 import { TTLT as D } from "./CBDSMetroTTLTData";
+import NHA from "./CBDSMetroTTLTNha.json";
 import O3D from "./CBDSMetroTTLTO3D.json";
 
 /**
@@ -172,7 +173,7 @@ const k = (t: number, c: Pt, s: number, tilt: number, head: number, bam = 0): K 
 const SB: Pt = [4440, 1860];
 const KEYS: K[] = [
   k(0, km(4.6), 1.5, 62, 64, 1), k(1.9, km(22), 0.72, 61, 82, 1), k(3.5, km(42), 0.8, 58, 62, 0.6), k(4.7, SB, 0.62, 53, 52),
-  k(9.5, SB, 0.8, 58, 20), k(10.6, [2850, 1900], 0.27, 42, 40), k(11.9, [960, 1735], 1.4, 57, 58), k(13.3, [800, 1790], 1.25, 60, 63), k(14.6, km(0.3), 2.6, 62, 60, 0.7),
+  k(9.5, SB, 0.8, 58, 20), k(10.6, [2850, 1900], 0.27, 42, 40), k(11.8, [560, 1850], 2.5, 63, 44), k(13.4, [735, 1790], 2.3, 63, 58), k(14.6, km(0.3), 2.6, 62, 60, 0.7),
   k(15.6, km(1.2), 3.4, 63, 44, 1), k(17.1, km(4.5), 2.8, 62, 62, 1), k(17.9, km(6.7), 3.4, 60, 50, 1), k(19.2, [700, 1430], 0.46, 45, 12), k(20.4, km(8), 2.2, 58, 72, 1),
   k(21.5, km(9.9), 2.9, 61, 118, 1), k(23.2, km(11.2), 2.7, 63, 152, 1), k(24.6, km(12.9), 3.0, 62, 142, 1), k(26.2, km(16.4), 2.2, 60, 122, 1), k(27.7, km(21), 0.95, 54, 92, 1), k(29.2, km(30), 2.4, 62, 98, 1),
   k(30.6, km(34.9), 3.6, 62, 66, 1), k(32.0, SB, 0.95, 55, 50, 0.4), k(33.2, km(41), 2.2, 60, 34, 1), k(34.6, km(45), 2.2, 58, 28, 1),
@@ -472,6 +473,13 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
       if (A > 0 && A < D_RANH) veDau(b, R.at(A), CYAN, caoTai(b, A)); if (B > D_RANH && B < R.total) veDau(b, R.at(B), GOLD, caoTai(b, B));
     } else veMetro(b, 0, R.total, { t, dem, sang: demOn ? 1.8 : 1 });
     GA.forEach((g, i) => { const [q, no] = gaQ(g, i); veGa(b, g, q, no, dem); });
+    // nhà cao tầng quận 1, Thủ Thiêm, Bình Thạnh mọc lên khi máy tới gần (chiều cao theo OpenStreetMap, dựng cao gấp 1,7 lần cho dễ thấy)
+    const lenNha = (a: number, c: number) => (x: number, y: number) => { const d = Math.hypot(x - 995, y - 1699) / 900; return interpolate(t, [a + d * 0.9, a + d * 0.9 + 0.7], [0, 1], { ...clamp, easing: Easing.bezier(0.2, 0.9, 0.3, 1.12) }) * interpolate(t, [c, c + 0.5], [1, 0], clamp); };
+    const nhaL = NHA as unknown as [number, Pt[], number][];
+    if (t < 3) b.nha(nhaL, KM / 1000 * 1.7, () => interpolate(t, [2.4, 3], [1, 0], clamp));
+    else if (t > 11 && t < 20) b.nha(nhaL, KM / 1000 * 1.7, lenNha(11.1, 19.3));
+    else if (t > 41 && t < 57) b.nha(nhaL, KM / 1000 * 1.7, lenNha(41.2, 56.2));
+    else if (t > 71.9 && t < 75.5) b.nha(nhaL, KM / 1000 * 1.7, lenNha(71.6, 74.8), dem);
     if (chay) veTau(b, trace(t), t);
     if (t > 36.6 && t < 46) [20.5, 28.5].forEach((q) => veTau(b, ((q * KM + (t - 36.6) * 95) % R.total), t, { k: 0.85 }));
     if (t > 41 && t < 54) [1.6, 5].forEach((q) => veTau(b, (q * KM + ((t - 41) * 60) % 700) , t, { k: 0.8 }));

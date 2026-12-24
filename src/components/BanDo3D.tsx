@@ -122,6 +122,28 @@ export class But3D {
       im.frustumCulled = false; im.renderOrder = 31; this.nhom.add(im); this.rac.push(g, im.material as THREE.Material, im);
     }
   }
+  /** nhà cao tầng: [cao (m), ranh, đáy (m)]; moc(x, y) = 0..1 mức đã mọc lên; k = đơn vị bản đồ mỗi mét */
+  nha(L: [number, P2[], number][], k: number, moc: (x: number, y: number) => number, dem = 0) {
+    const pos: number[] = [], uv: number[] = [], col: number[] = [], nor: number[] = [], bp: number[] = [], S: P2 = [0.75, 0.55];
+    L.forEach(([h, R0, day], i) => {
+      const q = moc(R0[0][0], R0[0][1]); if (q <= 0.01) return;
+      const H1 = h * k * q, H0 = day * k * q, t = 0.8 + ((i * 37) % 20) / 100, m = [[t, t * 0.985, t * 0.95], [t * 0.86, t * 0.93, t], [t * 0.96, t * 0.9, t * 0.82]][(i * 7) % 3];
+      R0.forEach((a, j) => {
+        const b = R0[(j + 1) % R0.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, n = [dz / l, 0, -dx / l], u1 = Math.max(1, Math.round((l / k) / 16)), v0 = day / 18, v1 = h / 18;
+        const A = [a[0], H0, a[1]], B = [b[0], H0, b[1]], C = [b[0], H1, b[1]], D = [a[0], H1, a[1]];
+        pos.push(...A, ...B, ...C, ...A, ...C, ...D); uv.push(0, v0, u1, v0, u1, v1, 0, v0, u1, v1, 0, v1); for (let z = 0; z < 6; z++) { nor.push(...n); col.push(...m); }
+        const g = (p: P2, y: number) => [p[0] + S[0] * y, 0, p[1] + S[1] * y]; bp.push(...g(a, H0), ...g(b, H1), ...g(b, H0), ...g(a, H0), ...g(a, H1), ...g(b, H1));
+      });
+      THREE.ShapeUtils.triangulateShape(R0.map((p) => new THREE.Vector2(p[0], p[1])), []).forEach((f) => [...f].reverse().forEach((x) => { const p = R0[x]; pos.push(p[0], H1, p[1]); uv.push(0.02, 0.02); nor.push(0, 1, 0); col.push(m[0] * 0.95, m[1] * 0.95, m[2] * 0.95); bp.push(p[0] + S[0] * H1, 0, p[1] + S[1] * H1); }));
+    });
+    if (!pos.length) return;
+    const gb = new THREE.BufferGeometry(); gb.setAttribute("position", new THREE.Float32BufferAttribute(bp, 3));
+    // bóng đổ: dùng stencil để chỗ chồng nhau không đậm lên
+    this.them(gb, new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.4 * (1 - 0.5 * dem), depthTest: false, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp }), 13);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    const T = matNha(false), E = matNha(true), d = 1 - 0.8 * dem;
+    this.them(g, new THREE.MeshLambertMaterial({ map: T, color: new THREE.Color(d, d * 0.98, d * 0.94), vertexColors: true, emissive: dem > 0.02 ? new THREE.Color(dem, dem, dem) : new THREE.Color(0, 0, 0), emissiveMap: dem > 0.02 ? E : null, side: THREE.DoubleSide }), 30);
+  }
   dat(o: THREE.Object3D, p: P2, h: number, huong: number, k: number, z = 34) { o.position.set(p[0], h, p[1]); o.rotation.y = -huong; o.scale.setScalar(k); o.traverse((q) => { q.renderOrder = z; q.frustumCulled = false; }); this.nhom.add(o); }
   /** cột sáng đứng, quay mặt về máy */
   cot(p: P2, h0: number, cao: number, rong: number, color: string, op: number) {
@@ -152,6 +174,12 @@ const hong = (dau: boolean, ngam: boolean, dem: number) => mot(`h${dau}${ngam}${
   for (let i = 0; i < 4; i++) { const l = 60 + i * 240; xe("#C3CACD", l, 60, 84, 164); xe(kinh, l + 8, 70, 30, 76); xe(kinh, l + 46, 70, 30, 76); xe("#8D979C", l + 40, 60, 4, 164); xe(XANH, l, 158, 84, 34); if (i < 3) { xe(kinh, l + 104, 74, 52, 66); xe(kinh, l + 164, 74, 52, 66); } }
   if (dau) { x.fillStyle = XANH; x.beginPath(); x.moveTo(1024, 0); x.lineTo(930, 0); x.quadraticCurveTo(925, 120, 1024, 200); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+});
+// mặt đứng: mỗi ô 16 x 18 m gồm 4 cột, 5 tầng cửa kính (đêm: vài ô sáng đèn)
+const matNha = (dem: boolean) => mot("mn" + dem, () => {
+  const n = dem ? 8 : 1, c = document.createElement("canvas"); c.width = 128 * n; c.height = 160 * n; const x = c.getContext("2d")!; x.fillStyle = dem ? "#000" : "#fff"; x.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 4 * n; i++) for (let j = 0; j < 5 * n; j++) { const r = (((i * 73856093) ^ (j * 19349663)) >>> 0) % 100; x.fillStyle = dem ? (r < 38 ? (r % 3 ? "#FFD98A" : "#DCEBFF") : "#05070B") : "#6F8696"; x.fillRect(i * 32 + 5, j * 32 + 7, 23, 19); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / n, 1 / n); t.anisotropy = 8; return t;
 });
 const than = (dau: boolean, w: number, h: number) => mot(`t${dau}${w}${h}`, () => {
   const s = new THREE.Shape(); s.moveTo(-0.485, 0.02); s.lineTo(0.485, 0.02);
@@ -217,7 +245,7 @@ export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng
     (async () => {
       if (!gl.current) {
         THREE.ColorManagement.enabled = false;
-        gl.current = new THREE.WebGLRenderer({ canvas: ref.current!, antialias: true, preserveDrawingBuffer: true, alpha: false }); gl.current.setPixelRatio(1); gl.current.setSize(W, H, false); gl.current.outputColorSpace = THREE.LinearSRGBColorSpace;
+        gl.current = new THREE.WebGLRenderer({ canvas: ref.current!, antialias: true, preserveDrawingBuffer: true, alpha: false, stencil: true }); gl.current.setPixelRatio(1); gl.current.setSize(W, H, false); gl.current.outputColorSpace = THREE.LinearSRGBColorSpace;
       }
       const R = gl.current, g = goc(cam), suong = new THREE.Color(0.17, 0.25, 0.27).lerp(new THREE.Color(0.025, 0.04, 0.085), dem);
       const can = o.filter((q) => canO(cam, q)), dung = nen.filter((n) => (n.op ?? 1) > 0);

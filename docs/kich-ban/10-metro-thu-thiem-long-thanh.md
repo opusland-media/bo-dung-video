@@ -42,3 +42,6 @@ Góp ý: giọng không thống nhất; tĩnh nhiều; không quay nghiêng bả
 - Ô ảnh z16–z17 không đưa lên git. Máy mới phải tải lại: `python3 tools/tai-o-3d.py public/cbds_ttlt/tuyen.json public/cbds_ttlt/o3d` (1–2 phút).
 - CÒN GIỌNG (hạn mức mới từ 15h giờ VN): sao `voice.wav` bản 1 ra chỗ khác làm giọng gốc (bản git 731f687), chạy `tools/tao-giong.py` ghi đè `voice.wav`, rồi `python3 tools/khop-giong.py <giọng gốc> public/cbds_ttlt/voice.wav src/compositions/CBDSMetroTTLTTiming.ts`. Hình tự khớp theo giọng mới, không sửa từng mốc.
 - Xuất: `npx remotion render src/index.ts CBDSMetroTTLT outputs/x.mp4 --gl=swangle --concurrency=3 --timeout=90000` (0,45 giây mỗi khung, khoảng 20 phút).
+
+### Bình luận cập nhật cho video sân bay Long Thành (19/12): CHỜ ANH HOÀNG DUYỆT, chưa đăng
+> Cập nhật 24/12: Bộ Xây dựng đã báo cáo Chính phủ, đề xuất lùi khai thác thương mại sân bay Long Thành sang tháng 10/2027, thay cho mốc 24/12/2026 nói trong video. Đây mới là đề xuất, đang chờ Chính phủ quyết định. Có quyết định chính thức mình cập nhật ngay. (Theo Thanh Niên, 21/12/2026)

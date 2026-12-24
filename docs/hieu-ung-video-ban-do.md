@@ -71,3 +71,4 @@ Mã: `src/components/BanDoFX.tsx`. Xem thử: composition `BanDoFXDemo` (22 giâ
 - Mã: `src/components/BanDo3D.tsx`, cách dùng xem `CBDSMetroTTLT.tsx`.
 - Tàu metro TP.HCM: màu theo tàu metro số 1 thật (ảnh VnExpress): thân bạc sáng, dải xanh dương `#0A84D0` sát mái và dưới cửa sổ, buồng lái kính đen ở cả hai đầu. Cầu cạn màu bê tông, hai đường ray, viền vàng mảnh để nhận ra tuyến.
 - Đường ô tô: vẽ thành con đường thật (nhựa, vạch sơn, dải phân cách cây xanh, 2 làn mỗi chiều); xe nằm gọn trong làn, đi bên phải, hai chiều ngược nhau (`veCaoToc`, `veXe`).
+- Nhà cao tầng nổi 3D (`But3D.nha`): anh Hoàng cho làm thử 24/12/2026 trong video metro Thủ Thiêm, chờ anh xem. Ranh và chiều cao từ OpenStreetMap (`CBDSMetroTTLTNha.json`), trên hình phóng cao 1,7 lần.
