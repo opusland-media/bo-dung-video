@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/BeVietnamPro";
+import { CumChu, DayThe, MAU, useChuSan } from "../components/CumChu";
 import { ConDau, ToLich } from "../components/BanDoFX";
 import { BanDo3D, But3D, Cam3, ORieng, chieu, mayBay, nhaGa, oTo, toaTau, xeLon } from "../components/BanDo3D";
 import { TTLT_TIMING } from "./CBDSMetroTTLTTiming";
@@ -67,7 +68,7 @@ type Zone = { key: string; ring: Pt[]; color: string; short: string; wins: Win[]
 const zoneActive = (z: Zone, t: number) => Math.max(0, ...z.wins.map((w) => win(t, w.a, w.b, 0.5)));
 
 /* ---------- thẻ ghim trên bản đồ ---------- */
-const GLASS = { background: "linear-gradient(135deg, rgba(18,28,26,0.92), rgba(9,15,14,0.84))", border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
+const GLASS = { background: MAU.bac.the, border: `2px solid ${MAU.bac.vien}`, boxShadow: "0 10px 28px rgba(0,0,0,0.5)" } as const;
 const lblW = (title: string, kicker?: string) => Math.max(title.length * 16.5, (kicker ?? "").length * 12.5) + 44;
 const Callout: React.FC<{ at: Pt; title: string; kicker?: string; color: string; a: number; k: number; right: boolean; upward: boolean; pin: number }> = ({ at, title, kicker, color, a, k, right, upward, pin }) => {
   const lead = 58;
@@ -80,10 +81,10 @@ const Callout: React.FC<{ at: Pt; title: string; kicker?: string; color: string;
       <line x1={0} y1={upward ? -8 : 8} x2={0} y2={ly} stroke={color} strokeWidth={1.5} />
     </svg>
     <div style={{ position: "absolute", ...(right ? { left: -1.5 } : { right: -1.5 }), ...(upward ? { bottom: lead } : { top: lead }),
-      ...GLASS, [right ? "borderLeft" : "borderRight"]: `3px solid ${color}`, borderRadius: 12, padding: "9px 18px 11px",
+      ...GLASS, [right ? "borderLeft" : "borderRight"]: `3px solid ${color}`, padding: "9px 18px 11px",
       whiteSpace: "nowrap", textAlign: right ? "left" : "right", opacity: ck, transform: `scale(${0.94 + 0.06 * ck})`,
       transformOrigin: `${right ? "left" : "right"} ${upward ? "bottom" : "top"}`,
-      clipPath: right ? `inset(0 ${100 - ck * 100}% 0 0 round 12px)` : `inset(0 0 0 ${100 - ck * 100}% round 12px)` }}>
+      clipPath: right ? `inset(0 ${100 - ck * 100}% 0 0)` : `inset(0 0 0 ${100 - ck * 100}%)` }}>
       {kicker && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 16, letterSpacing: 2.5, color, textTransform: "uppercase", marginBottom: 3 }}>{kicker}</div>}
       <div style={{ fontFamily: F, fontWeight: 700, fontSize: 30, color: WHITE, lineHeight: 1.15 }}>{title}</div>
     </div>
@@ -266,6 +267,33 @@ const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string; 
   { at: R.at(D_LT), t: "Nhà ga sân bay", c: CYAN, a: 75.0, b: 78.0, k: "Tới thẳng", down: true },
 ];
 
+/* ---------- cụm chữ bạc 3D (giờ gốc): [dòng trên], chữ khối, dòng dưới; gon = nhường chỗ cho ảnh báo ---------- */
+type Cum = { tren: [string, number][]; khoi: string; tk: number; manh?: string; tm?: number; tay?: string; tt?: number; gon?: boolean };
+const CUM: Cum[] = [
+  { tren: [["Thủ Thiêm", -2], ["ra Long Thành hơn", -2]], khoi: "46 KM METRO", tk: -1.2, manh: "qua", tm: 0.9, tay: "18 nhà ga", tt: 1.2 },
+  { tren: [["Từng đặt", 4.55], ["mục tiêu", 4.8]], khoi: "KHỞI CÔNG", tk: 5.0, manh: "trước ngày", tm: 5.6, tay: "30/6", tt: 5.95 },
+  { tren: [["Vì sao?", 9.75], ["Và tuyến chạy", 10.55]], khoi: "QUA ĐÂU?", tk: 10.9 },
+  { tren: [["Bắt đầu", 11.9], ["từ ga", 12.2]], khoi: "THỦ THIÊM", tk: 12.45, manh: "nơi gặp", tm: 13.25, tay: "metro số 2", tt: 13.5 },
+  { tren: [["Đoạn TP.HCM", 15.05], ["tàu chạy", 15.15]], khoi: "TRÊN CAO", tk: 15.35, manh: "qua phường", tm: 15.85, tay: "Bình Trưng", tt: 16.0 },
+  { tren: [["Tới ga Phú Hữu", 17.1], ["gặp", 17.8]], khoi: "METRO SỐ 6", tk: 18.0, manh: "đi sân bay", tm: 18.75, tay: "Tân Sơn Nhất", tt: 18.95 },
+  { tren: [["Qua Long Trường", 20.15], ["tuyến rẽ", 21.0]], khoi: "XUỐNG PHÍA NAM", tk: 21.15 },
+  { tren: [["Bám Vành đai 3", 22.25], ["vượt", 23.3]], khoi: "SÔNG ĐỒNG NAI", tk: 23.4, manh: "cạnh cầu", tm: 24.0, tay: "Nhơn Trạch", tt: 24.15 },
+  { tren: [["Sang Đồng Nai", 25.2], ["chạy giữa", 26.3]], khoi: "ĐƯỜNG 25B", tk: 26.6, manh: "băng qua", tm: 27.9, tay: "Nhơn Trạch", tt: 28.1 },
+  { tren: [["Tàu chui xuống", 30.1]], khoi: "LÒNG ĐẤT", tk: 30.5, manh: "vào ga ngầm", tm: 31.2, tay: "sân bay", tt: 31.75 },
+  { tren: [["Điểm cuối", 33.05], ["là depot", 33.3]], khoi: "CẨM ĐƯỜNG", tk: 33.6, manh: "xã", tm: 34.0, tay: "Xuân Đường", tt: 34.05 },
+  { tren: [["Trong 18 ga", 34.9], ["làm trước", 35.95]], khoi: "14 GA", tk: 36.4, manh: "ở", tm: 36.75, tay: "giai đoạn 1", tt: 36.8 },
+  { tren: [["Vốn giai đoạn 1", 37.6], ["khoảng", 37.85]], khoi: "134.000 TỶ", tk: 38.1, manh: "chưa gồm", tm: 39.55, tay: "mặt bằng", tt: 39.8 },
+  { tren: [["Vậy đang", 40.8], ["vướng", 41.05]], khoi: "Ở ĐÂU?", tk: 41.25, manh: "nút thắt 1:", tm: 43.95, tay: "quỹ đất", tt: 44.35, gon: true },
+  { tren: [["Nhà đầu tư", 45.55], ["tự bỏ vốn", 45.9]], khoi: "TRẢ BẰNG ĐẤT", tk: 47.3, manh: "nhưng đất nào", tm: 49.1, tay: "chưa chốt", tt: 50.35 },
+  { tren: [["Nút thắt 2", 51.3], ["tuyến đi qua", 52.3]], khoi: "HAI ĐỊA PHƯƠNG", tk: 52.5, manh: "ranh trên", tm: 53.2, tay: "sông Đồng Nai", tt: 53.35 },
+  { tren: [["Cơ chế", 57.55], ["làm chung", 57.8]], khoi: "CHƯA THỐNG NHẤT", tk: 58.3, gon: true },
+  { tren: [["Mục tiêu mới", 59.55], ["khởi công", 60.3]], khoi: "QUÝ I/2027", tk: 60.6, manh: "hoàn thành", tm: 62.5, tay: "năm 2030", tt: 62.75 },
+  { tren: [["Sân bay Long Thành", 64.2], ["đề xuất lùi", 65.4]], khoi: "THÁNG 10/2027", tk: 66.7, gon: true },
+  { tren: [["Mấy năm đầu", 69.2], ["khách vẫn đi", 70.2]], khoi: "ĐƯỜNG BỘ", tk: 70.7 },
+  { tren: [["Khi có metro", 72.15], ["lên tàu tới", 73.05]], khoi: "THẲNG NHÀ GA", tk: 73.3, manh: "từ", tm: 73.6, tay: "Thủ Thiêm, Nhơn Trạch", tt: 73.7 },
+  { tren: [["Ra Long Thành", 75.85], ["bạn chọn", 76.9]], khoi: "METRO HAY XE?", tk: 77.7, manh: "mời bạn", tm: 79.6, tay: "bình luận", tt: 79.75 },
+];
+
 /* ---------- báo chí ---------- */
 type Doc = { src: string; ar: number; a: number; b: number; rot: number; cam: [number, number, number, number][]; marks: [number, number, number, number, number][]; tag: string };
 
@@ -284,7 +312,7 @@ const DocCard: React.FC<{ d: Doc; t: number; last: boolean }> = ({ d, t, last })
   const out = last ? interpolate(t, [d.b - 0.35, d.b], [0, 1], { ...clamp, easing: inout }) : 0;
   const T0 = d.cam.map((c) => c[0]), g = (j: 1 | 2 | 3) => interpolate(t, T0, d.cam.map((c) => c[j]), { ...clamp, easing: inout });
   const pw = DW / g(3), x = DW / 2 - g(1) * pw, y = DH / 2 - g(2) * pw;
-  return <div style={{ position: "absolute", left: (W - DW) / 2, top: DT, width: DW, height: DH, borderRadius: 10, overflow: "hidden", background: "#fff", boxShadow: "0 30px 80px rgba(0,0,0,0.7)",
+  return <div style={{ position: "absolute", left: (W - DW) / 2, top: DT, width: DW, height: DH, overflow: "hidden", background: "#fff", boxShadow: "0 30px 80px rgba(0,0,0,0.7)",
     opacity: 1 - out, transform: `translateY(${(1 - k) * 1300 - out * 160}px) rotate(${d.rot * (2 - k)}deg)` }}>
     <div style={{ position: "absolute", left: x, top: y, width: pw, height: pw * d.ar }}>
       <Img src={staticFile("cbds_ttlt/doc/" + d.src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none" }} />
@@ -379,7 +407,7 @@ const RING: Record<string, Pt[]> = Object.fromEntries(ZONES.map((z) => [z.key, [
 /* ---------- sơ đồ hợp đồng BT ---------- */
 const BIEU = { von: "M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.8 7 7.2 9.2 10.8 12 11.5s5 1.9 5 4.5-2.2 4.5-5 4.5-5-1.2-5-3.2", tau: "M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM4 11h16M8 18l-2 3M16 18l2 3M8 14.5h.01M16 14.5h.01", dat: "M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13", tien: "M2 6h20v12H2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M5 9v.01M19 15v.01" };
 const OBt: React.FC<{ x: number; y: number; w: number; icon: keyof typeof BIEU; t1: string; t2: string; c: string; k0: number; hoi?: number }> = ({ x, y, w, icon, t1, t2, c, k0, hoi = 0 }) => (
-  <div style={{ position: "absolute", left: x, top: y, width: w, height: 190, ...GLASS, borderRadius: 22, border: `3px solid ${hoi > 0 ? RED : c}`, opacity: k0, transform: `translateY(${(1 - k0) * 30}px) scale(${0.92 + 0.08 * k0})`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+  <div style={{ position: "absolute", left: x, top: y, width: w, height: 190, ...GLASS, border: `3px solid ${hoi > 0 ? RED : c}`, opacity: k0, transform: `translateY(${(1 - k0) * 30}px) scale(${0.92 + 0.08 * k0})`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
     <svg width={62} height={62} viewBox="0 0 24 24" fill="none" stroke={hoi > 0 ? RED : c} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={BIEU[icon]} /></svg>
     <div style={{ fontFamily: F, fontWeight: 800, fontSize: 34, color: WHITE, lineHeight: 1.1, whiteSpace: "nowrap" }}>{t1}</div>
     <div style={{ fontFamily: F, fontWeight: 600, fontSize: 24, color: hoi > 0 ? RED : c, whiteSpace: "nowrap" }}>{hoi > 0 ? "Chưa chốt" : t2}</div>
@@ -408,7 +436,7 @@ const TrucTG: React.FC<{ t: number }> = ({ t }) => {
   if (t < 59.5 || t > 64.5) return null;
   const chay = interpolate(t, [59.8, 61.2, 62.4, 63.3], [0, 0.5, 0.5, 1], { ...clamp, easing: inout }), op = win(t, 59.5, 64.4, 0.3), L = 250, WW = 580;
   return <div style={{ position: "absolute", left: 0, top: 1180, width: W, height: 220, opacity: op }}>
-    <div style={{ position: "absolute", left: 108, top: -40, width: 864, height: 230, ...GLASS, borderRadius: 24 }} />
+    <div style={{ position: "absolute", left: 108, top: -40, width: 864, height: 230, ...GLASS }} />
     <div style={{ position: "absolute", left: L, top: 38, width: WW, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.22)" }} />
     <div style={{ position: "absolute", left: L, top: 38, width: WW * chay, height: 8, borderRadius: 4, background: `linear-gradient(90deg, ${RED}, ${GOLD} 60%, ${GREEN})` }} />
     {MOC.map((m) => { const q = interpolate(t, [m.a, m.a + 0.35], [0, 1], { ...clamp, easing: ease }); return <div key={m.t} style={{ position: "absolute", left: L + WW * m.x, top: 42, width: 0, opacity: q }}>
@@ -435,6 +463,7 @@ const moO = (x: number, y: number, z: number) => { const key = `${z}_${x}_${y}`;
 export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean; at?: number; quay?: (c: Cam3) => Cam3; net?: number }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false, at, quay, net }) => {
   const f0 = useCurrentFrame();
   useSafeCheck(safeCheck, f0);
+  const chuSan = useChuSan();
   const t = at !== undefined ? at / FPS : gocTu(f0 / FPS), f = t * FPS; // giờ gốc
   let bi = 0; BEATS.forEach((b, i) => { if (t >= T[b.k] - 1e-6) bi = i; });
   const beat = BEATS[bi];
@@ -509,7 +538,7 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
           const kk = interpolate(t, [w.a + 0.2, w.a + 1.0], [0, 1], { ...clamp, easing: ease });
           const x = Math.max(SAFE.l + 8 + hw, Math.min(SAFE.r - 8 - hw, q.x)), y = Math.max(600, Math.min(1330, q.y + (z.key === "sanbay" ? -150 : 0)));
           return <div key={"z" + i} style={{ position: "absolute", left: 0, top: 0, transform: `translate(${x}px, ${y}px)`, opacity: a }}>
-            <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(-50%) translateY(${(1 - kk) * 10}px) scale(${0.94 + 0.06 * kk})`, ...GLASS, borderRadius: 14, borderTop: `2px solid ${z.color}`, padding: "10px 24px 12px" }}>
+            <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(-50%) translateY(${(1 - kk) * 10}px) scale(${0.94 + 0.06 * kk})`, ...GLASS, borderTop: `4px solid ${z.color}`, padding: "10px 24px 12px" }}>
               <div style={{ fontFamily: F, fontWeight: 700, fontSize: 26, letterSpacing: 2 + 2 * kk, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap" }}>{w.name}</div>
             </div>
           </div>;
@@ -536,47 +565,17 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
         {docCur.map((q) => <DocCard key={q.a} d={q} t={t} last />)}
         {t > 51.9 && t < 57.6 && [{ z: "TP.HCM", c: CYAN, a: 52.0, r: false }, { z: "TP Đồng Nai", c: GOLD, a: 52.75, r: true }].map((q) => {
           const o = interpolate(t, [q.a, q.a + 0.35, 57.2, 57.5], [0, 1, 1, 0], clamp);
-          return <div key={q.z} style={{ position: "absolute", top: q.r ? 690 : 1180, ...(q.r ? { right: W - SAFE.r } : { left: SAFE.l }), ...GLASS, borderRadius: 14, borderTop: `3px solid ${q.c}`, padding: "10px 24px 12px", opacity: o, transform: `translateY(${(1 - o) * 14}px)`, fontFamily: F, fontWeight: 800, fontSize: 32, color: q.c }}>{q.z}</div>;
+          return <div key={q.z} style={{ position: "absolute", top: q.r ? 690 : 1180, ...(q.r ? { right: W - SAFE.r } : { left: SAFE.l }), ...GLASS, borderTop: `4px solid ${q.c}`, padding: "10px 24px 12px", opacity: o, transform: `translateY(${(1 - o) * 14}px)`, fontFamily: F, fontWeight: 800, fontSize: 32, color: q.c }}>{q.z}</div>;
         })}
 
-        {!docCur.length && !beat.head && <div style={{ position: "absolute", left: 108, top: 170, width: 864, display: "flex", columnGap: 26, fontFamily: F, fontWeight: 700, fontSize: 24, color: WHITE, textShadow: shadow }}>
+        {t > 11.9 && t < 40.7 && <div style={{ position: "absolute", left: 108, top: 1660, width: 864, justifyContent: "center", display: "flex", columnGap: 26, fontFamily: F, fontWeight: 700, fontSize: 24, color: WHITE, textShadow: shadow }}>
           {([[GOLD, "Trên cao"], [CYAN, "Đi ngầm"], ...(t > 13.3 && t < 35 ? [[GREEN, "Metro số 2"]] : []), ...(t > 18 && t < 35 ? [[VIOLET, "Metro số 6"]] : [])] as [string, string][]).map(([c, n]) => <span key={n}><span style={{ display: "inline-block", width: 32, height: 8, background: c, verticalAlign: "middle", marginRight: 9 }} />{n}</span>)}
         </div>}
 
-        {beat.head && (() => {
-          const a = bi <= 1 || beat.k === "cta" ? 1 : prog(lf, 0, 8);
-          return <div style={{ position: "absolute", left: 108, top: 230, width: 864, opacity: a, transform: `translateY(${(1 - a) * 30}px)`, textShadow: shadow }}>
-            <div style={{ fontFamily: F, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: GOLD, whiteSpace: "nowrap" }}>{beat.head.kicker}</div>
-            <div style={{ fontFamily: F, fontWeight: 800, fontSize: 98, lineHeight: 1.08, letterSpacing: -2, color: WHITE, whiteSpace: "nowrap", marginTop: 10 }}>{beat.head.h1}</div>
-            <div style={{ fontFamily: F, fontWeight: 800, fontSize: 62, lineHeight: 1.15, letterSpacing: -1, color: GOLD, whiteSpace: "nowrap" }}>{beat.head.h2}</div>
-          </div>;
-        })()}
-        {beat.info && (() => {
-          const a = prog(lf, 2, 9), col = beat.info.color ?? WHITE;
-          return <div style={{ position: "absolute", left: 108, top: 230, width: 864, opacity: a, transform: `translateY(${(1 - a) * 24}px)` }}>
-            {beat.info.tag && <div style={{ display: "inline-block", fontFamily: F, fontWeight: 800, fontSize: 30, letterSpacing: 2, color: DARK, background: col, borderRadius: 10, padding: "6px 16px" }}>{beat.info.tag}</div>}
-            <div style={{ fontFamily: F, fontWeight: 800, fontSize: 64, lineHeight: 1.12, letterSpacing: -1, color: WHITE, marginTop: 14, textShadow: shadow }}>{beat.info.t}</div>
-            {beat.info.sub && <div style={{ fontFamily: F, fontWeight: 600, fontSize: 33, lineHeight: 1.25, color: "rgba(255,255,255,0.94)", marginTop: 6, textShadow: shadow }}>{beat.info.sub}</div>}
-          </div>;
-        })()}
-        {beat.cards && <div style={{ position: "absolute", left: 108, top: 240, width: 864, display: "flex", gap: 16 }}>
-          {beat.cards.map((c, i) => {
-            const a = c.at !== undefined ? prog(f, Math.round(c.at * FPS), 9) : prog(lf, 4 + i * 10, 10);
-            return <div key={i} style={{ flex: 1, minWidth: 0, background: "rgba(10,18,14,0.8)", border: `3px solid ${c.color ?? GOLD}`, borderRadius: 22, padding: "18px 22px", opacity: a, transform: `translateY(${(1 - a) * 30}px) scale(${0.9 + 0.1 * a})` }}>
-              <div style={{ fontFamily: F, fontWeight: 800, fontSize: 60, lineHeight: 1.05, letterSpacing: -1, color: c.color ?? GOLD, whiteSpace: "nowrap" }}>{c.big}</div>
-              <div style={{ fontFamily: F, fontWeight: 600, fontSize: 27, lineHeight: 1.2, color: WHITE, marginTop: 8 }}>{c.small}</div>
-            </div>;
-          })}
-        </div>}
-        {(() => {
-          let ci = 0; beat.cap.forEach((c, i) => { if (t >= c[0]) ci = i; });
-          const k0 = bi === 0 && ci === 0 ? 1 : prog(f - Math.round(beat.cap[ci][0] * FPS), 0, 5);
-          return <div style={{ position: "absolute", left: 108, top: 1440, width: 864, display: "flex", justifyContent: "center" }}>
-            <div style={{ fontFamily: F, fontWeight: 800, fontSize: 52, lineHeight: 1.22, color: WHITE, textAlign: "center", textWrap: "balance", textShadow: shadow, opacity: k0, transform: `translateY(${(1 - k0) * 12}px)` }}><Rich t={beat.cap[ci][1]} /></div>
-          </div>;
-        })()}
+        {chuSan && CUM.map((c, i) => t >= c.tren[0][1] && (i + 1 === CUM.length || t < CUM[i + 1].tren[0][1] + 0.1) ? <CumChu key={i} t={t} ra={i + 1 < CUM.length ? CUM[i + 1].tren[0][1] - 0.28 : undefined} tren={c.tren} khoi={c.khoi} tk={c.tk} co={c.gon ? 128 : 210} manh={c.manh} tm={c.tm} tay={c.tay} tt={c.tt} coTay={c.gon ? 104 : (c.tay ?? "").length > 14 ? 96 : 126} mau={MAU.bac} y={c.gon ? 154 : 160} /> : null)}
+        <DayThe t={t} ra={57.2} mau={MAU.bac} y={1440} w={414} h={142} the={[["Qua TP.HCM", "HƠN 11 KM", 54.3], ["Qua TP Đồng Nai", "HƠN 35 KM", 56.1]]} />
         {beat.k === "cta" && <div style={{ position: "absolute", left: 108, top: 1595, width: 864, display: "flex", justifyContent: "center", opacity: prog(lf, 20, 10) }}>
-          <div style={{ fontFamily: F, fontWeight: 800, fontSize: 42, color: DARK, background: GOLD, borderRadius: 60, padding: "16px 36px" }}>Theo dõi @chuyen..bds</div>
+          <div style={{ fontFamily: F, fontWeight: 800, fontSize: 42, color: WHITE, ...GLASS, padding: "16px 36px" }}>Theo dõi @chuyen..bds</div>
         </div>}
         <div style={{ position: "absolute", left: 108, top: 1712, width: 864, textAlign: "center", fontFamily: F, fontWeight: 600, fontSize: 22, color: "rgba(255,255,255,0.82)", textShadow: shadow }}>{demOn || (t > 59.5 && t < 64.4) ? "Minh họa. Hướng tuyến theo phương án nghiên cứu" : "Hướng tuyến, vị trí ga theo phương án nghiên cứu, có thể điều chỉnh"}</div>
       </>}
@@ -585,6 +584,7 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
       {!bare && <Audio src={staticFile("cbds_ttlt/voice.wav")} />}
       {sfx && !bare && <>
         {BEATS.map((b, i) => <Sequence key={b.k} from={Math.max(0, Math.round(thatTu(T[b.k]) * FPS) - (i > 0 && b.big ? 6 : 0))} durationInFrames={40}><Audio src={staticFile(`audio/cs_cut/${i === 0 ? "hit" : b.big ? "swoosh" : b.cards ? "snap" : "tick"}.wav`)} volume={0.6} /></Sequence>)}
+        {CUM.filter((c) => c.tk > 0).map((c) => <Sequence key={"k" + c.tk} from={Math.round(thatTu(c.tk) * FPS)} durationInFrames={20}><Audio src={staticFile("audio/cs_cut/snap.wav")} volume={0.5} /></Sequence>)}
         {[...DOCS.map((q) => q.a), 5.35].map((q) => <Sequence key={"d" + q} from={Math.round(thatTu(q) * FPS)} durationInFrames={40}><Audio src={staticFile("audio/cs_foley/paper_slide.wav")} volume={0.7} /></Sequence>)}
         <Sequence from={Math.round(thatTu(8.95) * FPS)} durationInFrames={40}><Audio src={staticFile("audio/cs_foley/desk_thock.wav")} volume={1} /></Sequence>
         {DOCS.flatMap((q) => q.marks).map((m) => <Sequence key={"m" + m[4]} from={Math.round(thatTu(m[4]) * FPS)} durationInFrames={14}><Audio src={staticFile("audio/cs_foley/pencil.wav")} volume={0.45} /></Sequence>)}
