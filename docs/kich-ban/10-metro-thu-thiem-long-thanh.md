@@ -47,4 +47,4 @@ Góp ý: giọng không thống nhất; tĩnh nhiều; không quay nghiêng bả
 > Cập nhật 24/12: Bộ Xây dựng đã báo cáo Chính phủ, đề xuất lùi khai thác thương mại sân bay Long Thành sang tháng 10/2027, thay cho mốc 24/12/2026 nói trong video. Đây mới là đề xuất, đang chờ Chính phủ quyết định. Có quyết định chính thức mình cập nhật ngay. (Theo Thanh Niên, 21/12/2026)
 
 ### 24/12: anh Hoàng duyệt đưa nhà cao tầng 3D vào bản chính
-Bìa dọc đã làm lại theo cảnh 3D (`CBDSThumbMetroTTLT`), chờ anh duyệt. Còn lại: giọng Orus chuẩn (sau 15h), `tools/khop-giong.py`, xuất 1080p, `tools/soat-chop.py`, vùng an toàn, Drive, đưa anh duyệt trước khi đăng.
+Bìa dọc đã làm lại theo cảnh 3D (`CBDSThumbMetroTTLT`), anh Hoàng ĐÃ DUYỆT bìa 24/12. Còn lại: giọng Orus chuẩn (sau 15h), `tools/khop-giong.py`, xuất 1080p, `tools/soat-chop.py`, vùng an toàn, Drive, đưa anh duyệt trước khi đăng.
