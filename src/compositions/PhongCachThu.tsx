@@ -1,10 +1,11 @@
 import React from "react";
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, continueRender, delayRender, interpolate, useCurrentFrame } from "remotion";
 import { loadFont as fSerif } from "@remotion/google-fonts/NotoSerifDisplay";
 import { loadFont as fArch } from "@remotion/google-fonts/Archivo";
 import { loadFont as fMan } from "@remotion/google-fonts/Manrope";
 import { loadFont as fMont } from "@remotion/google-fonts/Montserrat";
 import { BanDo3D, But3D, Cam3, ORieng, chieu, oTo } from "../components/BanDo3D";
+import { CumChu, DayThe, MAU } from "../components/CumChu";
 import { TTLT } from "./CBDSMetroTTLTData";
 import O3D from "./CBDSVd3bO3D.json";
 import NHA from "./CBDSVd3bNha.json";
@@ -37,6 +38,17 @@ const chu = (dong: string[], font: string, mau: string, w: number, co: number, g
 
 /** chỗ dựng bảng chữ: giữa khung theo chiều ngang, chân chữ ở độ cao màn hình y, rộng rong px */
 const cho = (c: Cam3, y: number, rong: number, lech = 0): [Pt, number] => { const f: Pt = [Math.sin(H), -Math.cos(H)]; let a = 0, b = 3000; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (chieu(c, [c.cx + f[0] * m, c.cy + f[1] * m]).y > y) a = m; else b = m; } const p: Pt = [c.cx + f[0] * a, c.cy + f[1] * a]; const w = 1 / (c.s * chieu(c, p).k); return [[p[0] + Math.cos(H) * lech * w, p[1] + Math.sin(H) * lech * w], rong * w]; };
+
+/** mặt đường trên cao, nhà, xe chạy theo giây t */
+const duong = (b: But3D, px: number, t: number) => {
+  const h = (d: number) => 17 * b.w(at(d)), a0 = D0 - 250, Q = doan(a0, cum[cum.length - 1]), hs = Q.map((_, i) => h(a0 + i * 4));
+  b.cau(Q, hs, { px, color: "#FFFFFF", op: 1, nhip: 9, that: 0 });
+  b.dai(Q, { px: px * 0.74, color: "#34383B", h: (i) => hs[i] + 0.4, z: 33 });
+  b.dai(Q, { px: px * 0.045, color: "#fff", h: (i) => hs[i] + 0.5, z: 33 }); [-0.185, 0.185].forEach((u) => b.dai(Q, { px: px * 0.03, color: "#fff", ngang: px * u, h: (i) => hs[i] + 0.5, z: 33, dash: [5, 6, 0] }));
+  b.nha(NHA as unknown as [number, Pt[], number][], (KM / 1000) * 1.3, () => 1, 0);
+  const xe = ["#F2F4F5", "#C9CED1", "#8E1B1F", "#2B4C7E", "#1F2327"];
+  for (let i = 0; i < 44; i++) { const u = i % 2 ? 1 : -1, lan = i % 4 < 2, d = D0 + 60 + ((((i * 32 + (lan ? 0 : 9) + u * t * (lan ? 13 : 10)) % 1408) + 1408) % 1408), p = at(d), q = at(d + 3), g = Math.atan2(q[1] - p[1], q[0] - p[0]), n: Pt = [-Math.sin(g), Math.cos(g)], w = b.w(p) * px * (lan ? 0.09 : 0.275); b.dat(oTo(xe[i % 5]), [p[0] + n[0] * u * w, p[1] + n[1] * u * w], h(d) + 0.5, g + (u < 0 ? Math.PI : 0), Math.min(14, px * 0.36) * b.w(p), 34); }
+};
 
 const veCanh = (k: number, b2: boolean) => (b: But3D) => {
   const h = (d: number) => 17 * b.w(at(d)), a0 = D0 - 250, Q = doan(a0, cum[cum.length - 1]), hs = Q.map((_, i) => h(a0 + i * 4)), px = b2 ? 56 : 36;
@@ -123,5 +135,23 @@ export const PhongCachThu: React.FC = () => {
   return <AbsoluteFill style={{ background: "#000" }}>
     <BanDo3D cam={cam} khung={f} muMo={[0.96, 3]} nen={[{ src: "cbds_ttlt/z12.jpg", rect: TTLT.lop.z12, lop: 0 }, { src: "cbds_ttlt/z14.jpg", rect: TTLT.lop.z14, lop: 1, mep: 260 }]} o={O3D as unknown as ORieng[]} thuMucO="cbds_vd3b/o3d" moO={(x, y, z) => Math.max(0, Math.min(1, ((z >= 17 ? 75 : 290) - kc(x, y)) / (z >= 17 ? 25 : 90)))} dem={0} ve={veCanh(k, b2)} />
     <C b2={b2} q={q} />
+  </AbsoluteFill>;
+};
+
+/** Clip thử cụm chữ động (8,5 giây): mở đầu rồi máy quay lao xuống, số liệu và dãy thẻ. */
+export const ThuCumChu: React.FC<{ mau?: "vang" | "lam" }> = ({ mau = "vang" }) => {
+  const f = useCurrentFrame(), t = f / 30, m = MAU[mau], kep = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+  const k = interpolate(t, [2.7, 5.2], [0, 1], { ...kep, easing: Easing.bezier(0.6, 0, 0.2, 1) }), tr = (a: number, b: number) => a + (b - a) * k;
+  const cam: Cam3 = { cx: tr(2085, 2062), cy: tr(735, 1000) + t * 3, s: 3.1 * Math.pow(6.2 / 3.1, k) * (1 + t * 0.008), tilt: tr(58, 60), head: tr(171, 163) - t * 0.9 }, q = chieu(cam, GP, 6);
+  const chay = D0 - 100 + 1500 * interpolate(t, [0.2, 7.5], [0, 1], kep), g = interpolate(t, [5.0, 5.4], [0, 1], kep);
+  return <AbsoluteFill style={{ background: "#000" }}>
+    <BanDo3D cam={cam} khung={f} muMo={[0.96, 3]} nen={[{ src: "cbds_ttlt/z12.jpg", rect: TTLT.lop.z12, lop: 0 }, { src: "cbds_ttlt/z14.jpg", rect: TTLT.lop.z14, lop: 1, mep: 260 }]} o={O3D as unknown as ORieng[]} thuMucO="cbds_vd3b/o3d" moO={(x, y, z) => Math.max(0, Math.min(1, ((z >= 17 ? 75 : 290) - kc(x, y)) / (z >= 17 ? 25 : 90)))} dem={0}
+      ve={(b) => { const px = tr(36, 56); duong(b, px, t); const Q = doan(D0 - 250, Math.max(D0 - 240, chay)); b.dai(Q, { px: px * 1.5, color: m.sang, op: 0.95, cong: true, h: (i) => 17 * b.w(Q[i]) + 0.7, z: 33, mo: (i) => Math.min(1, (Q.length - 1 - i) / 12) * Math.max(0, 1 - (Q.length - i) / 70) }); }} />
+    <CumChu t={t} ra={3.0} tren={[["Chỉ còn", 0.1], ["hai ngày nữa", 0.4]]} khoi="VÀNH ĐAI 3" tk={0.8} co={168} manh="dự kiến" tm={1.4} tay="thông xe" tt={1.65} mau={m} />
+    <CumChu t={t} tren={[["Trên cao", 3.7], ["đoạn đầu tiên", 3.95]]} khoi="17 KM" tk={4.25} co={330} manh="băng qua" tm={4.8} tay="Thủ Đức cũ" tt={5.0} coTay={118} mau={m} />
+    {g > 0 && <><svg width={1080} height={1920} style={{ position: "absolute", opacity: g }}><path d={`M${q.x} ${q.y} V${q.y + 120 * g}`} stroke={m.sang} strokeWidth={5} /><circle cx={q.x} cy={q.y} r={11} fill="#fff" stroke={m.sang} strokeWidth={6} /></svg>
+      <div style={{ position: "absolute", left: q.x - 60, top: q.y + 118, opacity: g, background: m.the, border: `3px solid ${m.vien}`, padding: "8px 22px 11px", fontFamily: MO, fontWeight: 800, fontSize: 34, color: "#fff", whiteSpace: "nowrap", boxShadow: "0 10px 26px rgba(0,0,0,.5)" }}>Vinhomes Grand Park</div></>}
+    <DayThe t={t} mau={m} y={1420} the={[["Quy mô", "4 LÀN", 5.6], ["Thiết kế", "100 KM/H", 6.2], ["Dự kiến", "26/12", 6.8]]} />
+    <div style={{ position: "absolute", left: 60, width: 960, textAlign: "center", top: 1716, fontFamily: MO, fontWeight: 700, fontSize: 26, color: "#fff", textShadow: BONG }}>Nguồn: Tuổi Trẻ, Kiến Thức</div>
   </AbsoluteFill>;
 };

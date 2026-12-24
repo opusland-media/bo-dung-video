@@ -1,0 +1,64 @@
+import React from "react";
+import { Easing, interpolate } from "remotion";
+import { loadFont as fB } from "@remotion/google-fonts/BricolageGrotesque";
+import { loadFont as fV } from "@remotion/google-fonts/BeVietnamPro";
+import { loadFont as fG } from "@remotion/google-fonts/GreatVibes";
+
+/**
+ * Cụm chữ ghép ba kiểu phông: dòng đậm nhỏ dàn hai mép, chữ khối chuyển sắc, dòng mảnh kèm nét viết tay đè lên chữ khối.
+ * Thời gian tính bằng giây; mỗi phần hiện ở mốc riêng để ăn khớp lời đọc.
+ */
+const { fontFamily: B } = fB("normal", { weights: ["700", "800"], subsets: ["vietnamese", "latin"] });
+const { fontFamily: V } = fV("normal", { weights: ["500", "600", "700"], subsets: ["vietnamese", "latin"] });
+const { fontFamily: G } = fG("normal", { weights: ["400"], subsets: ["vietnamese", "latin"] });
+const kep = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const, em = Easing.bezier(0.16, 1, 0.3, 1);
+const hien = (t: number, a: number, d = 0.45) => interpolate(t, [a, a + d], [0, 1], { ...kep, easing: em });
+export type Mau = { chu: string; thanh: string; the: string; vien: string; sang: string; o: string[] };
+export const MAU: Record<"vang" | "lam", Mau> = {
+  vang: { chu: "linear-gradient(180deg,#FFF3C4 8%,#FFD65C 42%,#F5A81C 88%)", thanh: "#5A3300", the: "linear-gradient(115deg,#0B5A45 0%,#053326 48%,#0C7257 100%)", vien: "#FFE7A8", sang: "#FFD65C", o: ["#0C7257", "#17A37C", "#FFE7A8", "#063B2C", "#FFFFFF"] },
+  lam: { chu: "linear-gradient(180deg,#DCEBFF 8%,#7DB4FF 42%,#2F6BFF 88%)", thanh: "#0A2358", the: "linear-gradient(115deg,#1450C8 0%,#061F5C 48%,#1C66F0 100%)", vien: "#FFFFFF", sang: "#8FE0FF", o: ["#1C66F0", "#5FA0FF", "#FFFFFF", "#0A2F86", "#9CCBFF"] },
+};
+const vao = (k: number, y = 26): React.CSSProperties => ({ opacity: k, transform: `translateY(${(1 - k) * y}px)`, filter: k < 1 ? `blur(${(1 - k) * 10}px)` : undefined });
+const BONG = "0 2px 3px rgba(0,0,0,.7), 0 4px 16px rgba(0,0,0,.6), 0 0 34px rgba(0,0,0,.45)";
+
+export const CumChu: React.FC<{ t: number; ra?: number; tren: [string, number][]; khoi: string; tk: number; co: number; manh: string; tm: number; tay: string; tt: number; coTay?: number; mau: Mau; y?: number }> = ({ t, ra = 1e9, tren, khoi, tk, co, manh, tm, tay, tt, coTay = 132, mau, y = 176 }) => {
+  const r = interpolate(t, [ra, ra + 0.35], [0, 1], { ...kep, easing: Easing.in(Easing.cubic) }); if (t < tren[0][1] || r >= 1) return null;
+  const k = hien(t, tk, 0.55), loe = interpolate((t - tk - 0.55) % 3.2, [0, 0.9], [-25, 125], kep), viet = interpolate(t, [tt, tt + 0.75], [0, 1], { ...kep, easing: Easing.inOut(Easing.quad) });
+  const K: React.CSSProperties = { fontFamily: B, fontWeight: 800, fontSize: co, lineHeight: 1, letterSpacing: co * -0.045, whiteSpace: "nowrap", padding: ".3em .05em .12em 0" };
+  return <div style={{ position: "absolute", left: 0, width: 1080, top: y, display: "flex", justifyContent: "center", opacity: 1 - r, transform: `translateY(${-r * 40}px)`, filter: r > 0 ? `blur(${r * 12}px)` : undefined }}>
+    <div style={{ width: "fit-content" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 40, fontFamily: B, fontWeight: 800, fontSize: 58, lineHeight: 1.1, letterSpacing: -1.5, color: "#fff", textShadow: BONG }}>{tren.map(([c, a]) => <span key={c} style={vao(hien(t, a))}>{c}</span>)}</div>
+      <div style={{ position: "relative", marginTop: co * -0.2, ...vao(k, 46) }}>
+        <div style={{ ...K, color: mau.thanh, textShadow: `0 2px 0 ${mau.thanh}, 0 4px 0 ${mau.thanh}, 0 10px 18px rgba(0,0,0,.65), 0 0 46px rgba(0,0,0,.45)` }}>{khoi}</div>
+        <div style={{ ...K, position: "absolute", left: 0, top: 0, right: 0, backgroundImage: `linear-gradient(105deg, transparent ${loe - 13}%, rgba(255,255,255,.95) ${loe}%, transparent ${loe + 13}%), ${mau.chu}`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{khoi}</div>
+      </div>
+      <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "baseline", gap: 14, marginTop: coTay * -0.62, color: "#fff", textShadow: BONG, position: "relative" }}>
+        <span style={{ fontFamily: V, fontWeight: 600, fontSize: 50, letterSpacing: -1, ...vao(hien(t, tm)) }}>{manh}</span>
+        <span style={{ fontFamily: G, fontSize: coTay, lineHeight: 1.35, whiteSpace: "nowrap", padding: "0 .18em 0 .1em", marginRight: "-.12em", WebkitTextStroke: "3px #fff", WebkitMaskImage: `linear-gradient(100deg,#000 ${viet * 125 - 22}%,transparent ${viet * 125}%)`, opacity: viet > 0 ? 1 : 0 }}>{tay}</span>
+      </div>
+    </div>
+  </div>;
+};
+
+const ngau = (i: number) => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+/** Dãy thẻ góc vuông ráp từ các ô nhỏ bay về, nối nhau bằng tia sáng chạy */
+export const DayThe: React.FC<{ t: number; ra?: number; the: [string, string, number][]; mau: Mau; y: number; w?: number; h?: number }> = ({ t, ra = 1e9, the, mau, y, w = 262, h = 138 }) => {
+  const n = the.length, khe = (864 - n * w) / Math.max(1, n - 1), r = interpolate(t, [ra, ra + 0.3], [0, 1], kep); if (t < the[0][2] || r >= 1) return null;
+  const C = 13, D = 7;
+  return <div style={{ position: "absolute", left: 108, top: y, opacity: 1 - r, transform: `translateY(${r * 24}px)` }}>
+    {the.map(([a, b, t0], i) => {
+      const k = interpolate(t, [t0, t0 + 0.6], [0, 1], kep), x = i * (w + khe), tia = i + 1 < n ? interpolate(t, [the[i + 1][2] - 0.4, the[i + 1][2]], [0, 1], { ...kep, easing: Easing.inOut(Easing.quad) }) : 0;
+      const o: string[] = []; for (let j = 0; j < C * D; j++) if (k >= 0.35 + ngau(j + i * 97) * 0.6) o.push(`M${((j % C) * w) / C - 1} ${(Math.floor(j / C) * h) / D - 1}h${w / C + 2}v${h / D + 2}h${-w / C - 2}z`);
+      return <React.Fragment key={a}>
+        {tia > 0 && <div style={{ position: "absolute", left: x + w, top: h / 2 - 3, width: khe * tia, height: 6, background: mau.sang, boxShadow: `0 0 16px 3px ${mau.sang}` }}>{tia < 1 && <div style={{ position: "absolute", right: -11, top: -8, width: 22, height: 22, borderRadius: 11, background: "#fff", boxShadow: `0 0 26px 9px ${mau.sang}` }} />}</div>}
+        {k > 0 && <div style={{ position: "absolute", left: x, top: 0, width: w, height: h, clipPath: k < 1 ? `path("${o.join("") || "M0 0"}")` : undefined, background: mau.the, border: `3px solid ${mau.vien}`, boxSizing: "border-box", boxShadow: "0 12px 30px rgba(0,0,0,.55)", textAlign: "center", color: "#fff", paddingTop: 17 }}>
+          <div style={{ fontFamily: V, fontWeight: 600, fontSize: 29, lineHeight: 1.15 }}>{a}</div><div style={{ fontFamily: B, fontWeight: 800, fontSize: 49, lineHeight: 1.25, letterSpacing: -1.5, whiteSpace: "nowrap" }}>{b}</div>
+        </div>}
+        {k > 0 && k < 1 && <svg width={w} height={h} style={{ position: "absolute", left: x, top: 0, overflow: "visible" }}>{Array.from({ length: C * D }, (_, j) => {
+          const z = ngau(j + i * 97), q = Math.max(0, Math.min(1, (k - z * 0.3) / (0.35 + z * 0.3))); if (q <= 0 || k > 0.42 + z * 0.58) return null;
+          const e = 1 - em(q), gx = ((j % C) * w) / C, gy = (Math.floor(j / C) * h) / D; return <rect key={j} x={gx + (ngau(j * 3 + 1) - 0.5) * 170 * e} y={gy + (ngau(j * 5 + 2) - 0.5) * 150 * e} width={w / C} height={h / D} fill={mau.o[j % mau.o.length]} opacity={0.35 + 0.65 * q} />;
+        })}</svg>}
+      </React.Fragment>;
+    })}
+  </div>;
+};
