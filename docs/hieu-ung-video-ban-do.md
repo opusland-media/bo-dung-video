@@ -73,7 +73,8 @@ Mã: `src/components/BanDoFX.tsx`. Xem thử: composition `BanDoFXDemo` (22 giâ
 - Đường ô tô: vẽ thành con đường thật (nhựa, vạch sơn, dải phân cách cây xanh, 2 làn mỗi chiều); xe nằm gọn trong làn, đi bên phải, hai chiều ngược nhau (`veCaoToc`, `veXe`).
 - Nhà cao tầng nổi 3D (`But3D.nha`): anh Hoàng cho làm thử 24/12/2026 trong video metro Thủ Thiêm, anh xem clip và duyệt đưa vào bản chính cùng ngày. Ranh và chiều cao từ OpenStreetMap (`CBDSMetroTTLTNha.json`), trên hình phóng cao 1,7 lần.
 
-## Phong cách riêng của kênh: 3 mẫu thử, CHỜ ANH HOÀNG CHỌN (24/12/2026)
-Anh Hoàng chê chữ và bố cục "còn chung chung, giống đa phần video bản đồ trên thị trường", muốn "độc bản của mình, từ màu sắc cho tới mọi thứ khác". Mẫu ở `src/compositions/PhongCachThu.tsx` (khung 0 = biển báo + cột cây số, 1 = sơn mài, 2 = biển hiệu xưa + gạch bông). Chưa chọn thì không áp vào video nào.
-- Công cụ mới trong `BanDo3D`: `nhuom` (nhuộm mặt đất 3 màu), `But3D.tranh` (chữ sơn nằm trên mặt đất), `But3D.cotKm` (cột cây số), `nha(..., mau)`.
+## Kiểu chữ riêng của kênh: CHỜ ANH HOÀNG CHỌN (24/12/2026)
+Anh Hoàng bác ba mẫu biển báo, sơn mài, gạch bông ("sến lắm"). Đã chốt: **màu bản đồ và hiệu ứng giữ như cũ; KHÔNG phủ lớp mờ ở đầu trên và dưới video; thẻ bo tròn phải thay bằng kiểu hiện đại hơn; chữ và màu chữ phải sang.**
+- Ba kiểu đang chờ chọn ở `src/compositions/PhongCachThu.tsx` (mỗi kiểu 2 khung: mở đầu, số liệu): 1 tạp chí (chữ có chân, không khung, vạch kẻ mảnh), 2 dải vuông (chữ đen trên dải ngà ôm từng dòng, nhấn cam), 3 chữ đứng trong cảnh 3D (nhà và cầu che phía trước, nhấn vàng chanh).
+- `BanDo3D`: `muMo={[0.96, 3]}` để sương chỉ còn sát chân trời; `But3D.bang` dựng chữ đứng trong cảnh; `But3D.tranh` chữ sơn trên mặt đất. Bỏ lớp mờ thì chữ không khung phải có bóng dày hơn (`shadow` trong `CBDSMetroTTLT.tsx`).
 - Lỗi cần tránh: tấm màu đặc phủ sát đáy lên khung 3D làm phần trên bản đồ bị đen đúng bằng chiều cao tấm đó. Cho màu trong suốt nhẹ (`rgba(..., .985)`) là hết.

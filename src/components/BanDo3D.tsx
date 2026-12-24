@@ -35,12 +35,12 @@ const taiAnh = (src: string) => {
 
 const VS = `attribute float mo; varying float vm; varying vec2 vu; varying vec2 vw; varying float vd;
 void main(){ vm=mo; vu=uv; vw=position.xz; vec4 p=modelViewMatrix*vec4(position,1.); vd=-p.z; gl_Position=projectionMatrix*p; }`;
-const FS = `precision highp float; uniform sampler2D map; uniform float op, dem, D, sang; uniform vec3 suong; uniform vec4 lan; uniform vec3 n0, n1, n2; uniform vec3 nq; varying float vm; varying vec2 vu; varying vec2 vw; varying float vd;
+const FS = `precision highp float; uniform sampler2D map; uniform float op, dem, D, sang; uniform vec3 suong; uniform vec4 lan; uniform vec3 n0, n1, n2; uniform vec3 nq; uniform vec2 mu; varying float vm; varying vec2 vu; varying vec2 vw; varying float vd;
 void main(){ vec3 c=texture2D(map,vu).rgb; float g=dot(c,vec3(.3,.59,.11)); c=mix(vec3(g),c,.95)*sang;
  if(nq.x>0.){ float v=smoothstep(nq.y,nq.z,g); vec3 n=v<.5?mix(n0,n1,v*2.):mix(n1,n2,v*2.-1.); c=mix(c,n,nq.x); }
  c=mix(c,vec3(g)*vec3(.07,.10,.19)+vec3(.012,.018,.04),dem);
  float a=op*vm; if(lan.z>0.) a*=1.-smoothstep(lan.z*.72,lan.z,distance(vw,lan.xy));
- c=mix(c,suong,smoothstep(1.7,6.5,vd/D)*.93); gl_FragColor=vec4(c,a); }`;
+ c=mix(c,suong,smoothstep(mu.y,mu.y*1.9+3.3,vd/D)*mu.x); gl_FragColor=vec4(c,a); }`;
 
 export type Nen = { src: string; rect: readonly number[]; op?: number; lop?: number; dem?: number; lan?: [number, number, number]; mep?: number };
 export type Nhuom = { mau: [string, string, string]; muc: number; tu?: number; den?: number; suong?: string };
@@ -129,6 +129,12 @@ export class But3D {
     const c = rong * (ve.height / ve.width), co = Math.cos(huong), si = Math.sin(huong), pos: number[] = [];
     [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].forEach(([u, v]) => { const x = u * rong, y = v * c; pos.push(p[0] + x * co - y * si, 0, p[1] + x * si + y * co); });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 2, 1, 0, 3, 2]);
+    const t = new THREE.CanvasTexture(ve); t.anisotropy = 8; this.rac.push(t); return this.them(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: op, depthTest: false, depthWrite: false, side: THREE.DoubleSide }), z);
+  }
+  /** tranh dựng đứng như bảng hiệu: chân ở p, quay mặt về hướng huong; vẽ trước nhà và cầu nên bị nhà, cầu che phía trước */
+  bang(ve: HTMLCanvasElement, p: P2, rong: number, huong: number, op = 1, z = 16) {
+    const c = rong * (ve.height / ve.width), co = Math.cos(huong), si = Math.sin(huong), a = rong / 2;
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([p[0] - a * co, c, p[1] - a * si, p[0] + a * co, c, p[1] + a * si, p[0] + a * co, 0, p[1] + a * si, p[0] - a * co, 0, p[1] - a * si], 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 2, 1, 0, 3, 2]);
     const t = new THREE.CanvasTexture(ve); t.anisotropy = 8; this.rac.push(t); return this.them(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: op, depthTest: false, depthWrite: false, side: THREE.DoubleSide }), z);
   }
   /** cột cây số: thân trắng, đầu tròn sơn đỏ, mặt trước có chữ; quay mặt về máy quay */
@@ -258,7 +264,7 @@ const canO = (c: Cam3, o: ORieng) => {
   return Math.max(...xs) > -20 && Math.min(...xs) < W + 20 && Math.max(...ys) > -20 && Math.min(...ys) < H + 20;
 };
 
-export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng[]; thuMucO: string; moO: (x: number, y: number, z: number) => number; dem: number; ve: (b: But3D) => void; /** nhân độ phân giải canvas (bìa phóng to) */ net?: number; /** nhuộm mặt đất theo 3 màu (tối, vừa, sáng) và màu chân trời */ nhuom?: Nhuom }> = ({ cam, khung, nen, o, thuMucO, moO, dem, ve, net = 1, nhuom }) => {
+export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng[]; thuMucO: string; moO: (x: number, y: number, z: number) => number; dem: number; ve: (b: But3D) => void; /** nhân độ phân giải canvas (bìa phóng to) */ net?: number; /** nhuộm mặt đất theo 3 màu (tối, vừa, sáng) và màu chân trời */ nhuom?: Nhuom; /** sương chân trời: [độ mờ 0..1, bắt đầu từ mấy lần khoảng cách tới giữa khung] */ muMo?: [number, number] }> = ({ cam, khung, nen, o, thuMucO, moO, dem, ve, net = 1, nhuom, muMo = [0.93, 1.7] }) => {
   const ref = React.useRef<HTMLCanvasElement>(null), gl = React.useRef<THREE.WebGLRenderer | null>(null);
   React.useLayoutEffect(() => {
     const tay = delayRender("Bản đồ 3D khung " + khung, { timeoutInMilliseconds: 90000 }); let bo = false;
@@ -280,7 +286,7 @@ export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng
         const p: number[] = [], uv: number[] = [], m: number[] = [], ix: number[] = [];
         for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = l + (w * i) / n, y = t + (h * j) / n; p.push(x, 0, y); uv.push(i / n, 1 - j / n); m.push(mo(x, y)); if (i < n && j < n) { const a = j * (n + 1) + i; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } }
         const G = new THREE.BufferGeometry(); G.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); G.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); G.setAttribute("mo", new THREE.Float32BufferAttribute(m, 1)); G.setIndex(ix);
-        const M = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: tex }, op: { value: u.op ?? 1 }, dem: { value: u.dem ?? dem }, D: { value: g.D }, sang: { value: 1.04 }, suong: { value: suong }, ...Object.fromEntries((nhuom?.mau ?? ["#000", "#000", "#000"]).map((m, i) => ["n" + i, { value: new THREE.Color(m) }])), nq: { value: new THREE.Vector3(nhuom?.muc ?? 0, nhuom?.tu ?? 0.1, nhuom?.den ?? 0.7) }, lan: { value: new THREE.Vector4(...(u.lan ?? [0, 0, 0]), 0) } } });
+        const M = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: tex }, op: { value: u.op ?? 1 }, dem: { value: u.dem ?? dem }, D: { value: g.D }, sang: { value: 1.04 }, suong: { value: suong }, ...Object.fromEntries((nhuom?.mau ?? ["#000", "#000", "#000"]).map((m, i) => ["n" + i, { value: new THREE.Color(m) }])), mu: { value: new THREE.Vector2(...muMo) }, nq: { value: new THREE.Vector3(nhuom?.muc ?? 0, nhuom?.tu ?? 0.1, nhuom?.den ?? 0.7) }, lan: { value: new THREE.Vector4(...(u.lan ?? [0, 0, 0]), 0) } } });
         const o3 = new THREE.Mesh(G, M); o3.renderOrder = z; o3.frustumCulled = false; S.add(o3); rac.push(G, M);
       };
       dung.forEach((n, i) => { const [l, t, w, h] = n.rect, e = n.mep ?? 0; mat(l, t, w, h, ta[i], (x, y) => (e ? Math.max(0, Math.min(1, Math.min(x - l, l + w - x, y - t, t + h - y) / e)) : 1), n, n.lop ?? i, 24); });

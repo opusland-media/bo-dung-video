@@ -117,7 +117,7 @@ const useSafeCheck = (on: boolean, f: number) => {
 const Rich: React.FC<{ t: string; hi?: string }> = ({ t, hi = GOLD }) => (
   <>{t.split("*").map((p, i) => (i % 2 ? <span key={i} style={{ color: hi, whiteSpace: p.length <= 22 ? "nowrap" : undefined }}>{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>))}</>
 );
-const shadow = "0 2px 4px rgba(0,0,0,0.8), 0 4px 22px rgba(0,0,0,0.6)";
+const shadow = "0 0 3px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.6), 0 2px 24px rgba(0,0,0,.55)";
 
 /* ---------- nhịp thời gian: toàn bộ mốc trong file tính theo giọng bản 1 ("giờ gốc"); moc đổi sang giọng thật ---------- */
 const MOC_GIONG = TTLT_TIMING.moc as unknown as [number, number][];
@@ -496,7 +496,7 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
 
   return (
     <AbsoluteFill style={{ background: "#05080A", overflow: "hidden" }}>
-      <BanDo3D cam={cam} khung={f0} nen={NEN(t)} o={O3D as unknown as ORieng[]} thuMucO="cbds_ttlt/o3d" moO={moO} dem={dem} ve={ve} net={net} />
+      <BanDo3D muMo={[0.96, 3]} cam={cam} khung={f0} nen={NEN(t)} o={O3D as unknown as ORieng[]} thuMucO="cbds_ttlt/o3d" moO={moO} dem={dem} ve={ve} net={net} />
       <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>
         {t > 12.0 && t < 14.4 && vong(R.at(0), GOLD)}
         {t > 52.0 && t < 53.8 && vong(R.at(D_RANH), ORANGE)}
@@ -529,7 +529,6 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
 
       {!bare && <>
         <AbsoluteFill style={{ background: "#05080A", opacity: Math.max(0.42 * docDim, 0.38 * lichDim, 0.42 * btDim) }} />
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(4,10,12,0.82) 0%, rgba(4,10,12,0.6) 18%, rgba(4,10,12,0) 32%, rgba(4,10,12,0) 68%, rgba(4,10,12,0.5) 78%, rgba(4,10,12,0.66) 100%)" }} />
         <ToLich t={t} a={5.35} b={9.7} ngay="30" thang="Tháng 6/2026" at={[540, 975]} rong={600} />
         <ConDau t={t} a={8.95} b={9.7} chu="CHƯA KHỞI CÔNG" at={[540, 1246]} co={58} />
         <SoDoBT t={t} />
