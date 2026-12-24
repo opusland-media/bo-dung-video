@@ -2,7 +2,6 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/BeVietnamPro";
 import { CumChu, DayThe, MAU, useChuSan } from "../components/CumChu";
-import { ConDau, ToLich } from "../components/BanDoFX";
 import { BanDo3D, But3D, Cam3, ORieng, chieu, oTo, xeLon } from "../components/BanDo3D";
 import { Callout, Cum, Doc, DocCard, GLASS, Pt, Zone, centroid, doan, herm, inSafe, lblW, mkRoute, prog, shadow, useSafeCheck, win } from "./CBDSMetroTTLT";
 import { TTLT } from "./CBDSMetroTTLTData";
@@ -38,12 +37,14 @@ const BAC2 = [mkRoute(P(HINH.mptv).filter((p) => p[0] > 950 && p[0] < 1430)), mk
 const kcB = (x: number, y: number) => Math.min(...BAC2.map((q) => { const p = q.at(q.distOf([x, y])); return Math.hypot(p[0] - x, p[1] - y); }));
 const moO = (x: number, y: number, z: number) => { const k0 = `${z}_${x}_${y}`; let v = nho.get(k0); if (v === undefined) { v = Math.max(0, Math.min(1, Math.max(((z >= 17 ? 75 : 290) - kcR(x, y)) / (z >= 17 ? 25 : 90), z >= 17 ? 0 : (250 - kcB(x, y)) / 90))); nho.set(k0, v); } return v; };
 
+const D_CONG = D_VGP - 175; // cổng biển báo
+
 /* ---------- vệt sáng chạy dọc tuyến theo lời đọc [giây, px trên tuyến] ---------- */
 const DK: [number, number][] = [[8.8, 20], [10.4, 330], [11.3, D_TV], [12.7, D_TV + 60], [14.4, D_TV + 330], [15.8, D_VGP - 120], [17.1, D_VGP + 130], [18.6, D_HLD - 20], [19.7, D_HLD + 40], [20.6, D_NT], [21.5, D_NT + 160], [23.0, D_VGP - 330], [25.8, D_VGP - 130], [26.4, D_VGP - 120]];
 const trace = (t: number) => interpolate(t, DK.map((d) => d[0]), DK.map((d) => d[1]), clamp);
 const muot = (t: number) => { let s = 0; for (let i = -4; i <= 4; i++) s += trace(t + i * 0.09); return s / 9; };
 const dMo = (t: number) => D0 + interpolate(t, [0, 3.7], [0.12, 1], { ...clamp, easing: Easing.bezier(0.35, 0, 0.6, 1) }) * (D_HLD - D0);
-const dCuoi = (t: number) => D_TV + 160 + (t - 49.3) * 88;
+const dCuoi = (t: number) => D_CONG + 60 + 74 * Math.max(0, t - 49.8) * Math.min(1, Math.max(0, t - 49.8) / 1.4);
 const chuThe = (t: number): Pt => R.at(t < 6 ? dMo(t) : t < 30 ? muot(t) : dCuoi(t));
 
 /* ---------- máy quay [giây, điểm nhìn, tỉ lệ, nghiêng, hướng nhìn, bám] : xa vừa phải, xoay êm ---------- */
@@ -53,8 +54,10 @@ const KEYS = [
   k(9.2, R.at(60), 1.35, 60, 122, 0.8), k(10.9, R.at(500), 1.45, 61, 118, 1), k(12.4, R.at(D_TV), 1.45, 60, 142, 1), k(14.0, R.at(1), 1.35, 60, 160, 1), k(15.8, R.at(1), 1.5, 61, 172, 1), k(17.2, R.at(1), 1.35, 60, 182, 1), k(18.7, R.at(1), 1.2, 58, 178, 1), k(20.3, R.at(1), 1.25, 59, 164, 1), k(21.5, R.at(1), 1.1, 57, 160, 1), k(22.2, R.at(1), 1.25, 57, 166, 1),
   k(23.2, R.at(1), 2.7, 62, 170, 1), k(25.6, R.at(1), 2.9, 62, 178, 1), k(27.3, [560, 1330], 0.25, 34, 174), k(31.0, [560, 1330], 0.27, 38, 160),
   k(32.8, [2500, 950], 0.36, 50, 140), k(34.6, [2700, 1050], 0.4, 52, 132), k(35.8, [1850, 560], 1.25, 58, 126), k(37.1, [1870, 545], 1.35, 59, 116), k(38.6, [2050, 850], 0.36, 48, 124), k(40.2, [2050, 900], 0.4, 51, 134),
-  k(41.7, R.at(D_GC), 1.5, 60, 150), k(43.0, [1790, 1070], 1.15, 57, 146), k(45.9, [1840, 1130], 1.35, 59, 160), k(47.2, R.at(D_VGP), 0.95, 57, 170), k(49.4, R.at(D_TV + 160), 1.3, 60, 160, 0.8), k(52, R.at(D_TV + 300), 1.45, 61, 170, 1), k(HET + 1.5, R.at(D_VGP), 1.3, 60, 180, 1),
+  k(41.7, R.at(D_GC), 1.5, 60, 150), k(43.0, [1790, 1070], 1.15, 57, 146), k(45.9, [1840, 1130], 1.35, 59, 160), k(47.3, R.at(1), 4.4, 62, 176, 1), k(49.7, R.at(1), 4.9, 63, 172, 1), k(51.4, R.at(1), 2.8, 61, 174, 1), k(HET + 1.5, R.at(1), 1.7, 60, 186, 1),
 ];
+/** cảnh cổng biển báo: đường to dần theo máy quay để thấy rõ làn, xe, thanh chắn */
+const cong = (t: number) => mo(t, 46.3, 47.3) * (1 - mo(t, 50.5, 52.0));
 export const camVd3b = (t: number): Cam3 => { const [x, y, ls, tilt, head, b] = herm(KEYS, t), q = chuThe(t), m = Math.max(0, Math.min(1, b)); return { cx: x + (q[0] - x) * m, cy: y + (q[1] - y) * m, s: Math.exp(ls), tilt: Math.max(30, Math.min(64, tilt)), head }; };
 
 /* ---------- khoanh vùng nơi được nhắc ---------- */
@@ -83,7 +86,7 @@ const caoTai = (b: But3D, d: number) => 17 * b.w(R.at(d)) * interpolate(d, [D0 -
 const pxDuong = (s: number) => interpolate(s, [0.22, 0.6, 1.2, 2.5], [9, 18, 40, 58], clamp);
 const MX = ["#F2F4F5", "#C9CED1", "#8E1B1F", "#2B4C7E", "#1F2327", "#F2F4F5", "#A8AEB2"];
 const veDuongCao = (b: But3D, t: number, sangToi: [number, number], op = 1) => {
-  const s = b.cam.s, px = pxDuong(s), st = Math.max(4, 8 / s), Q = doan(R, 0, R.total, st), n = Q.length - 1, D = (i: number) => (i / n) * R.total, hs = Q.map((_, i) => caoTai(b, D(i)));
+  const s = b.cam.s, px = pxDuong(s) * (1 + 3.4 * cong(t)), st = Math.max(4, 8 / s), Q = doan(R, 0, R.total, st), n = Q.length - 1, D = (i: number) => (i / n) * R.total, hs = Q.map((_, i) => caoTai(b, D(i)));
   b.dai(Q, { px: px * 3.4, color: GOLD, op: 0.34 * op, cong: true, z: 16 });
   b.cau(Q, hs, { px, color: "#FFFFFF", op: 1, nhip: 9, that: 0 });
   b.dai(Q, { px: px * 0.76, color: "#34383B", h: (i) => hs[i] + 0.4 * b.w(Q[i]) * s, z: 33 });
@@ -91,11 +94,43 @@ const veDuongCao = (b: But3D, t: number, sangToi: [number, number], op = 1) => {
   ke(0, 0.05, "#E9ECEE"); if (s > 0.8) { [-0.355, 0.355].forEach((u) => ke(u, 0.02, "#F2F2EC")); [-0.19, 0.19].forEach((u) => ke(u, 0.025, "#fff", [6, 8, 0])); }
   const [a, c] = sangToi; if (c - a > 2) { const V = doan(R, a, c, st), h = (i: number) => caoTai(b, a + ((c - a) * i) / (V.length - 1)) + 0.7 * b.w(V[i]) * s; if (s < 0.8) { b.dai(V, { px: px * 0.9, color: GOLD, op: 0.95 * op, h, z: 34 }); b.dai(V, { px: px * 2.6, color: GOLD, op: 0.5 * op, cong: true, h, z: 34 }); } else { [-0.47, 0.47].forEach((u) => { b.dai(V, { px: px * 0.12, color: GOLD, op, ngang: px * u, h, z: 34 }); b.dai(V, { px: px * 0.5, color: GOLD, op: 0.6 * op, ngang: px * u, cong: true, h, z: 34 }); }); } }
 };
+/** Cổng biển báo điện tử bắc ngang đường: LED lật số rồi dừng ở 26/12, hai thanh chắn sọc đỏ trắng nháy đèn, xe xếp hàng chờ */
+const LED = (() => { const m = document.createElement("canvas").getContext("2d")!; return (chu: string, w: number, h: number, co: number) => { m.canvas.width = w; m.canvas.height = h; m.clearRect(0, 0, w, h); m.fillStyle = "#fff"; m.textAlign = "center"; m.textBaseline = "middle"; m.font = `800 ${co}px ${F}`; m.fillText(chu, w / 2, h / 2 + co * 0.05, w * 0.94); return m.getImageData(0, 0, w, h).data; }; })();
+const cham = (x: CanvasRenderingContext2D, chu: string, x0: number, y0: number, nx: number, ny: number, o: number, co: number, mau: string, sang: number) => {
+  const d = LED(chu, nx, ny, co); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const on = d[(j * nx + i) * 4 + 3] > 110; x.globalAlpha = on ? sang : 0.16; x.fillStyle = on ? mau : "#5B4A22"; x.beginPath(); x.arc(x0 + (i + 0.5) * o, y0 + (j + 0.5) * o, o * 0.42, 0, 7); x.fill(); } x.globalAlpha = 1; };
+const veCong = (b: But3D, t: number) => {
+  const q = cong(t); if (q < 0.25) return;
+  const p = R.at(D_CONG), p1 = R.at(D_CONG + 8), hg = Math.atan2(p1[1] - p[1], p1[0] - p[0]), ng = hg + Math.PI / 2, w = b.w(p) * pxDuong(b.cam.s) * 4.4, rong = w * 2.35, CW = 1500, CH = 1240, u = CW / rong, cao = caoTai(b, D_CONG) * u; // u: px tranh mỗi đơn vị bản đồ
+  const c = document.createElement("canvas"); c.width = CW; c.height = CH; const x = c.getContext("2d")!;
+  const cot = (X: number) => { const g = x.createLinearGradient(X, 0, X + 54, 0); g.addColorStop(0, "#8F999F"); g.addColorStop(0.35, "#F3F6F7"); g.addColorStop(1, "#6C767C"); x.fillStyle = g; x.fillRect(X, 250, 54, CH - 250); };
+  cot(40); cot(CW - 94); x.strokeStyle = "#C9D1D5"; x.lineWidth = 16; x.strokeRect(48, 470, CW - 96, 74); x.lineWidth = 9; x.beginPath(); for (let i = 0; i < 18; i++) { const X = 60 + (i * (CW - 120)) / 18, e = (CW - 120) / 36; x.moveTo(X, 544); x.lineTo(X + e, 470); x.lineTo(X + 2 * e, 544); } x.stroke();
+  x.fillStyle = "#1B2126"; x.fillRect(120, 20, CW - 240, 470); x.strokeStyle = "#E6ECF1"; x.lineWidth = 10; x.strokeRect(120, 20, CW - 240, 470); x.fillStyle = "#07090A"; x.fillRect(146, 46, CW - 292, 418);
+  const lat = t < 47.45, so = lat ? `${String(10 + (Math.floor(t * 15) * 7) % 21)}/12` : "26/12", chop = lat ? 0.55 : Math.max(0.92, 1 - (t - 47.45));
+  x.shadowColor = "#FFB52E"; x.shadowBlur = lat ? 6 : 16; cham(x, so, 150, 52, 92, 22, 13.04, 27, t > 49.6 ? "#5BFF9A" : "#FFC23D", chop); x.shadowBlur = 0;
+  cham(x, t < 48.5 ? "DỰ KIẾN THÔNG XE" : t < 49.6 ? "CHỜ THÔNG BÁO" : "CHẠY ĐOẠN NÀO?", 150, 344, 240, 24, 4.98, 19, t < 48.5 ? "#FFFFFF" : t < 49.6 ? "#FF6B52" : "#5BFF9A", 1);
+  b.bang(c, p, rong, ng, Math.min(1, (q - 0.25) / 0.4), 37);
+  // thanh chắn ngay trước cổng, đặt trên mặt đường; "thông xe rồi" thì nhấc lên
+  const p2 = R.at(D_CONG - 9), r2 = w * 1.12, u2 = 1100 / r2, day = 560, d = document.createElement("canvas"); d.width = 1100; d.height = Math.ceil(caoTai(b, D_CONG - 9) * u2 + day); const y = d.getContext("2d")!, nhac = interpolate(t, [49.6, 50.15], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.3, 1.2) });
+  [[24, 1], [1076, -1]].forEach(([X, k0]) => {
+    y.fillStyle = "#F0B323"; y.fillRect(X - 24, day - 170, 48, 170); y.save(); y.translate(X, day - 120); y.rotate(-k0 * nhac * 1.35);
+    for (let i = 0; i < 8; i++) { y.fillStyle = i % 2 ? "#FFFFFF" : "#D8232A"; y.fillRect(k0 > 0 ? 24 + i * 62 : -24 - (i + 1) * 62, -28, 62, 56); } y.restore();
+    const on = nhac > 0 || Math.floor(t * 4) % 2 === (k0 > 0 ? 0 : 1), mau = nhac > 0 ? "#38E07B" : "#FF3B30"; y.fillStyle = on ? mau : "#5A1512"; y.shadowColor = mau; y.shadowBlur = on ? 40 : 0; y.beginPath(); y.arc(X, day - 195, 24, 0, 7); y.fill(); y.shadowBlur = 0;
+  });
+  b.bang(d, p2, r2, ng, Math.min(1, (q - 0.25) / 0.4), 36);
+};
 const veXe = (b: But3D, t: number, tam: number) => {
-  const s = b.cam.s; if (s < 0.75) return; const px = pxDuong(s), gian = 46;
+  const s = b.cam.s; if (s < 0.75) return;
+  const c0 = cong(t), hang = interpolate(c0, [0.1, 0.35], [0, 1], clamp), thuong = 1 - hang;
+  if (hang > 0) { // chiều ra Long Thành xếp hàng chờ trước thanh chắn; thanh nhấc lên thì lần lượt chạy
+    const px = pxDuong(s) * (1 + 3.4 * c0); for (const lan of [1, 2]) for (let i = 0; i < 12; i++) {
+      const n = (i * 5 + lan * 3) % 11, L0 = (px * 0.31) / s, di = Math.max(0, t - 49.95 - i * 0.13), d = D_CONG - 9 - L0 * (0.95 + (n % 3) * 0.06) - i * L0 * 1.42 + Math.min(di, 1) ** 2 * 45 + Math.max(0, di - 1) * 90, p = R.at(d), q = R.at(d + 3), g = Math.atan2(q[1] - p[1], q[0] - p[0]), w = b.w(p) * px * (lan === 1 ? 0.105 : 0.272), L = px * 0.29 * b.w(p) * hang;
+      b.dat(oTo(MX[(n + i) % 7]), [p[0] - Math.sin(g) * w, p[1] + Math.cos(g) * w], caoTai(b, d) + 0.1 * b.w(p) * s, g, L, 34);
+    }
+  }
+  if (thuong <= 0) return; const px = pxDuong(s), gian = 46;
   for (const [u, lan, v] of [[1, 1, 26], [1, 2, 19], [-1, 1, -26], [-1, 2, -19]] as const) for (let i = Math.floor((tam - 900 - v * t) / gian); i < (tam + 900 - v * t) / gian; i++) {
     const n = ((i * 7 + lan * 3 + (u > 0 ? 0 : 5)) % 11 + 11) % 11, d = i * gian + v * t + n * 1.6 + (lan === 1 ? 0 : 20); if (d < 20 || d > R.total - 20) continue;
-    const p = R.at(d), q = R.at(d + 3), p0 = R.at(d - 3), g = Math.atan2(q[1] - p0[1], q[0] - p0[0]), w = b.w(p) * px * (lan === 1 ? 0.105 : 0.272), lon = lan === 2 && n % 4 === 1, L = px * (lon ? 0.5 : 0.31) * b.w(p);
+    const p = R.at(d), q = R.at(d + 3), p0 = R.at(d - 3), g = Math.atan2(q[1] - p0[1], q[0] - p0[0]), w = b.w(p) * px * (lan === 1 ? 0.105 : 0.272), lon = lan === 2 && n % 4 === 1, L = px * (lon ? 0.5 : 0.31) * b.w(p) * thuong;
     b.dat(lon ? xeLon(n % 8 === 1 ? "#F4F6F7" : "#2B6CB0", n % 8 !== 1) : oTo(MX[n % 7]), [p[0] - Math.sin(g) * u * w, p[1] + Math.cos(g) * u * w], caoTai(b, d) + 0.5 * b.w(p) * s, g + (u < 0 ? Math.PI : 0), L, 34);
   }
 };
@@ -120,7 +155,7 @@ const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string; 
 
 /* ---------- cụm chữ bạc 3D ---------- */
 const CUM: Cum[] = [
-  { tren: [["Ngay ngày mai", -2], ["17 km trên cao", -2]], khoi: "VÀNH ĐAI 3", tk: -1.2, manh: "dự kiến", tm: 3.2, tay: "thông xe", tt: 3.6 },
+  { tren: [["Ngay ngày mai", -2], ["17 km trên cao", -2]], khoi: "VÀNH ĐAI 3", tk: -1.2, manh: "dự kiến", tm: 3.2, tay: "thông xe", tt: 3.5, gon: true },
   { tren: [["Từ Bình Dương", 4.46], ["ra Long Thành", 4.95]], khoi: "ĐI THẲNG", tk: 6.4, manh: "thêm", tm: 6.0, tay: "một đường", tt: 6.7 },
   { tren: [["Vậy", 7.22], ["đoạn này chạy", 7.48]], khoi: "QUA ĐÂU?", tk: 7.95 },
   { tren: [["Từ Mỹ Phước", 8.82], ["Tân Vạn lên", 9.9]], khoi: "NÚT TÂN VẠN", tk: 10.75, manh: "nơi gặp", tm: 11.76, tay: "Quốc lộ 1", tt: 11.95 },
@@ -134,7 +169,7 @@ const CUM: Cum[] = [
   { tren: [["Không phải", 34.88], ["dồn hết ra", 35.2]], khoi: "QUỐC LỘ 1", tk: 35.7, manh: "và", tm: 36.2, tay: "Xa lộ Hà Nội", tt: 36.35 },
   { tren: [["Khu Đông, Bình Dương", 37.28], ["Đồng Nai", 38.5]], khoi: "GẦN NHAU HƠN", tk: 39.1 },
   { tren: [["Chưa hết", 40.28], ["vừa duyệt nút", 41.1]], khoi: "GÒ CÔNG", tk: 41.95, manh: "đường nối", tm: 42.75, tay: "gần 6 km", tt: 43.2, gon: true },
-  { tren: [["Ngày thông xe", 46.58], ["dự kiến", 46.9]], khoi: "26/12", tk: 47.45, manh: "chờ", tm: 48.5, tay: "thông báo chính thức", tt: 48.7, gon: true },
+  { tren: [["Ngày thông xe", 46.58], ["dự kiến", 46.9]], khoi: "THÁNG 12", tk: 47.8, manh: "chờ", tm: 48.5, tay: "thông báo chính thức", tt: 48.7 },
   { tren: [["Thông xe rồi", 49.6], ["bạn sẽ", 50.55]], khoi: "CHẠY THỬ", tk: 50.8, manh: "đoạn nào", tm: 51.0, tay: "trước?", tt: 51.3 },
   { tren: [["Bình luận nhé", 51.86], ["theo dõi", 52.6]], khoi: "CHUYỆN BĐS", tk: 52.95, manh: "cập nhật", tm: 53.7, tay: "hạ tầng mỗi ngày", tt: 54.1 },
 ];
@@ -143,7 +178,7 @@ const v = (x0: number, y0: number, x1: number, y1: number, w: number, a: number)
 const DOCS: Doc[] = [
   { src: "cbds_vd3b/doc/tt1.jpg", ar: 1440 / 1550, a: 29.15, b: 31.3, rot: -0.8, tag: "Báo Tuổi Trẻ, 23/12/2026", cam: [[29.15, 0.5, 0.42, 1.0], [31.3, 0.5, 0.45, 0.95]], marks: [v(474, 426, 621, 448, 775, 29.9), v(33, 503, 287, 525, 775, 30.4)] },
   { src: "cbds_vd3b/doc/tt2.jpg", ar: 3600 / 1550, a: 40.75, b: 42.75, rot: 0.8, tag: "Báo Tuổi Trẻ, 23/12/2026", cam: [[40.75, 0.5, 0.43, 1.0], [41.3, 0.5, 0.43, 1.0], [42.7, 0.5, 0.75, 1.0]], marks: [v(24, 110, 356, 148, 775, 41.25)] },
-  { src: "cbds_vd3b/doc/kt.jpg", ar: 1960 / 1582, a: 46.45, b: 48.35, rot: -0.8, tag: "Báo Kiến Thức, 23/12/2026", cam: [[46.45, 0.5, 0.42, 1.0], [48.3, 0.5, 0.41, 0.96]], marks: [v(112, 66, 668, 111, 791, 46.85), v(595, 367, 651, 392, 791, 47.5)] },
+  { src: "cbds_vd3b/doc/kt.jpg", ar: 1960 / 1582, a: 2.45, b: 4.35, rot: -0.8, tag: "Báo Kiến Thức, 23/12/2026", cam: [[2.45, 0.5, 0.42, 1.0], [4.3, 0.5, 0.41, 0.96]], marks: [v(112, 66, 668, 111, 791, 2.85), v(595, 367, 651, 392, 791, 3.35)] },
 ];
 
 /** Tiếng: giọng đọc giữ nguyên, hiệu ứng rất nhỏ (góp ý anh Hoàng 24/12) */
@@ -154,10 +189,10 @@ export const TiengVd3b: React.FC<{ sfx?: boolean }> = ({ sfx = true }) => <>
   {sfx && <>
     <Tieng q={0} f="cs_cut/hit" v={0.6} />
     {CUM.filter((c) => c.tk > 0).map((c) => <Tieng key={c.tk} q={c.tk} f="cs_cut/snap" v={0.5} d={20} />)}
-    {[4.4, 8.7, 21.9, 26.0, 31.3, 34.85, 37.2, 49.5].map((q) => <Tieng key={"s" + q} q={q - 0.2} f="cs_cut/swoosh" v={0.6} />)}
-    {[...DOCS.map((d) => d.a), 48.2].map((q) => <Tieng key={"d" + q} q={q} f="cs_foley/paper_slide" v={0.7} />)}
+    {[4.4, 8.7, 21.9, 26.0, 31.3, 34.85, 37.2, 46.6, 49.9].map((q) => <Tieng key={"s" + q} q={q - 0.2} f="cs_cut/swoosh" v={0.6} />)}
+    {DOCS.map((d) => d.a).map((q) => <Tieng key={"d" + q} q={q} f="cs_foley/paper_slide" v={0.7} />)}
     {DOCS.flatMap((d) => d.marks).map((m) => <Tieng key={"m" + m[4]} q={m[4]} f="cs_foley/pencil" v={0.45} d={14} />)}
-    <Tieng q={49.0} f="cs_foley/desk_thock" v={1} />
+    <Tieng q={47.45} f="cs_cut/low_hit" v={0.7} />
     {[...LABELS.map((L) => L.a), ...ZONES.flatMap((z) => z.wins.filter((w) => w.name).map((w) => w.a))].map((q, i) => <Tieng key={"l" + i} q={q} f="cs_cut/tick" v={0.35} d={20} />)}
   </>}
 </>;
@@ -165,7 +200,7 @@ export const TiengVd3b: React.FC<{ sfx?: boolean }> = ({ sfx = true }) => <>
 export const CBDSVd3b: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; at?: number; quay?: (c: Cam3) => Cam3; net?: number }> = ({ safeCheck = false, sfx = true, bare = false, at, quay, net }) => {
   const f0 = useCurrentFrame(), f = at ?? f0, t = f / FPS, chuSan = useChuSan(); useSafeCheck(safeCheck, f0);
   const cam = quay ? quay(camVd3b(t)) : camVd3b(t);
-  const docCur = DOCS.filter((q) => t > q.a && t < q.b), docDim = Math.max(0, ...DOCS.map((q) => win(t, q.a, q.b, 0.35)), win(t, 48.1, 49.7, 0.3));
+  const docCur = DOCS.filter((q) => t > q.a && t < q.b), docDim = Math.max(0, ...DOCS.map((q) => win(t, q.a, q.b, 0.35)));
   const ve = (b: But3D) => {
     ZONES.forEach((z) => veVung(b, z, t));
     const st = Math.max(4, 10 / cam.s);
@@ -180,7 +215,7 @@ export const CBDSVd3b: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
     const v7 = win(t, 25.9, 31.5, 0.4); if (v7 > 0) { const d = V76.total * mo(t, 26.1, 28.6); veDuong(b, doan(V76, 0, Math.max(10, d), st), "#C9D3DA", 9, v7); if (d < V76.total) veDau(b, V76.at(d), WHITE); }
     if (nk > 0) { const op = interpolate(t, [46.0, 46.4], [1, 0], clamp); veDuong(b, doan(NOI, 0, NOI.total * nk, st), GREEN, 18, op); if (nk < 1) veDau(b, NOI.at(NOI.total * nk), GREEN); else veLuong(b, NOI, t, "#EFFFF8", op, 8); if (t > 44.2) veDuong(b, doan(QL1, 0, QL1.total, st), "#E8EEF2", 9, op * mo(t, 44.2, 44.7)); }
     const toi = t < 4.3 ? dMo(t) : t < 8.7 ? D_HLD : t < 21.95 ? Math.max(D0, muot(t)) : D_HLD, theo = t > 8.7 && t < 21.95;
-    veDuongCao(b, t, [D0, toi]); veXe(b, t, R.distOf([cam.cx, cam.cy]));
+    veDuongCao(b, t, [D0, toi]); veCong(b, t); veXe(b, t, R.distOf([cam.cx, cam.cy]));
     if (t < 3.7 || (theo && t < 21.7)) { const d = Math.max(20, t < 3.7 ? toi : muot(t)); veDau(b, R.at(d), GOLD, caoTai(b, d) + b.w(R.at(d)) * 3); }
     b.nha(NHA as unknown as [number, Pt[], number][], (KM / 1000) * 1.3, () => 1, 0);
   };
@@ -200,8 +235,6 @@ export const CBDSVd3b: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
       })}
       <AbsoluteFill style={{ background: "#05080A", opacity: 0.42 * docDim }} />
       {docCur.map((q) => <DocCard key={q.a} d={q} t={t} last />)}
-      <ToLich t={t} a={48.2} b={49.5} ngay="26" thang="Tháng 12/2026" at={[540, 975]} rong={600} />
-      <ConDau t={t} a={49.0} b={49.5} chu="DỰ KIẾN" at={[540, 1246]} co={70} />
       {chuSan && CUM.map((c, i) => t >= c.tren[0][1] && (i + 1 === CUM.length || t < CUM[i + 1].tren[0][1] + 0.1) ? <CumChu key={i} t={t} ra={i + 1 < CUM.length ? CUM[i + 1].tren[0][1] - 0.28 : undefined} tren={c.tren} khoi={c.khoi} tk={c.tk} co={c.gon ? 128 : 210} manh={c.manh} tm={c.tm} tay={c.tay} tt={c.tt} coTay={c.gon ? 104 : (c.tay ?? "").length > 14 ? 96 : 126} mau={MAU.bac} y={c.gon ? 154 : 160} /> : null)}
       <DayThe t={t} ra={25.6} mau={MAU.bac} y={1450} w={414} h={142} the={[["Quy mô", "4 LÀN CAO TỐC", 22.7], ["Vận tốc thiết kế", "100 KM/H", 24.3]]} />
       <DayThe t={t} ra={46.0} mau={MAU.bac} y={1450} w={414} h={142} the={[["Đường nối dài", "GẦN 6 KM", 43.4], ["Từ Xa lộ Hà Nội", "RA VÀNH ĐAI 3", 44.6]]} />
