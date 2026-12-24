@@ -1,6 +1,6 @@
 # Kịch bản 11: Vành đai 3, 17 km trên cao sắp thông xe
 
-Trạng thái: soạn 24/12/2026, **anh Hoàng ĐÃ DUYỆT lời đọc 24/12**, đã tạo giọng và dựng `CBDSVd3b`, video chờ duyệt. Lời đọc: `11-vanh-dai-3-thong-xe.loi-doc.txt`.
+Trạng thái: soạn 24/12/2026, **anh Hoàng ĐÃ DUYỆT lời đọc 24/12**, đã dựng `CBDSVd3b`, video đã duyệt, hẹn đăng 6h sáng 25/12. Lời đọc: `11-vanh-dai-3-thong-xe.loi-doc.txt`.
 Lý do chọn: anh dặn 24/12 chỉ làm tin mới; Quốc lộ 13 (số 9) tin gần nhất là 3/12, phần TP.HCM đã khởi công 29/8/2026.
 **Gấp:** "Chỉ còn hai ngày nữa" chỉ đúng nếu đăng ngày 24/12. Đăng 25/12 đổi thành "Ngay ngày mai"; đăng sau 26/12 phải kiểm tra đã thông xe thật chưa rồi viết lại câu mở và câu "Ngày thông xe".
 
