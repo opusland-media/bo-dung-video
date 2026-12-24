@@ -72,3 +72,8 @@ Mã: `src/components/BanDoFX.tsx`. Xem thử: composition `BanDoFXDemo` (22 giâ
 - Tàu metro TP.HCM: màu theo tàu metro số 1 thật (ảnh VnExpress): thân bạc sáng, dải xanh dương `#0A84D0` sát mái và dưới cửa sổ, buồng lái kính đen ở cả hai đầu. Cầu cạn màu bê tông, hai đường ray, viền vàng mảnh để nhận ra tuyến.
 - Đường ô tô: vẽ thành con đường thật (nhựa, vạch sơn, dải phân cách cây xanh, 2 làn mỗi chiều); xe nằm gọn trong làn, đi bên phải, hai chiều ngược nhau (`veCaoToc`, `veXe`).
 - Nhà cao tầng nổi 3D (`But3D.nha`): anh Hoàng cho làm thử 24/12/2026 trong video metro Thủ Thiêm, anh xem clip và duyệt đưa vào bản chính cùng ngày. Ranh và chiều cao từ OpenStreetMap (`CBDSMetroTTLTNha.json`), trên hình phóng cao 1,7 lần.
+
+## Phong cách riêng của kênh: 3 mẫu thử, CHỜ ANH HOÀNG CHỌN (24/12/2026)
+Anh Hoàng chê chữ và bố cục "còn chung chung, giống đa phần video bản đồ trên thị trường", muốn "độc bản của mình, từ màu sắc cho tới mọi thứ khác". Mẫu ở `src/compositions/PhongCachThu.tsx` (khung 0 = biển báo + cột cây số, 1 = sơn mài, 2 = biển hiệu xưa + gạch bông). Chưa chọn thì không áp vào video nào.
+- Công cụ mới trong `BanDo3D`: `nhuom` (nhuộm mặt đất 3 màu), `But3D.tranh` (chữ sơn nằm trên mặt đất), `But3D.cotKm` (cột cây số), `nha(..., mau)`.
+- Lỗi cần tránh: tấm màu đặc phủ sát đáy lên khung 3D làm phần trên bản đồ bị đen đúng bằng chiều cao tấm đó. Cho màu trong suốt nhẹ (`rgba(..., .985)`) là hết.
