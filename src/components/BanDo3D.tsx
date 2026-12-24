@@ -269,6 +269,9 @@ export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng
       // cho mọi khối vào chung một lượt vẽ theo renderOrder, nếu không mặt đất (trong suốt) sẽ đè lên khối đặc
       b.nhom.traverse((x) => { const m = (x as THREE.Mesh).material; if (m) (Array.isArray(m) ? m : [m]).forEach((y) => { y.transparent = true; }); });
       R.render(S, cm); R.getContext().finish(); [...rac, ...b.rac].forEach((r) => r.dispose());
+      // chờ trình duyệt ghép xong lớp chữ/lớp tối lên canvas (2 nhịp vẽ), nếu không khung chụp có thể thiếu lớp phủ và bị chớp sáng
+      const nhip = () => new Promise<void>((xong) => { const h = setTimeout(xong, 400); requestAnimationFrame(() => { clearTimeout(h); xong(); }); });
+      await nhip(); await nhip(); await nhip();
     })().then(() => continueRender(tay), (e) => { continueRender(tay); throw e; });
     return () => { bo = true; };
   });
