@@ -43,7 +43,7 @@ void main(){ vec3 c=texture2D(map,vu).rgb; float g=dot(c,vec3(.3,.59,.11)); c=mi
 
 export type Nen = { src: string; rect: readonly number[]; op?: number; lop?: number; dem?: number; lan?: [number, number, number]; mep?: number };
 export type ORieng = [string, number, number, number, number];
-type RO = { px: number; color: string; op?: number; h?: number | ((i: number) => number); cong?: boolean; mau?: number; dash?: [number, number, number]; phang?: number; lech?: P2; z?: number; mo?: (i: number) => number };
+type RO = { px: number; color: string; op?: number; h?: number | ((i: number) => number); cong?: boolean; mau?: number; dash?: [number, number, number]; phang?: number; lech?: P2; ngang?: number; z?: number; mo?: (i: number) => number };
 
 /** Bút vẽ tức thời: mỗi khung hình gọi lại từ đầu. px = bề rộng tính theo điểm ảnh tại giữa khung. */
 export class But3D {
@@ -72,7 +72,8 @@ export class But3D {
       const w = (this.w(p, o.phang ?? 0.5) * o.px) / 2, h = typeof o.h === "function" ? o.h(i) : o.h ?? 0;
       let a = (o.op ?? 1) * (o.mo ? o.mo(i) : 1);
       if (o.dash) a *= ((s + o.dash[2]) % (o.dash[0] + o.dash[1]) + o.dash[0] + o.dash[1]) % (o.dash[0] + o.dash[1]) < o.dash[0] ? 1 : 0;
-      cot.forEach((u, j) => { pos.push(p[0] + L[0] + N[i][0] * w * u, h, p[1] + L[1] + N[i][1] * w * u); col.push(c.r, c.g, c.b, a * al[j]); });
+      const ng = this.w(p, o.phang ?? 0.5) * (o.ngang ?? 0);
+      cot.forEach((u, j) => { pos.push(p[0] + L[0] + N[i][0] * (w * u + ng), h, p[1] + L[1] + N[i][1] * (w * u + ng)); col.push(c.r, c.g, c.b, a * al[j]); });
       if (i) for (let j = 0; j + 1 < cot.length; j++) { const b = i * cot.length + j, a0 = b - cot.length; idx.push(a0, b, a0 + 1, a0 + 1, b, b + 1); }
     });
     this.khoi(pos, idx, col, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: (o.z ?? 20) > 30, side: THREE.DoubleSide, blending: o.cong ? THREE.AdditiveBlending : THREE.NormalBlending }), o.z ?? 20);
@@ -84,17 +85,20 @@ export class But3D {
     this.them(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false, depthTest: false, side: THREE.DoubleSide }), 12);
   }
   /** cầu cạn: mặt cầu + thành + trụ. hs: độ cao từng điểm */
-  cau(P: P2[], hs: number[], o: { px: number; color: string; op: number; nhip: number; dem?: number }) {
+  cau(P: P2[], hs: number[], o: { px: number; color: string; op: number; nhip: number; dem?: number; that?: number }) {
     if (P.length < 2) return;
-    const N = But3D.phap(P), sang = 1 - 0.55 * (o.dem ?? 0), S: P2 = [0.75, 0.55];
+    const th = o.that ?? 0, N = But3D.phap(P), sang = 1 - 0.55 * (o.dem ?? 0), S: P2 = [0.75, 0.55];
     this.dai(P, { px: o.px * 1.25, color: "#000", op: 0.42 * o.op, lech: [0, 0], z: 14, phang: 0.5, h: 0 });
     // bóng đổ
     { const Q = P.map((p, i): P2 => [p[0] + S[0] * hs[i], p[1] + S[1] * hs[i]]); this.dai(Q, { px: o.px * 1.1, color: "#000", op: 0.38 * o.op, z: 15 }); }
     const pos: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color(o.color);
     const be = (r: number, g: number, b: number) => [r * sang, g * sang, b * sang, o.op];
     // mặt cắt: [ngang, cao(tỉ lệ bề dày), màu]
-    const T = be(0.93, 0.93, 0.9), M = [c.r, c.g, c.b, o.op], V = [1, 1, 0.92, o.op], K = be(0.5, 0.53, 0.55), Kd = be(0.36, 0.39, 0.42);
-    const cat: [number, number, number[]][] = [[-1, -1, Kd], [-1, 0.25, K], [-1, 0.25, T], [-0.74, 0.25, T], [-0.74, 0, M], [-0.12, 0, M], [-0.12, 0, V], [0.12, 0, V], [0.12, 0, M], [0.74, 0, M], [0.74, 0.25, T], [1, 0.25, T], [1, 0.25, K], [1, -1, Kd]];
+    const tron = (a: number[], b: number[]) => a.map((x, i) => x + (b[i] - x) * th), VG = [c.r, c.g, c.b, o.op];
+    const T = tron(be(0.93, 0.93, 0.9), be(0.8, 0.81, 0.79)), M = tron(VG, be(0.56, 0.57, 0.57)), V = tron([1, 1, 0.92, o.op], be(0.72, 0.73, 0.72)), RA = tron(VG, be(0.24, 0.22, 0.21)), K = be(0.5, 0.53, 0.55), Kd = be(0.36, 0.39, 0.42);
+    const day0 = 0.02, ray = (x: number): [number, number, number[]][] => [[x - 0.17, 0, M], [x - 0.17, day0, RA], [x - 0.1, day0, RA], [x - 0.1, 0, M], [x + 0.1, 0, M], [x + 0.1, day0, RA], [x + 0.17, day0, RA], [x + 0.17, 0, M]];
+    // lan can bê tông có vạch vàng của tuyến, hai đường ray, lối đi giữa
+    const cat: [number, number, number[]][] = [[-1, -1, Kd], [-1, 0.42, K], [-1, 0.42, T], [-0.93, 0.42, T], [-0.93, 0.42, VG], [-0.84, 0.42, VG], [-0.84, 0, M], ...ray(-0.42), [-0.07, 0, M], [-0.07, 0, V], [0.07, 0, V], [0.07, 0, M], ...ray(0.42), [0.84, 0, M], [0.84, 0.42, VG], [0.93, 0.42, VG], [0.93, 0.42, T], [1, 0.42, T], [1, 0.42, K], [1, -1, Kd]];
     P.forEach((p, i) => {
       const w = (this.w(p) * o.px) / 2, day = Math.min(w * 0.55, hs[i] * 0.6);
       cat.forEach(([u, v, m]) => { pos.push(p[0] + N[i][0] * w * u, hs[i] + v * day, p[1] + N[i][1] * w * u); col.push(...m); });
@@ -138,12 +142,16 @@ export class But3D {
 /* ---------- khối dựng sẵn (dài 1 đơn vị theo trục x, đáy ở h = 0) ---------- */
 const nho = new Map<string, unknown>();
 const mot = <T,>(k: string, f: () => T): T => { if (!nho.has(k)) nho.set(k, f()); return nho.get(k) as T; };
-const hong = (ngam: boolean, dem: number) => mot(`h${ngam}${dem > 0.5}`, () => {
-  const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d")!;
-  x.fillStyle = ngam ? "#BDF1FF" : "#F4F6F7"; x.fillRect(0, 0, 512, 128); x.fillStyle = dem > 0.5 ? "#FFE9A8" : "#17252E"; x.fillRect(0, 30, 512, 40);
-  x.fillStyle = ngam ? "#BDF1FF" : "#F4F6F7"; for (let i = 0; i < 9; i++) x.fillRect(i * 64 - 5, 30, 10, 40);
-  x.fillStyle = ngam ? "#22B8E0" : "#E5383B"; x.fillRect(0, 84, 512, 18);
-  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+// màu tàu metro số 1 (Hitachi) đo từ ảnh VnExpress: thân bạc sáng, dải xanh dương sát mái và dưới cửa sổ
+const XANH = "#0A84D0", BAC = "#E3E7E9";
+const hong = (dau: boolean, ngam: boolean, dem: number) => mot(`h${dau}${ngam}${dem > 0.5}`, () => {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const x = c.getContext("2d")!, xe = (a: string, l: number, t: number, w: number, h: number) => { x.fillStyle = a; x.fillRect(l, t, w, h); };
+  const kinh = dem > 0.5 || ngam ? "#FFEFC0" : "#1A262E", than = ngam ? "#DDF4FB" : BAC;
+  xe(than, 0, 0, 1024, 256); xe(XANH, 0, 0, 1024, 46); // dải xanh sát mái
+  xe(XANH, 0, 158, 1024, 34); xe("#B4BBBF", 0, 226, 1024, 30); // dải xanh dưới cửa sổ, gầm xám
+  for (let i = 0; i < 4; i++) { const l = 60 + i * 240; xe("#C3CACD", l, 60, 84, 164); xe(kinh, l + 8, 70, 30, 76); xe(kinh, l + 46, 70, 30, 76); xe("#8D979C", l + 40, 60, 4, 164); xe(XANH, l, 158, 84, 34); if (i < 3) { xe(kinh, l + 104, 74, 52, 66); xe(kinh, l + 164, 74, 52, 66); } }
+  if (dau) { x.fillStyle = XANH; x.beginPath(); x.moveTo(1024, 0); x.lineTo(930, 0); x.quadraticCurveTo(925, 120, 1024, 200); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
 });
 const than = (dau: boolean, w: number, h: number) => mot(`t${dau}${w}${h}`, () => {
   const s = new THREE.Shape(); s.moveTo(-0.485, 0.02); s.lineTo(0.485, 0.02);
@@ -155,20 +163,25 @@ const than = (dau: boolean, w: number, h: number) => mot(`t${dau}${w}${h}`, () =
   return g;
 });
 /** một toa tàu */
-export const toaTau = (dau: boolean, ngam: boolean, dem = 0) => {
+export const toaTau = (dau: boolean, ngam: boolean, dem = 0, duoi = false) => {
   const k = `m${ngam}${dem > 0.5}`;
-  const side = mot(k + "s", () => new THREE.MeshLambertMaterial({ map: hong(ngam, dem), emissive: new THREE.Color(ngam || dem > 0.5 ? 0.4 : 0.12, ngam || dem > 0.5 ? 0.4 : 0.12, ngam || dem > 0.5 ? 0.4 : 0.12) }));
-  const top = mot(k + "t", () => new THREE.MeshLambertMaterial({ color: ngam ? "#9BE4F7" : "#E5383B", emissive: ngam ? "#1C6E85" : "#4A0E10" }));
+  const side = mot(k + dau + "s", () => new THREE.MeshLambertMaterial({ map: hong(dau, ngam, dem), emissive: new THREE.Color(ngam || dem > 0.5 ? 0.4 : 0.12, ngam || dem > 0.5 ? 0.4 : 0.12, ngam || dem > 0.5 ? 0.4 : 0.12) }));
+  const top = mot(k + "t", () => new THREE.MeshLambertMaterial({ color: ngam ? "#D6F3FB" : "#D3D8DA", emissive: ngam ? "#2A7F98" : "#2A2C2D" }));
   const G = new THREE.Group(); G.add(new THREE.Mesh(than(dau, 0.3, 0.3), [side, top]));
+  // máy lạnh trên nóc và hai mép mái xanh
+  [-0.22, 0.14].forEach((x) => { const o = new THREE.Mesh(mot("ml", () => new THREE.BoxGeometry(0.2, 0.03, 0.17)), mot("mml", () => new THREE.MeshLambertMaterial({ color: "#B9BFC2", emissive: "#1c1c1c" }))); o.position.set(x, 0.32, 0); G.add(o); });
+  [-1, 1].forEach((u) => { const o = new THREE.Mesh(mot("mx1", () => new THREE.BoxGeometry(0.9, 0.012, 0.035)), mot("mmx", () => new THREE.MeshLambertMaterial({ color: XANH, emissive: "#06385A" }))); o.position.set(-0.04, 0.312, u * 0.128); G.add(o); });
   if (dau) {
-    const kinh = new THREE.Mesh(mot("kinh", () => new THREE.BoxGeometry(0.02, 0.1, 0.22)), mot("mk", () => new THREE.MeshBasicMaterial({ color: "#0D1920" }))); kinh.position.set(0.455, 0.2, 0); kinh.rotation.z = 0.42; G.add(kinh);
-    [-1, 1].forEach((u) => { const d = new THREE.Mesh(mot("den", () => new THREE.SphereGeometry(0.022, 8, 6)), mot("md", () => new THREE.MeshBasicMaterial({ color: "#FFF4C4" }))); d.position.set(0.505, 0.07, u * 0.1); G.add(d); });
+    [[0.03, 0.045, 0.27, 0.49, 0.112, XANH], [0.03, 0.07, 0.27, 0.503, 0.055, "#EEF1F2"]].forEach(([x, y, z, px, py, m], i) => { const o = new THREE.Mesh(mot("mui" + i, () => new THREE.BoxGeometry(x as number, y as number, z as number)), mot("mmui" + i, () => new THREE.MeshLambertMaterial({ color: m as string, emissive: new THREE.Color(m as string).multiplyScalar(0.2) }))); o.position.set(px as number, py as number, 0); G.add(o); });
+    const kinh = new THREE.Mesh(mot("kinh", () => new THREE.BoxGeometry(0.03, 0.15, 0.24)), mot("mk", () => new THREE.MeshBasicMaterial({ color: "#0D1920" }))); kinh.position.set(0.458, 0.205, 0); kinh.rotation.z = 0.42; G.add(kinh);
+    [-1, 1].forEach((u) => { const d = new THREE.Mesh(mot("den", () => new THREE.SphereGeometry(0.022, 8, 6)), duoi ? mot("mdo", () => new THREE.MeshBasicMaterial({ color: "#FF3B30" })) : mot("md", () => new THREE.MeshBasicMaterial({ color: "#FFF4C4" }))); d.position.set(0.512, 0.07, u * 0.1); G.add(d); });
   }
   return G;
 };
 /** ô tô con */
 export const oTo = (color: string) => {
-  const G = new THREE.Group(), m = mot("xe" + color, () => new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.2) }));
+  const G = new THREE.Group(); [-0.3, 0.3].forEach((x) => [-1, 1].forEach((u) => { const b = new THREE.Mesh(mot("bx", () => { const g = new THREE.CylinderGeometry(0.095, 0.095, 0.07, 12); g.rotateX(Math.PI / 2); return g; }), mot("mbx", () => new THREE.MeshLambertMaterial({ color: "#15181A" }))); b.position.set(x, 0.095, u * 0.2); G.add(b); }));
+  const m = mot("xe" + color, () => new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.2) }));
   const a = new THREE.Mesh(mot("xa", () => new THREE.BoxGeometry(1, 0.2, 0.44)), m); a.position.y = 0.17; G.add(a);
   const b = new THREE.Mesh(mot("xb", () => { const g = new THREE.BoxGeometry(0.56, 0.2, 0.4), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) * 0.72); p.setZ(i, p.getZ(i) * 0.84); } g.computeVertexNormals(); return g; }), mot("xk", () => new THREE.MeshLambertMaterial({ color: "#1B2B36", emissive: "#0A1116" }))); b.position.set(-0.05, 0.36, 0); G.add(b);
   const c = new THREE.Mesh(mot("xn", () => new THREE.BoxGeometry(0.36, 0.02, 0.32)), m); c.position.set(-0.05, 0.47, 0); G.add(c);
@@ -245,5 +258,15 @@ export const nhaGa = (ngam: boolean, dem = 0) => {
   [-1, 1].forEach((u) => { hop("g4", 1, 0.05, 0.1, 0, 0.0, u * 0.19, be); [-0.42, -0.14, 0.14, 0.42].forEach((x) => hop("g5", 0.02, 0.2, 0.02, x, 0.11, u * 0.225, be)); });
   // mái vòm hai bên, chừa khe giữa để thấy tàu
   [0.42, 1.92].forEach((a) => { const o = new THREE.Mesh(mot("gmv" + a, () => { const g = new THREE.CylinderGeometry(0.26, 0.26, 1.06, 12, 1, true, a, 0.8); g.rotateZ(Math.PI / 2); return g; }), tr); o.position.y = 0.1; G.add(o); });
+  return G;
+};
+
+/** xe khách / xe tải thùng */
+export const xeLon = (color: string, tai: boolean) => {
+  const G = new THREE.Group(), m = mot("xl" + color, () => new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.18) })), k = mot("xk", () => new THREE.MeshLambertMaterial({ color: "#1B2B36", emissive: "#0A1116" }));
+  const h = (n: string, x: number, y: number, z: number, px: number, py: number, v: THREE.Material) => { const o = new THREE.Mesh(mot(n, () => new THREE.BoxGeometry(x, y, z)), v); o.position.set(px, py, 0); G.add(o); };
+  if (tai) { h("t1", 0.74, 0.3, 0.27, -0.13, 0.22, m); h("t2", 0.2, 0.22, 0.26, 0.38, 0.17, mot("cb", () => new THREE.MeshLambertMaterial({ color: "#E8ECEE", emissive: "#222" }))); h("t3", 0.03, 0.09, 0.23, 0.475, 0.21, k); }
+  else { h("b1", 1, 0.27, 0.25, 0, 0.19, m); h("b2", 0.92, 0.09, 0.256, -0.01, 0.24, k); h("b3", 0.02, 0.14, 0.22, 0.495, 0.22, k); }
+  h("b4", 0.8, 0.07, 0.24, 0, 0.04, mot("mbx", () => new THREE.MeshLambertMaterial({ color: "#15181A" })));
   return G;
 };

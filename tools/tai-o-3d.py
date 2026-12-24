@@ -14,12 +14,13 @@ TOKEN = os.environ["MAPBOX_TOKEN"].strip()
 G = 256 * 2 ** 14
 OX = (J["lon0"] + 180) / 360 * G
 la = math.radians(J["lat1"]); OY = (1 - math.log(math.tan(la) + 1 / math.cos(la)) / math.pi) / 2 * G
-P = J["pts"]
+DS = [J["pts"]] + J.get("nhanh", [])  # tuyến chính + các đường phụ cần quay gần
+P = [p for q in DS for p in q]
 
 
 def kc(cx, cy):
     b = 1e9
-    for (ax, ay), (bx, by) in zip(P, P[1:]):
+    for (ax, ay), (bx, by) in [c for q in DS for c in zip(q, q[1:])]:
         dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy or 1
         t = max(0, min(1, ((cx - ax) * dx + (cy - ay) * dy) / L)); b = min(b, math.hypot(cx - ax - t * dx, cy - ay - t * dy))
     return b

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/BeVietnamPro";
 import { ConDau, ToLich } from "../components/BanDoFX";
-import { BanDo3D, But3D, Cam3, ORieng, chieu, mayBay, nhaGa, oTo, toaTau } from "../components/BanDo3D";
+import { BanDo3D, But3D, Cam3, ORieng, chieu, mayBay, nhaGa, oTo, toaTau, xeLon } from "../components/BanDo3D";
 import { TTLT_TIMING } from "./CBDSMetroTTLTTiming";
 import { TTLT as D } from "./CBDSMetroTTLTData";
 import O3D from "./CBDSMetroTTLTO3D.json";
@@ -144,7 +144,9 @@ export const CBDS_TTLT_FRAMES = Math.round((TTLT_TIMING.total + 1.4) * FPS);
 /* ---------- hình học ---------- */
 // bo tròn khúc cua (cắt góc tối đa 34 px mỗi lần)
 const bo3 = (L: Pt[], n = 3): Pt[] => { for (let v = 0; v < n; v++) { const o: Pt[] = [L[0]]; for (let i = 1; i < L.length - 1; i++) { const p = L[i], c = (q: Pt): Pt => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = Math.min(0.3, 34 / 2 ** v / l); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; }; o.push(c(L[i - 1]), c(L[i + 1])); } o.push(L[L.length - 1]); L = o; } return L; };
-const R = mkRoute(bo3(P(D.tl))), M2 = mkRoute(P(D.m2)), M6 = mkRoute(P(D.m6)), V3 = mkRoute(P(D.vd3)), BO = mkRoute(P(D.bo));
+// làm mềm đường cao tốc: trung bình trượt để mặt đường rộng không bị gãy ở khúc cua
+const muot = (L: Pt[], r: number): Pt[] => { const m = mkRoute(L), n = Math.ceil(m.total / 10); return Array.from({ length: n + 1 }, (_, i): Pt => { const d = (i / n) * m.total, e = Math.min(r, d, m.total - d); let x = 0, y = 0; for (let k0 = -6; k0 <= 6; k0++) { const p = m.at(d + (k0 / 6) * e); x += p[0]; y += p[1]; } return [x / 13, y / 13]; }); };
+const R = mkRoute(bo3(P(D.tl))), M2 = mkRoute(P(D.m2)), M6 = mkRoute(P(D.m6)), V3 = mkRoute(P(D.vd3)), BO = mkRoute(muot(P(D.bo), 55));
 const KM = 106.52; // px mỗi km trên ảnh z14 ở vĩ độ 10,77
 const km = (v: number) => R.at(v * KM);
 const D_NGAM = 34.9 * KM, D_RANH = 11.8 * KM, D_LT = 39.8 * KM; // xuống ngầm sát ranh sân bay (Thanh Niên 5/6/2026); ranh TP.HCM – Đồng Nai trên sông Đồng Nai
@@ -160,7 +162,7 @@ const dMo = (t: number) => interpolate(t, [0.0, 3.7], [0.1, 1], { ...clamp, easi
 const kmA = (t: number) => interpolate(t, [53.6, 55.2], [0, 1], { ...clamp, easing: inout }) * D_RANH;
 const kmB = (t: number) => D_RANH + interpolate(t, [55.75, 57.5], [0, 1], { ...clamp, easing: inout }) * (R.total - D_RANH);
 const dXay = (t: number) => interpolate(t, [59.6, 64.4], [8.6, 15.6]) * KM; // cầu cạn xây tới đâu
-const dXe = (t: number) => 2620 + (t - 69.2) * 235;
+const dXe = (t: number) => 2660 + (t - 69.2) * 168;
 const dBay = (t: number) => interpolate(t, [72.3, 75.6], [0, 39.8], { ...clamp, easing: Easing.bezier(0.4, 0, 0.5, 1) }) * KM;
 const chuThe = (t: number): Pt => (t < 7 ? R.at(dMo(t)) : t < 45 ? R.at(trace(t)) : t < 58.4 ? R.at(t < 55.5 ? kmA(t) : kmB(t)) : t < 67 ? R.at(dXay(t)) : t < 72.2 ? BO.at(dXe(t)) : R.at(dBay(t)));
 
@@ -177,7 +179,7 @@ const KEYS: K[] = [
   k(36.4, [3000, 1980], 0.36, 57, 42), k(37.7, [2760, 2110], 0.5, 59, 54), k(40.7, [3380, 2265], 1.3, 62, 72), k(42.3, [1190, 1640], 0.9, 58, 60), k(45.5, [1080, 1680], 1.4, 58, 40), k(51.1, [1010, 1700], 1.9, 60, 4),
   k(52.5, km(11.8), 0.8, 48, 36), k(53.7, [1560, 1720], 0.72, 52, 66, 0.2), k(55.2, km(11.2), 0.95, 57, 104, 0.8), k(56.6, km(26), 0.62, 58, 84, 0.8), k(57.7, SB, 0.7, 56, 60, 0.3),
   k(59.5, km(8.8), 1.3, 60, 92, 0.8), k(61.0, km(10.4), 3.0, 62, 112, 1), k(64.1, km(15), 2.6, 62, 146, 1), k(65.5, SB, 0.75, 55, 72), k(69.1, SB, 1.0, 58, 34),
-  k(70.2, BO.at(2850), 3.0, 61, 72, 1), k(71.7, BO.at(3200), 2.7, 62, 92, 1), k(72.8, km(0.8), 0.95, 60, 70, 1), k(74.2, km(17), 0.66, 60, 92, 1), k(75.7, SB, 0.95, 60, 56, 0.4),
+  k(70.2, BO.at(2830), 3.6, 61, 84, 1), k(71.8, BO.at(3090), 3.2, 62, 98, 1), k(72.8, km(0.8), 0.95, 60, 70, 1), k(74.2, km(17), 0.66, 60, 92, 1), k(75.7, SB, 0.95, 60, 56, 0.4),
   k(79.6, SB, 1.35, 60, 30), k(END, SB, 1.75, 61, 4),
 ];
 const camAt = (t: number): Cam3 => { const [x, y, ls, tilt, head, b] = herm(KEYS, t), q = chuThe(t), m = Math.max(0, Math.min(1, b)); return { cx: x + (q[0] - x) * m, cy: y + (q[1] - y) * m, s: Math.exp(ls), tilt: Math.max(30, Math.min(64, tilt)), head }; };
@@ -307,7 +309,7 @@ const veMetro = (b: But3D, a: number, c: number, o: { op?: number; mau?: string;
     const n = Math.max(1, Math.ceil((e - a) / st)), hs = Array.from({ length: n + 1 }, (_, i) => caoTai(b, a + ((e - a) * i) / n)), P = doan(R, a, e, st);
     if (P.length === hs.length) {
       b.dai(P, { px: 120, color: o.mau ?? GOLD, op: 0.3 * op * (o.sang ?? 1), cong: true, z: 16 });
-      b.cau(P, hs, { px: CAU_PX, color: o.mau ?? GOLD, op, nhip: 15, dem: o.dem });
+      b.cau(P, hs, { px: CAU_PX, color: o.mau ?? GOLD, op, nhip: 15, dem: o.dem, that: (o.mau ?? GOLD) === GOLD ? interpolate(b.cam.s, [0.6, 1.3], [0, 1], clamp) : 0 });
     }
   }
   const g = Math.max(a, D_NGAM);
@@ -326,7 +328,7 @@ const veTau = (b: But3D, d: number, t: number, o: { dem?: number; k?: number; op
   const vet = doan(R, Math.max(0, d - L * 9), d - L * 2.6, Math.max(3, L / 5));
   if (vet.length > 1) { const hs = vet.map((_, i) => caoTai(b, Math.max(0, d - L * 9) + ((d - L * 2.6 - Math.max(0, d - L * 9)) * i) / (vet.length - 1)) + 0.12 * L); b.dai(vet, { px: 34, color: ngam ? CYAN : "#FFE7A0", op: 0.5, cong: true, h: (i) => hs[i], z: 33, mo: (i) => i / vet.length }); }
   if (ngam) b.quang(R.at(d - L * 1.5), L * 3.2, CYAN, 0.5, 0, false, 24);
-  for (let i = 0; i < 3; i++) { const c = d - L * (i + 0.5) * 1.02; if (c < 0) break; b.dat(toaTau(i === 0, ngam, dem), R.at(c), caoTai(b, c) + (ngam ? 0 : 0.012 * L), huong(R, c, L * 0.4), L); }
+  for (let i = 0; i < 3; i++) { const c = d - L * (i + 0.5) * 1.02; if (c < 0) break; b.dat(toaTau(i !== 1, ngam, dem, i === 2), R.at(c), caoTai(b, c) + (ngam ? 0 : 0.012 * L), huong(R, c, L * 0.4) + (i === 2 ? Math.PI : 0), L); }
   // đèn pha
   const p = R.at(d + L * 0.9), h = caoTai(b, d) + 0.03 * L; b.quang(p, L * 0.8, "#FFF3C8", dem > 0.5 ? 0.6 : 0.35, h, false, 35);
 };
@@ -337,10 +339,22 @@ const veGa = (b: But3D, g: { p: Pt; d: number }, q: number, no: number, dem: num
   b.quang(g.p, (44 + 50 * no) * w, c, 0.55 * q, 0, false, 18);
   const s = interpolate(b.cam.s, [0.75, 1.3], [0, 1], clamp); if (s > 0) b.dat(nhaGa(ng, dem), g.p, h, huong(R, g.d, 12), 104 * w * s * Math.min(1, q));
 };
-const veXe = (b: But3D, d: number, color: string, k: number, lech: number) => {
-  const a = huong(BO, d, 8), p = BO.at(d), L = 50 * k * b.w(p), q: Pt = [p[0] - Math.sin(a) * lech * L, p[1] + Math.cos(a) * lech * L];
-  b.quang(q, L * 0.95, "#000000", 0, 0); b.quang([q[0] + Math.cos(a) * L * 1.3, q[1] + Math.sin(a) * L * 1.3], L * 0.9, "#FFF3C8", 0.45, 0, false, 25);
-  b.dat(oTo(color), q, 0, a, L);
+// cao tốc: nhựa đường, dải phân cách cây xanh, vạch sơn; mọi kích thước tính bằng px tại giữa khung, xe dùng chung thước đo nên luôn nằm gọn trong làn
+const LAN = 25, GIUA = 7, RONG = 2 * (GIUA + 2 * LAN + 9);
+const veCaoToc = (b: But3D, a: number, c: number, op: number) => {
+  const Q = doan(BO, Math.max(0, a), Math.min(BO.total, c), Math.max(2.5, 7 / b.cam.s)), w1 = 1 / b.cam.s, v = (ngang: number, px: number, color: string, o = 1, dash?: [number, number, number]) => b.dai(dash ? doan(BO, Math.max(0, a), Math.min(BO.total, c), 4 * w1) : Q, { px, color, op: o * op, ngang, z: 23, dash });
+  b.dai(Q, { px: RONG + 46, color: "#000000", op: 0.28 * op, z: 20 }); b.dai(Q, { px: RONG + 26, color: "#5E6B3C", op: 0.9 * op, z: 21 }); b.dai(Q, { px: RONG + 8, color: "#A9A79F", op, z: 21 });
+  b.dai(Q, { px: RONG, color: "#3A3D40", op, z: 22 });
+  [-1, 1].forEach((u) => { v(u * (GIUA + LAN), 21, "#33363A", 0.6); v(u * (GIUA + 2 * LAN + 1), 2.4, "#F2F2EC"); v(u * (GIUA + 1.5), 2.2, "#F4C542"); v(u * (GIUA + LAN), 2.2, "#F2F2EC", 0.95, [26 * w1, 30 * w1, 0]); });
+  v(0, 2 * GIUA, "#B9B6AC"); v(0, 2 * GIUA - 4, "#3E6B2E"); v(0, 5, "#5C8F3E", 1, [7 * w1, 6 * w1, 0]);
+};
+// làn: 1, 2 = chiều ra sân bay (bên phải); -1, -2 = chiều ngược lại
+const veXe = (b: But3D, d: number, lan: number, kieu: number, color: string) => {
+  if (d < 40 || d > BO.total - 40) return;
+  const w = b.w(BO.at(d)), xuoi = lan > 0, A = huong(BO, d, 6), a = xuoi ? A : A + Math.PI, g = Math.sign(lan) * (GIUA + LAN * (Math.abs(lan) - 0.5)) * w, p = BO.at(d), q: Pt = [p[0] - Math.sin(A) * g, p[1] + Math.cos(A) * g];
+  const L = (kieu === 0 ? 34 : 62) * w, c = Math.cos(a), s = Math.sin(a), B: Pt[] = [[q[0] - c * L * 0.54 + 0.05 * L, q[1] - s * L * 0.54 + 0.05 * L], [q[0] + c * L * 0.54 + 0.05 * L, q[1] + s * L * 0.54 + 0.05 * L]];
+  b.dai(B, { px: 17.5, color: "#000000", op: 0.45, z: 25 }); b.quang([q[0] + c * L * 0.8, q[1] + s * L * 0.8], 13 * w, "#FFF3C8", 0.35, 0, false, 26);
+  b.dat(kieu === 0 ? oTo(color) : xeLon(color, kieu === 2), q, 0, a, L);
 };
 const RW0: Pt = [4160, 1890], RW1: Pt = [4708, 1518]; // trục đường băng thật
 const RWL = Math.hypot(RW1[0] - RW0[0], RW1[1] - RW0[1]), RWD: Pt = [(RW1[0] - RW0[0]) / RWL, (RW1[1] - RW0[1]) / RWL], RWA = Math.atan2(RWD[1], RWD[0]);
@@ -410,8 +424,10 @@ const NEN = (t: number) => [
   { src: "cbds_ttlt/z14.jpg", rect: D.lop.z14, lop: 1, mep: 260 },
   ...(t > 71.9 ? [{ src: "cbds_ttlt/dem.jpg", rect: D.lop.z14, lop: 8, mep: 420, dem: 0, op: 0.78 * interpolate(t, [71.9, 72.4], [0, 1], clamp), lan: [994, 1699, 300 + 7600 * interpolate(t, [72.1, 74.6], [0, 1], { ...clamp, easing: inout })] as [number, number, number] }] : []),
 ];
-const kcTuyen = (x: number, y: number) => { let b = 1e9; for (let i = 1; i < CORR.length; i++) { const a = CORR[i - 1], c = CORR[i], dx = c[0] - a[0], dy = c[1] - a[1], L = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)); b = Math.min(b, Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy)); } return b; };
+const kcTuyen = (x: number, y: number) => { let b = 1e9; for (const [a, c] of DOAN) { const dx = c[0] - a[0], dy = c[1] - a[1], L = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)); b = Math.min(b, Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy)); } return b; };
 const CORR: Pt[] = [[431, 1886], [730, 1860], ...P(D.tl)];
+const NHANH = P(D.bo).filter((p) => p[0] > 2300 && p[0] < 3700); // khớp mục nhanh trong tuyen.json
+const DOAN: [Pt, Pt][] = [CORR, NHANH].flatMap((L) => L.slice(1).map((p, i): [Pt, Pt] => [L[i], p]));
 const nho = new Map<string, number>();
 const moO = (x: number, y: number, z: number) => { const key = `${z}_${x}_${y}`; let v = nho.get(key); if (v === undefined) { const [w, e] = z >= 17 ? [60, 30] : [230, 90]; v = Math.max(0, Math.min(1, (w + (z >= 17 ? 0 : 20) - kcTuyen(x, y)) / e)); nho.set(key, v); } return v; };
 
@@ -457,13 +473,13 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
     } else veMetro(b, 0, R.total, { t, dem, sang: demOn ? 1.8 : 1 });
     GA.forEach((g, i) => { const [q, no] = gaQ(g, i); veGa(b, g, q, no, dem); });
     if (chay) veTau(b, trace(t), t);
-    if (t > 36.6 && t < 46) [22.5, 26.5, 30.5, 34].forEach((q) => veTau(b, ((q * KM + (t - 36.6) * 95) % R.total), t, { k: 0.85 }));
+    if (t > 36.6 && t < 46) [20.5, 28.5].forEach((q) => veTau(b, ((q * KM + (t - 36.6) * 95) % R.total), t, { k: 0.85 }));
     if (t > 41 && t < 54) [1.6, 5].forEach((q) => veTau(b, (q * KM + ((t - 41) * 60) % 700) , t, { k: 0.8 }));
     if (demOn) { veTau(b, Math.max(60, dBay(t) + (t > 75.6 ? (t - 75.6) * 45 : 0)), t, { dem }); [6, 18, 30, 43].forEach((q) => veTau(b, (q * KM + (t - 72) * 90) % R.total, t, { dem, k: 0.8 })); }
     if (t > 69.0 && t < 72.6) {
-      veDuong(b, doan(BO, 0, BO.total * mo(69.0, 70.0), st), ORANGE, 30, 0.55 * interpolate(t, [72.0, 72.5], [1, 0], clamp));
-      const M = ["#F5F7F8", "#E5383B", "#F5F7F8", "#2F7FD6", "#C9CED1", "#F4C542", "#F5F7F8", "#3BA99C"];
-      for (let i = -7; i < 16; i++) { const len = ((i % 2) + 2) % 2; veXe(b, dXe(t) + i * 46 + len * 18 + Math.sin(i * 7.3) * 9, M[((i * 3) % 8 + 8) % 8], i === 0 ? 1.5 : 1.2, len ? 0.5 : -0.5); }
+      veCaoToc(b, dXe(t) - 900, dXe(t) + 1100, interpolate(t, [69.0, 69.3, 72.0, 72.5], [0, 1, 1, 0], clamp));
+      const M = ["#F2F4F5", "#C9CED1", "#1F2327", "#F2F4F5", "#8E1B1F", "#2B4C7E", "#A8AEB2", "#F2F4F5"], o = t - 69.2, x0 = 2620; // mỗi làn một tốc độ, khoảng cách không đổi nên xe không chồng nhau
+      if (t < 72.4) ([[1, 168, 0], [2, 128, 17], [-1, -168, 31], [-2, -128, 8]] as const).forEach(([lan, v, le], j) => { for (let i = -9; i < 18; i++) { const n = ((i * 5 + j * 3) % 11 + 11) % 11, kieu = Math.abs(lan) === 2 && n % 4 === 0 ? 1 + ((n >> 2) & 1) : 0; veXe(b, x0 + i * 60 + le + Math.sin(i * 7.3 + j) * 7 + o * v, lan, kieu, kieu === 1 ? "#F4F6F7" : kieu === 2 ? ["#2B6CB0", "#D9DDDF"][n & 1] : M[(n + j) % 8]); } });
     }
     [2.2, 5.4, 8.3, 31.2, 65.6, 67.6, 74.4, 77.0, 79.6, 82.0].forEach((q) => veBay(b, q, t));
   };

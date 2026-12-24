@@ -66,3 +66,8 @@ Mã: `src/components/BanDoFX.tsx`. Xem thử: composition `BanDoFXDemo` (22 giâ
 3. **Con dấu, tờ lịch** (`ConDau`, `ToLich`): đóng dấu đỏ lên ảnh/giấy tờ, tờ lịch lật tới ngày cần nói. Tiếng `cs_foley/desk_thock.wav` đúng lúc dấu chạm, `cs_foley/paper_slide.wav` lúc lật lịch.
    - Chữ trên dấu phải đúng tình trạng pháp lý (mới là chủ trương thì không đóng "ĐÃ DUYỆT"). Không vẽ giả con dấu của cơ quan nhà nước (không quốc huy, không tên cơ quan).
 4. **Bản đồ ban đêm** (`BanDoDem`): trời tối, đèn lan ra từ nơi đang nói. Tạo ảnh: `tools/ban-do-dem.py` (đèn rải theo đường thật trên OSM). Hợp với đoạn kết, nói về tương lai. Trên hình ghi "Minh họa".
+
+## Bản đồ 3D và màu thật (góp ý 24/12/2026, video metro Thủ Thiêm)
+- Mã: `src/components/BanDo3D.tsx`, cách dùng xem `CBDSMetroTTLT.tsx`.
+- Tàu metro TP.HCM: màu theo tàu metro số 1 thật (ảnh VnExpress): thân bạc sáng, dải xanh dương `#0A84D0` sát mái và dưới cửa sổ, buồng lái kính đen ở cả hai đầu. Cầu cạn màu bê tông, hai đường ray, viền vàng mảnh để nhận ra tuyến.
+- Đường ô tô: vẽ thành con đường thật (nhựa, vạch sơn, dải phân cách cây xanh, 2 làn mỗi chiều); xe nằm gọn trong làn, đi bên phải, hai chiều ngược nhau (`veCaoToc`, `veXe`).
