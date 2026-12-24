@@ -44,21 +44,22 @@ const DK: [number, number][] = [[8.8, 20], [10.4, 330], [11.3, D_TV], [12.7, D_T
 const trace = (t: number) => interpolate(t, DK.map((d) => d[0]), DK.map((d) => d[1]), clamp);
 const muot = (t: number) => { let s = 0; for (let i = -4; i <= 4; i++) s += trace(t + i * 0.09); return s / 9; };
 const dMo = (t: number) => D0 + interpolate(t, [0, 3.7], [0.12, 1], { ...clamp, easing: Easing.bezier(0.35, 0, 0.6, 1) }) * (D_HLD - D0);
-const dCuoi = (t: number) => D_CONG + 60 + 74 * Math.max(0, t - 49.8) * Math.min(1, Math.max(0, t - 49.8) / 1.4);
+const dCuoi = (t: number) => D_CONG - 60 - 74 * Math.max(0, t - 49.8) * Math.min(1, Math.max(0, t - 49.8) / 1.4);
 const chuThe = (t: number): Pt => R.at(t < 6 ? dMo(t) : t < 30 ? muot(t) : dCuoi(t));
 
 /* ---------- máy quay [giây, điểm nhìn, tỉ lệ, nghiêng, hướng nhìn, bám] : xa vừa phải, xoay êm ---------- */
 const k = (t: number, c: Pt, s: number, tilt: number, head: number, bam = 0) => [t, c[0], c[1], Math.log(s), tilt, head, bam];
+// Bắc luôn ở phía trên (hướng nhìn trong khoảng ±30°): trung tâm TP.HCM bên trái, Vành đai 3 bên phải (góp ý anh Hoàng 24/12)
 const KEYS = [
-  k(0, R.at(D0), 1.5, 62, 150, 1), k(1.9, R.at(D0 + 700), 1.0, 61, 168, 1), k(3.6, [2060, 1080], 0.72, 56, 176), k(5.1, [1500, 430], 0.4, 48, 152), k(6.5, [2800, 1250], 0.33, 48, 138), k(7.9, [2000, 900], 0.6, 55, 150),
-  k(9.2, R.at(60), 1.35, 60, 122, 0.8), k(10.9, R.at(500), 1.45, 61, 118, 1), k(12.4, R.at(D_TV), 1.45, 60, 142, 1), k(14.0, R.at(1), 1.35, 60, 160, 1), k(15.8, R.at(1), 1.5, 61, 172, 1), k(17.2, R.at(1), 1.35, 60, 182, 1), k(18.7, R.at(1), 1.2, 58, 178, 1), k(20.3, R.at(1), 1.25, 59, 164, 1), k(21.5, R.at(1), 1.1, 57, 160, 1), k(22.2, R.at(1), 1.25, 57, 166, 1),
-  k(23.2, R.at(1), 2.7, 62, 170, 1), k(25.6, R.at(1), 2.9, 62, 178, 1), k(27.3, [560, 1330], 0.25, 34, 174), k(31.0, [560, 1330], 0.27, 38, 160),
-  k(32.8, [2500, 950], 0.36, 50, 140), k(34.6, [2700, 1050], 0.4, 52, 132), k(35.8, [1850, 560], 1.25, 58, 126), k(37.1, [1870, 545], 1.35, 59, 116), k(38.6, [2050, 850], 0.36, 48, 124), k(40.2, [2050, 900], 0.4, 51, 134),
-  k(41.7, R.at(D_GC), 1.5, 60, 150), k(43.0, [1790, 1070], 1.15, 57, 146), k(45.9, [1840, 1130], 1.35, 59, 160), k(47.3, R.at(1), 4.4, 62, 176, 1), k(49.7, R.at(1), 4.9, 63, 172, 1), k(51.4, R.at(1), 2.8, 61, 174, 1), k(HET + 1.5, R.at(1), 1.7, 60, 186, 1),
+  k(0, [1130, 1230], 0.43, 46, -3), k(2.0, [1330, 1160], 0.56, 51, 2), k(3.6, [2010, 1080], 0.85, 57, 16), k(5.1, [1700, 800], 0.36, 43, -8), k(6.5, [2560, 1150], 0.31, 41, 6), k(7.9, [1900, 900], 0.6, 54, -10),
+  k(9.2, R.at(60), 1.35, 60, -30, 0.8), k(10.9, R.at(500), 1.45, 61, -22, 1), k(12.4, R.at(D_TV), 1.45, 60, -6, 1), k(14.0, R.at(1), 1.35, 60, 12, 1), k(15.8, R.at(1), 1.5, 61, 22, 1), k(17.2, R.at(1), 1.35, 60, 12, 1), k(18.7, R.at(1), 1.2, 58, -4, 1), k(20.3, R.at(1), 1.25, 59, -14, 1), k(21.5, R.at(1), 1.1, 57, -10, 1), k(22.2, R.at(1), 1.25, 57, -6, 1),
+  k(23.2, R.at(1), 2.7, 62, 4, 1), k(25.6, R.at(1), 2.9, 62, 14, 1), k(27.3, [560, 1330], 0.25, 34, -5), k(31.0, [560, 1330], 0.27, 38, 7),
+  k(32.8, [1850, 1000], 0.32, 42, -8), k(34.6, [2450, 1080], 0.34, 43, 4), k(35.8, [1850, 560], 1.25, 58, -14), k(37.1, [1870, 545], 1.35, 59, -24), k(38.6, [1680, 1050], 0.33, 42, -6), k(40.2, [1680, 1080], 0.37, 44, 6),
+  k(41.7, R.at(D_GC), 1.5, 60, -14), k(43.0, [1790, 1070], 1.15, 57, -8), k(45.9, [1840, 1130], 1.35, 59, 6), k(47.3, R.at(1), 4.4, 62, -2, 1), k(49.7, R.at(1), 4.9, 63, -7, 1), k(51.4, R.at(1), 2.8, 61, -4, 1), k(HET + 1.5, R.at(1), 1.7, 60, 8, 1),
 ];
 /** cảnh cổng biển báo: đường to dần theo máy quay để thấy rõ làn, xe, thanh chắn */
 const cong = (t: number) => mo(t, 46.3, 47.3) * (1 - mo(t, 50.5, 52.0));
-export const camVd3b = (t: number): Cam3 => { const [x, y, ls, tilt, head, b] = herm(KEYS, t), q = chuThe(t), m = Math.max(0, Math.min(1, b)); return { cx: x + (q[0] - x) * m, cy: y + (q[1] - y) * m, s: Math.exp(ls), tilt: Math.max(30, Math.min(64, tilt)), head }; };
+export const camVd3b = (t: number): Cam3 => { const [x, y, ls, tilt, head, b] = herm(KEYS, t), q = chuThe(t), m = Math.max(0, Math.min(1, b)); const lech = 110 * m * (1 - cong(t)) * (1 - mo(t, 50, 51)) * Math.min(1, Math.max(0, (2.2 - Math.exp(ls)) / 0.6)) / Math.exp(ls); return { cx: x + (q[0] - x) * m - lech, cy: y + (q[1] - y) * m, s: Math.exp(ls), tilt: Math.max(30, Math.min(64, tilt)), head }; };
 
 /* ---------- khoanh vùng nơi được nhắc ---------- */
 const Z = TTLT.zones, ZONES: (Zone & { tat?: number })[] = [
@@ -100,7 +101,7 @@ const cham = (x: CanvasRenderingContext2D, chu: string, x0: number, y0: number, 
   const d = LED(chu, nx, ny, co); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const on = d[(j * nx + i) * 4 + 3] > 110; x.globalAlpha = on ? sang : 0.16; x.fillStyle = on ? mau : "#5B4A22"; x.beginPath(); x.arc(x0 + (i + 0.5) * o, y0 + (j + 0.5) * o, o * 0.42, 0, 7); x.fill(); } x.globalAlpha = 1; };
 const veCong = (b: But3D, t: number) => {
   const q = cong(t); if (q < 0.25) return;
-  const p = R.at(D_CONG), p1 = R.at(D_CONG + 8), hg = Math.atan2(p1[1] - p[1], p1[0] - p[0]), ng = hg + Math.PI / 2, w = b.w(p) * pxDuong(b.cam.s) * 4.4, rong = w * 2.35, CW = 1500, CH = 1240, u = CW / rong, cao = caoTai(b, D_CONG) * u; // u: px tranh mỗi đơn vị bản đồ
+  const p = R.at(D_CONG), p1 = R.at(D_CONG - 8), hg = Math.atan2(p1[1] - p[1], p1[0] - p[0]), ng = hg + Math.PI / 2, w = b.w(p) * pxDuong(b.cam.s) * 4.4, rong = w * 2.35, CW = 1500, CH = 1240, u = CW / rong, cao = caoTai(b, D_CONG) * u; // u: px tranh mỗi đơn vị bản đồ
   const c = document.createElement("canvas"); c.width = CW; c.height = CH; const x = c.getContext("2d")!;
   const cot = (X: number) => { const g = x.createLinearGradient(X, 0, X + 54, 0); g.addColorStop(0, "#8F999F"); g.addColorStop(0.35, "#F3F6F7"); g.addColorStop(1, "#6C767C"); x.fillStyle = g; x.fillRect(X, 250, 54, CH - 250); };
   cot(40); cot(CW - 94); x.strokeStyle = "#C9D1D5"; x.lineWidth = 16; x.strokeRect(48, 470, CW - 96, 74); x.lineWidth = 9; x.beginPath(); for (let i = 0; i < 18; i++) { const X = 60 + (i * (CW - 120)) / 18, e = (CW - 120) / 36; x.moveTo(X, 544); x.lineTo(X + e, 470); x.lineTo(X + 2 * e, 544); } x.stroke();
@@ -110,7 +111,7 @@ const veCong = (b: But3D, t: number) => {
   cham(x, t < 48.5 ? "DỰ KIẾN THÔNG XE" : t < 49.6 ? "CHỜ THÔNG BÁO" : "CHẠY ĐOẠN NÀO?", 150, 342, 260, 26, 4.6, 18, t < 48.5 ? "#FFFFFF" : t < 49.6 ? "#FF6B52" : "#5BFF9A", 1);
   b.bang(c, p, rong, ng, Math.min(1, (q - 0.25) / 0.4), 37);
   // thanh chắn ngay trước cổng, đặt trên mặt đường; "thông xe rồi" thì nhấc lên
-  const p2 = R.at(D_CONG - 9), r2 = w * 1.12, u2 = 1100 / r2, day = 560, d = document.createElement("canvas"); d.width = 1100; d.height = Math.ceil(caoTai(b, D_CONG - 9) * u2 + day); const y = d.getContext("2d")!, nhac = interpolate(t, [49.6, 50.15], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.3, 1.2) });
+  const p2 = R.at(D_CONG + 9), r2 = w * 1.12, u2 = 1100 / r2, day = 560, d = document.createElement("canvas"); d.width = 1100; d.height = Math.ceil(caoTai(b, D_CONG + 9) * u2 + day); const y = d.getContext("2d")!, nhac = interpolate(t, [49.6, 50.15], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.3, 1.2) });
   [[24, 1], [1076, -1]].forEach(([X, k0]) => {
     y.fillStyle = "#F0B323"; y.fillRect(X - 24, day - 170, 48, 170); y.save(); y.translate(X, day - 120); y.rotate(-k0 * nhac * 1.35);
     for (let i = 0; i < 8; i++) { y.fillStyle = i % 2 ? "#FFFFFF" : "#D8232A"; y.fillRect(k0 > 0 ? 24 + i * 62 : -24 - (i + 1) * 62, -28, 62, 56); } y.restore();
@@ -121,9 +122,9 @@ const veCong = (b: But3D, t: number) => {
 const veXe = (b: But3D, t: number, tam: number) => {
   const s = b.cam.s; if (s < 0.75) return;
   const c0 = cong(t), hang = interpolate(c0, [0.1, 0.35], [0, 1], clamp), thuong = 1 - hang;
-  if (hang > 0) { // chiều ra Long Thành xếp hàng chờ trước thanh chắn; thanh nhấc lên thì lần lượt chạy
+  if (hang > 0) { // chiều về Bình Dương (đi lên theo khung hình) xếp hàng chờ trước thanh chắn; thanh nhấc lên thì lần lượt chạy
     const px = pxDuong(s) * (1 + 3.4 * c0); for (const lan of [1, 2]) for (let i = 0; i < 12; i++) {
-      const n = (i * 5 + lan * 3) % 11, L0 = (px * 0.31) / s, di = Math.max(0, t - 49.95 - i * 0.13), d = D_CONG - 9 - L0 * (0.95 + (n % 3) * 0.06) - i * L0 * 1.42 + Math.min(di, 1) ** 2 * 45 + Math.max(0, di - 1) * 90, p = R.at(d), q = R.at(d + 3), g = Math.atan2(q[1] - p[1], q[0] - p[0]), w = b.w(p) * px * (lan === 1 ? 0.105 : 0.272), L = px * 0.29 * b.w(p) * hang;
+      const n = (i * 5 + lan * 3) % 11, L0 = (px * 0.31) / s, di = Math.max(0, t - 49.95 - i * 0.13), d = D_CONG + 9 + L0 * (0.95 + (n % 3) * 0.06) + i * L0 * 1.42 - Math.min(di, 1) ** 2 * 45 - Math.max(0, di - 1) * 90, p = R.at(d), q = R.at(d - 3), g = Math.atan2(q[1] - p[1], q[0] - p[0]), w = b.w(p) * px * (lan === 1 ? 0.105 : 0.272), L = px * 0.29 * b.w(p) * hang;
       b.dat(oTo(MX[(n + i) % 7]), [p[0] - Math.sin(g) * w, p[1] + Math.cos(g) * w], caoTai(b, d) + 0.1 * b.w(p) * s, g, L, 34);
     }
   }
@@ -152,6 +153,9 @@ const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string; 
   { at: R.at(D_GC), t: "Nút giao Gò Công", c: GOLD, a: 42.6, b: 46.0, k: "Vừa duyệt", h: true },
   { at: NOI.at(0), t: "Xa lộ Hà Nội", c: WHITE, a: 44.4, b: 46.2 },
 ];
+
+/** mốc trung tâm TP.HCM ở các cảnh nhìn rộng, giúp người xem định hướng */
+const TT: Pt = [466, 1826], TTW: [number, number][] = [[-1, 2.4], [27.1, 29.1], [37.7, 40.2]];
 
 /* ---------- cụm chữ bạc 3D ---------- */
 const CUM: Cum[] = [
@@ -226,6 +230,11 @@ export const CBDSVd3b: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boo
         const a = win(t, w.a + 0.2, w.b, 0.35), q = chieu(cam, cho[z.key] ?? centroid(z.ring)), hw = (w.name!.length * 21 + 56) / 2; if (a <= 0 || q.k <= 0) return null;
         const x = Math.max(SAFE.l + 8 + hw, Math.min(SAFE.r - 8 - hw, q.x)), y = Math.max(600, Math.min(1500, q.y));
         return <div key={z.key + w.a} style={{ position: "absolute", left: 0, top: 0, transform: `translate(${x}px, ${y}px)`, opacity: a }}><div style={{ position: "absolute", transform: "translateX(-50%)", ...GLASS, borderTop: `4px solid ${z.color}`, padding: "10px 24px 12px", fontFamily: F, fontWeight: 700, fontSize: 27, letterSpacing: 2, color: WHITE, textTransform: "uppercase", whiteSpace: "nowrap" }}>{w.name}</div></div>;
+      })}
+      {TTW.map(([a0, b0]) => {
+        const q = chieu(cam, TT), a = win(t, a0, b0, 0.3) * interpolate(q.x, [20, 80], [0, 1], clamp); if (a <= 0 || q.k <= 0) return null;
+        return <React.Fragment key={"tt" + a0}><div style={{ position: "absolute", left: q.x - 11, top: q.y - 11, width: 22, height: 22, borderRadius: 11, background: "#fff", border: "5px solid #2B2F33", boxSizing: "border-box", boxShadow: "0 0 18px rgba(255,255,255,0.9)", opacity: a }} />
+          <div style={{ position: "absolute", left: 0, top: 0, transform: `translate(${Math.max(SAFE.l + 8, Math.min(SAFE.r - 400, q.x - 20))}px, ${q.y + 24}px)`, opacity: a, ...GLASS, borderTop: `4px solid ${WHITE}`, padding: "10px 24px 12px", fontFamily: F, fontWeight: 700, fontSize: 27, letterSpacing: 1.5, color: WHITE, whiteSpace: "nowrap" }}>TRUNG TÂM TP.HCM</div></React.Fragment>;
       })}
       {LABELS.map((L, i) => {
         const a = interpolate(t, [L.a, L.a + 0.25, L.b - 0.35, L.b], [0, 1, 1, 0], clamp); if (a <= 0) return null;
