@@ -3,6 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { loadFont as loadMont } from "@remotion/google-fonts/Montserrat";
 import { loadFont as loadScript } from "@remotion/google-fonts/DancingScript";
 import type { Cam3 } from "../components/BanDo3D";
+import { CumChu, MAU, useChuSan } from "../components/CumChu";
 import { CBDSMetroTTLT } from "./CBDSMetroTTLT";
 
 /** Ảnh bìa dọc video "Metro Thủ Thiêm – Long Thành: sao chưa khởi công?" (kênh Chuyện BĐS).
@@ -74,3 +75,19 @@ export const CBDSThumbMetroTTLT: React.FC = () => (
     <div style={{ position: "absolute", left: 108, right: 108, top: 1738, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 16, color: "rgba(255,255,255,0.75)" }}>{CREDIT}</div>
   </AbsoluteFill>
 );
+
+/** Bìa chữ bạc 3D, cùng kiểu chữ với video (bản A sáng trên, anh Hoàng chốt 24/12) */
+export const CBDSThumbMetroTTLTBac: React.FC = () => {
+  const san = useChuSan(), the: [string, string][] = [["Toàn tuyến", "18 NHÀ GA"], ["Làm trước", "14 GA"], ["Mục tiêu xong", "2030"]];
+  return <AbsoluteFill style={{ background: "#06101C", overflow: "hidden" }}>
+    <div style={{ position: "absolute", inset: 0, filter: "saturate(1.2) contrast(1.08) brightness(1.1)" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transform: "translate(-170px, 60px) scale(2.6)", transformOrigin: "50% 50%" }}><CBDSMetroTTLT bare sfx={false} noCredit at={MAP_FRAME} quay={quay} net={2.6} /></div>
+    </div>
+    {san && <>
+      <CumChu t={2} tren={[["Thủ Thiêm", -9], ["Long Thành", -9]]} khoi="METRO 46 KM" tk={-1.6} manh="ra thẳng" tm={-9} tay="sân bay" tt={-9} coTay={150} mau={MAU.bac} y={170} />
+      <CumChu t={2} tren={[["Vì sao", -9], ["tới giờ", -9]]} khoi="CHƯA KHỞI CÔNG?" tk={-1.6} mau={MAU.bac} y={1235} />
+    </>}
+    <div style={{ position: "absolute", left: 108, top: 1520, width: 864, display: "flex", justifyContent: "space-between" }}>{the.map(([a, b]) => <div key={a} style={{ width: 272, height: 142, boxSizing: "border-box", background: MAU.bac.the, border: `3px solid ${MAU.bac.vien}`, boxShadow: "0 12px 30px rgba(0,0,0,.55)", textAlign: "center", color: "#fff", fontFamily: SANS, paddingTop: 22 }}><div style={{ fontWeight: 700, fontSize: 27 }}>{a}</div><div style={{ fontWeight: 900, fontSize: 40, marginTop: 6, whiteSpace: "nowrap" }}>{b}</div></div>)}</div>
+    <div style={{ position: "absolute", left: 108, right: 108, top: 1738, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 16, color: "#fff", textShadow: "0 1px 4px #000" }}>{CREDIT}</div>
+  </AbsoluteFill>;
+};

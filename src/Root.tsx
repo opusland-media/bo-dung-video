@@ -62,7 +62,7 @@ import { CBDSGiaDinh, CBDS_GD_FRAMES } from "./compositions/CBDSGiaDinh";
 import { CBDSMetroTTLT, CBDS_TTLT_FRAMES } from "./compositions/CBDSMetroTTLT";
 import { CBDSVd25, CBDS_VD25_FRAMES } from "./compositions/CBDSVd25";
 import { CBDSVd2, CBDS_VD2_FRAMES } from "./compositions/CBDSVd2";
-import { CBDSThumbMetroTTLT } from "./compositions/CBDSThumbMetroTTLT";
+import { CBDSThumbMetroTTLT, CBDSThumbMetroTTLTBac } from "./compositions/CBDSThumbMetroTTLT";
 import { PhongCachThu, ThuCumChu } from "./compositions/PhongCachThu";
 import { CBDSThumbVd25 } from "./compositions/CBDSThumbVd25";
 import { CBDSThumbVd2 } from "./compositions/CBDSThumbVd2";
@@ -295,6 +295,7 @@ export const Root: React.FC = () => {
       <Composition id="CBDSThumbGd" component={CBDSThumbGd} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSMetro4" component={CBDSMetro4} durationInFrames={CBDS_M4_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSThumbMetroTTLT" component={CBDSThumbMetroTTLT} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSThumbMetroTTLTBac" component={CBDSThumbMetroTTLTBac} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="ThuCumChu" component={ThuCumChu} durationInFrames={255} fps={30} width={1080} height={1920} defaultProps={{ mau: "bac" as const }} />
       <Composition id="PhongCachThu" component={PhongCachThu} durationInFrames={10} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd25" component={CBDSThumbVd25} durationInFrames={1} fps={30} width={1080} height={1920} />
