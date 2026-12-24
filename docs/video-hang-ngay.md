@@ -46,7 +46,7 @@ Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự 
    - bìa dọc PNG (TikTok/FB) và JPG < 2 MB (YouTube Shorts), theo `CBDSThumbMetro.tsx`. KHÔNG làm bìa ngang (anh Hoàng dặn 18/12/2026): chỉ khi làm video ngang mới cần bìa ngang 1280×720;
    - `noi_dung_dang_bai.txt` gồm caption TikTok, Facebook, YouTube (tiêu đề + mô tả + hashtag), có ghi nguồn số liệu.
    - Tất cả để trong `outputs/hang-ngay/<yyyy-mm-dd>/`.
-10. **Gửi Drive**: chạy `bash tools/gui-drive.sh <các file>`. Che khoá khi in log. Giữ lại các link.
+10. **Gửi Drive**: chạy `bash tools/gui-drive.sh <các file>`. Che khoá khi in log. Ghi link video và bìa vào bảng chủ đề ở trên (hộp nhận file chỉ gửi lên được, không tìm lại được file nếu mất link; video số 6 và 7 đã bị mất link kiểu này).
 11. **Commit** mã nguồn (composition, timing, ảnh vệ tinh, giọng) lên nhánh đang làm, đánh dấu chủ đề "đã làm <ngày>" trong bảng trên. Không commit `outputs/`.
 12. **Báo Zalo lúc 9h30** (bước riêng, do lịch 9h30 gọi): POST `http://103.98.152.62/thong-bao` với header `x-token`. Body JSON gồm:
     - `text`: tên chủ đề, link video Drive, link bìa, caption gợi ý ngắn, và dòng "Anh duyệt trong chat Claude để em đăng Facebook";
