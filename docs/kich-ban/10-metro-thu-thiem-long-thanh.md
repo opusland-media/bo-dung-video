@@ -1,6 +1,6 @@
 # Kịch bản 10: Metro Thủ Thiêm – Long Thành, sao chưa khởi công?
 
-Trạng thái: đã dựng 23/12/2026 (`CBDSMetroTTLT`), **chờ anh Hoàng duyệt, chưa đăng**. Dài 84 giây.
+Trạng thái: đã dựng 23/12/2026 (`CBDSMetroTTLT`), **đã đăng 24/12/2026** (bản 2, 86 giây).
 Lời đọc: `10-metro-thu-thiem-long-thanh.loi-doc.txt`. Mốc từng nhịp: `src/compositions/CBDSMetroTTLTTiming.ts`.
 
 | Nhịp | Nội dung | Hình |
