@@ -36,3 +36,9 @@ Góp ý: giọng không thống nhất; tĩnh nhiều; không quay nghiêng bả
 - **Quay gần:** bám sát tàu ở Thủ Thiêm, Phú Hữu, qua sông cạnh cầu Nhơn Trạch, đường 25B, cửa hầm, nhà ga sân bay. Tải Mapbox z16–z17 dọc tuyến; toàn cảnh chỉ dùng 2–3 lần, mỗi lần dưới 3 giây.
 - **Khối nổi 3D:** đường ray trên cao có trụ và bóng đổ, ga là cột sáng dựng đứng, đoạn ngầm chìm xuống.
 - **Bỏ đoạn tĩnh:** từ giây 35 đến 72 hiện gần như một khung toàn cảnh. Đổi: ga bật sáng khi máy lướt dọc tuyến; hai nút thắt có máy quay lượn quanh Thủ Thiêm và ranh giới trên sông; đoạn sân bay hạ thấp vào nhà ga. Không để hình đứng quá 2 giây.
+
+### Tình trạng bản 2 (sáng 24/12)
+- Phần hình ĐÃ XONG: bản đồ 3D thật bằng three.js (`src/components/BanDo3D.tsx`), dùng trong `CBDSMetroTTLT.tsx`. Mọi mốc trong file tính theo giọng bản 1 ("giờ gốc").
+- Ô ảnh z16–z17 không đưa lên git. Máy mới phải tải lại: `python3 tools/tai-o-3d.py public/cbds_ttlt/tuyen.json public/cbds_ttlt/o3d` (1–2 phút).
+- CÒN GIỌNG (hạn mức mới từ 15h giờ VN): sao `voice.wav` bản 1 ra chỗ khác làm giọng gốc (bản git 731f687), chạy `tools/tao-giong.py` ghi đè `voice.wav`, rồi `python3 tools/khop-giong.py <giọng gốc> public/cbds_ttlt/voice.wav src/compositions/CBDSMetroTTLTTiming.ts`. Hình tự khớp theo giọng mới, không sửa từng mốc.
+- Xuất: `npx remotion render src/index.ts CBDSMetroTTLT outputs/x.mp4 --gl=swangle --concurrency=3 --timeout=90000` (0,45 giây mỗi khung, khoảng 20 phút).

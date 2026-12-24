@@ -1,0 +1,249 @@
+import React from "react";
+import * as THREE from "three";
+import { continueRender, delayRender, staticFile } from "remotion";
+
+/**
+ * Bản đồ 3D (three.js): ảnh vệ tinh trải trên mặt đất, máy quay nghiêng/xoay tự do, cầu cạn có trụ, tàu, xe, máy bay khối.
+ * Toạ độ: px trên khung Mapbox gốc (x sang đông, y xuống nam), h là độ cao cùng đơn vị. Vẽ lại toàn bộ theo từng khung hình nên xuất ra luôn giống nhau.
+ * Xuất phải thêm `--gl=swangle` (máy đám mây không có card đồ hoạ).
+ */
+export type P2 = [number, number];
+export type Cam3 = { cx: number; cy: number; s: number; tilt: number; head: number };
+const W = 1080, H = 1920, FOV = 45, FOCAL = H / 2 / Math.tan((FOV * Math.PI) / 360);
+const RAD = Math.PI / 180;
+
+const goc = (c: Cam3) => {
+  const D = FOCAL / c.s, a = c.tilt * RAD, q = c.head * RAD, f: P2 = [Math.sin(q), -Math.cos(q)];
+  return { D, f, r: [Math.cos(q), Math.sin(q)] as P2, sa: Math.sin(a), ca: Math.cos(a), ex: c.cx - f[0] * D * Math.sin(a), ez: c.cy - f[1] * D * Math.sin(a), ey: D * Math.cos(a) };
+};
+/** Chiếu điểm bản đồ (độ cao h) ra màn hình. k: tỉ lệ so với điểm giữa khung; k <= 0 là nằm sau máy quay. */
+export const chieu = (c: Cam3, p: P2, h = 0) => {
+  const g = goc(c), dx = p[0] - g.ex, dy = h - g.ey, dz = p[1] - g.ez;
+  const along = dx * g.f[0] + dz * g.f[1], z = along * g.sa - dy * g.ca, u = along * g.ca + dy * g.sa, x = dx * g.r[0] + dz * g.r[1];
+  if (z <= 1e-3) return { x: 0, y: 0, k: 0 };
+  return { x: W / 2 + (x * FOCAL) / z, y: H / 2 - (u * FOCAL) / z, k: g.D / z };
+};
+
+const anh = new Map<string, THREE.Texture>();
+const taiAnh = (src: string) => {
+  const c = anh.get(src);
+  if (c) { anh.delete(src); anh.set(src, c); return Promise.resolve(c); }
+  return new Promise<THREE.Texture>((ok, loi) => new THREE.TextureLoader().load(staticFile(src), (t) => {
+    t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; anh.set(src, t); ok(t);
+  }, undefined, () => loi(new Error("Không tải được " + src))));
+};
+
+const VS = `attribute float mo; varying float vm; varying vec2 vu; varying vec2 vw; varying float vd;
+void main(){ vm=mo; vu=uv; vw=position.xz; vec4 p=modelViewMatrix*vec4(position,1.); vd=-p.z; gl_Position=projectionMatrix*p; }`;
+const FS = `precision highp float; uniform sampler2D map; uniform float op, dem, D, sang; uniform vec3 suong; uniform vec4 lan; varying float vm; varying vec2 vu; varying vec2 vw; varying float vd;
+void main(){ vec3 c=texture2D(map,vu).rgb; float g=dot(c,vec3(.3,.59,.11)); c=mix(vec3(g),c,.95)*sang;
+ c=mix(c,vec3(g)*vec3(.07,.10,.19)+vec3(.012,.018,.04),dem);
+ float a=op*vm; if(lan.z>0.) a*=1.-smoothstep(lan.z*.72,lan.z,distance(vw,lan.xy));
+ c=mix(c,suong,smoothstep(1.7,6.5,vd/D)*.93); gl_FragColor=vec4(c,a); }`;
+
+export type Nen = { src: string; rect: readonly number[]; op?: number; lop?: number; dem?: number; lan?: [number, number, number]; mep?: number };
+export type ORieng = [string, number, number, number, number];
+type RO = { px: number; color: string; op?: number; h?: number | ((i: number) => number); cong?: boolean; mau?: number; dash?: [number, number, number]; phang?: number; lech?: P2; z?: number; mo?: (i: number) => number };
+
+/** Bút vẽ tức thời: mỗi khung hình gọi lại từ đầu. px = bề rộng tính theo điểm ảnh tại giữa khung. */
+export class But3D {
+  nhom = new THREE.Group(); rac: { dispose(): void }[] = [];
+  constructor(public cam: Cam3, public g = goc(cam)) {}
+  q = () => 1 / this.cam.s;
+  /** bề rộng 1 px tại điểm p; m=1: nét đều nhau trên màn hình, m=0: xa thì nhỏ dần */
+  w(p: P2, m = 0.5) { const z = this.sau(p); return Math.pow(Math.max(0.12, z / this.g.D), m) / this.cam.s; }
+  sau(p: P2) { return Math.max(0.02 * this.g.D, ((p[0] - this.g.ex) * this.g.f[0] + (p[1] - this.g.ez) * this.g.f[1]) * this.g.sa + this.g.ey * this.g.ca); }
+  them(geo: THREE.BufferGeometry, m: THREE.Material, z: number) { const o = new THREE.Mesh(geo, m); o.renderOrder = z; o.frustumCulled = false; this.rac.push(geo, m); this.nhom.add(o); return o; }
+  khoi(pos: number[], idx: number[], col: number[] | null, m: THREE.Material, z: number) {
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); if (col) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+    return this.them(g, m, z);
+  }
+  static phap(P: P2[]) {
+    return P.map((_, i): P2 => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+  }
+  /** dải phẳng theo đường, mờ mềm hai mép nếu cong=true (cộng sáng) */
+  dai(P: P2[], o: RO) {
+    if (P.length < 2 || (o.op ?? 1) <= 0) return;
+    const N = But3D.phap(P), c = new THREE.Color(o.color), pos: number[] = [], col: number[] = [], idx: number[] = [], L = o.lech ?? [0, 0];
+    const cot = o.cong ? [-1, -0.45, 0, 0.45, 1] : [-1, 1], al = o.cong ? [0, 0.32, 1, 0.32, 0] : [1, 1];
+    let s = 0;
+    P.forEach((p, i) => {
+      if (i) s += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]);
+      const w = (this.w(p, o.phang ?? 0.5) * o.px) / 2, h = typeof o.h === "function" ? o.h(i) : o.h ?? 0;
+      let a = (o.op ?? 1) * (o.mo ? o.mo(i) : 1);
+      if (o.dash) a *= ((s + o.dash[2]) % (o.dash[0] + o.dash[1]) + o.dash[0] + o.dash[1]) % (o.dash[0] + o.dash[1]) < o.dash[0] ? 1 : 0;
+      cot.forEach((u, j) => { pos.push(p[0] + L[0] + N[i][0] * w * u, h, p[1] + L[1] + N[i][1] * w * u); col.push(c.r, c.g, c.b, a * al[j]); });
+      if (i) for (let j = 0; j + 1 < cot.length; j++) { const b = i * cot.length + j, a0 = b - cot.length; idx.push(a0, b, a0 + 1, a0 + 1, b, b + 1); }
+    });
+    this.khoi(pos, idx, col, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: (o.z ?? 20) > 30, side: THREE.DoubleSide, blending: o.cong ? THREE.AdditiveBlending : THREE.NormalBlending }), o.z ?? 20);
+  }
+  /** tô vùng */
+  vung(R: P2[], color: string, op: number) {
+    if (op <= 0) return;
+    const g = new THREE.ShapeGeometry(new THREE.Shape(R.map((p) => new THREE.Vector2(p[0], p[1])))); g.rotateX(Math.PI / 2);
+    this.them(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false, depthTest: false, side: THREE.DoubleSide }), 12);
+  }
+  /** cầu cạn: mặt cầu + thành + trụ. hs: độ cao từng điểm */
+  cau(P: P2[], hs: number[], o: { px: number; color: string; op: number; nhip: number; dem?: number }) {
+    if (P.length < 2) return;
+    const N = But3D.phap(P), sang = 1 - 0.55 * (o.dem ?? 0), S: P2 = [0.75, 0.55];
+    this.dai(P, { px: o.px * 1.25, color: "#000", op: 0.42 * o.op, lech: [0, 0], z: 14, phang: 0.5, h: 0 });
+    // bóng đổ
+    { const Q = P.map((p, i): P2 => [p[0] + S[0] * hs[i], p[1] + S[1] * hs[i]]); this.dai(Q, { px: o.px * 1.1, color: "#000", op: 0.38 * o.op, z: 15 }); }
+    const pos: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color(o.color);
+    const be = (r: number, g: number, b: number) => [r * sang, g * sang, b * sang, o.op];
+    // mặt cắt: [ngang, cao(tỉ lệ bề dày), màu]
+    const T = be(0.93, 0.93, 0.9), M = [c.r, c.g, c.b, o.op], V = [1, 1, 0.92, o.op], K = be(0.5, 0.53, 0.55), Kd = be(0.36, 0.39, 0.42);
+    const cat: [number, number, number[]][] = [[-1, -1, Kd], [-1, 0.25, K], [-1, 0.25, T], [-0.74, 0.25, T], [-0.74, 0, M], [-0.12, 0, M], [-0.12, 0, V], [0.12, 0, V], [0.12, 0, M], [0.74, 0, M], [0.74, 0.25, T], [1, 0.25, T], [1, 0.25, K], [1, -1, Kd]];
+    P.forEach((p, i) => {
+      const w = (this.w(p) * o.px) / 2, day = Math.min(w * 0.55, hs[i] * 0.6);
+      cat.forEach(([u, v, m]) => { pos.push(p[0] + N[i][0] * w * u, hs[i] + v * day, p[1] + N[i][1] * w * u); col.push(...m); });
+      if (i) for (let j = 0; j + 1 < cat.length; j++) { const b = i * cat.length + j, a = b - cat.length; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    });
+    this.khoi(pos, idx, col, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: o.op < 1, side: THREE.DoubleSide }), 32);
+    // trụ
+    let s = 0, ke = 0; const tr: [P2, number, number, P2][] = [];
+    for (let i = 1; i < P.length; i++) {
+      const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+      while (ke <= s + l) { const u = (ke - s) / (l || 1), p: P2 = [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * u, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * u], h = hs[i - 1] + (hs[i] - hs[i - 1]) * u, w = this.w(p) * o.px, thua = (o.nhip * FOCAL) / this.sau(p); if (thua > 9 && h > 0.15 * w) tr.push([p, h, w * Math.min(1, (thua - 9) / 9), N[i]]); ke += o.nhip; }
+      s += l;
+    }
+    if (tr.length) {
+      const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 8), im = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: new THREE.Color(0.8 * sang, 0.82 * sang, 0.82 * sang), transparent: o.op < 1, opacity: o.op }), tr.length * 2);
+      const m = new THREE.Matrix4(), qn = new THREE.Quaternion();
+      tr.forEach(([p, h, w, n], i) => {
+        m.compose(new THREE.Vector3(p[0], h / 2, p[1]), qn.identity(), new THREE.Vector3(w * 0.2, h, w * 0.2)); im.setMatrixAt(i * 2, m);
+        qn.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(n[1], n[0])); m.compose(new THREE.Vector3(p[0], h - w * 0.32, p[1]), qn, new THREE.Vector3(w * 0.72, w * 0.16, w * 0.26)); im.setMatrixAt(i * 2 + 1, m);
+      });
+      im.frustumCulled = false; im.renderOrder = 31; this.nhom.add(im); this.rac.push(g, im.material as THREE.Material, im);
+    }
+  }
+  dat(o: THREE.Object3D, p: P2, h: number, huong: number, k: number, z = 34) { o.position.set(p[0], h, p[1]); o.rotation.y = -huong; o.scale.setScalar(k); o.traverse((q) => { q.renderOrder = z; q.frustumCulled = false; }); this.nhom.add(o); }
+  /** cột sáng đứng, quay mặt về máy */
+  cot(p: P2, h0: number, cao: number, rong: number, color: string, op: number) {
+    if (op <= 0) return;
+    const c = new THREE.Color(color), r = this.g.r, pos: number[] = [], col: number[] = [], idx: number[] = [];
+    [0, 0.5, 1].forEach((v, i) => { [-1, -0.25, 0, 0.25, 1].forEach((u, j) => { pos.push(p[0] + (r[0] * u * rong) / 2, h0 + cao * v, p[1] + (r[1] * u * rong) / 2); col.push(c.r, c.g, c.b, op * [0, 0.45, 1, 0.45, 0][j] * [1, 0.42, 0][i]); if (i && j < 4) { const b = i * 5 + j; idx.push(b - 5, b, b - 4, b - 4, b, b + 1); } }); });
+    this.khoi(pos, idx, col, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 40);
+  }
+  /** vòng tròn/quầng trên mặt đất */
+  quang(p: P2, r: number, color: string, op: number, h = 0, vanh = false, z = 18) {
+    if (op <= 0) return;
+    const c = new THREE.Color(color), n = 40, vong = vanh ? [[0.9, 0], [0.95, 1], [1, 0]] : [[0, 1], [0.4, 0.4], [1, 0]], pos: number[] = [], col: number[] = [], idx: number[] = [];
+    vong.forEach(([q, a], i) => { for (let j = 0; j <= n; j++) { const g = (j / n) * Math.PI * 2; pos.push(p[0] + Math.cos(g) * r * q, h, p[1] + Math.sin(g) * r * q); col.push(c.r, c.g, c.b, op * a); if (i && j < n) { const b = i * (n + 1) + j; idx.push(b - n - 1, b, b - n, b - n, b, b + 1); } } });
+    this.khoi(pos, idx, col, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), z);
+  }
+}
+
+/* ---------- khối dựng sẵn (dài 1 đơn vị theo trục x, đáy ở h = 0) ---------- */
+const nho = new Map<string, unknown>();
+const mot = <T,>(k: string, f: () => T): T => { if (!nho.has(k)) nho.set(k, f()); return nho.get(k) as T; };
+const hong = (ngam: boolean, dem: number) => mot(`h${ngam}${dem > 0.5}`, () => {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d")!;
+  x.fillStyle = ngam ? "#BDF1FF" : "#F4F6F7"; x.fillRect(0, 0, 512, 128); x.fillStyle = dem > 0.5 ? "#FFE9A8" : "#17252E"; x.fillRect(0, 30, 512, 40);
+  x.fillStyle = ngam ? "#BDF1FF" : "#F4F6F7"; for (let i = 0; i < 9; i++) x.fillRect(i * 64 - 5, 30, 10, 40);
+  x.fillStyle = ngam ? "#22B8E0" : "#E5383B"; x.fillRect(0, 84, 512, 18);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+});
+const than = (dau: boolean, w: number, h: number) => mot(`t${dau}${w}${h}`, () => {
+  const s = new THREE.Shape(); s.moveTo(-0.485, 0.02); s.lineTo(0.485, 0.02);
+  if (dau) { s.lineTo(0.5, h * 0.3); s.quadraticCurveTo(0.47, h * 0.82, 0.36, h); } else s.lineTo(0.485, h);
+  s.lineTo(-0.485, h); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: w * 0.86, bevelEnabled: true, bevelSize: 0.012, bevelThickness: w * 0.07, bevelSegments: 2, curveSegments: 8 });
+  g.translate(0, 0, -w * 0.43); const u = g.getAttribute("uv") as THREE.BufferAttribute, p = g.getAttribute("position");
+  for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) + 0.5, p.getY(i) / h);
+  return g;
+});
+/** một toa tàu */
+export const toaTau = (dau: boolean, ngam: boolean, dem = 0) => {
+  const k = `m${ngam}${dem > 0.5}`;
+  const side = mot(k + "s", () => new THREE.MeshLambertMaterial({ map: hong(ngam, dem), emissive: new THREE.Color(ngam || dem > 0.5 ? 0.4 : 0.12, ngam || dem > 0.5 ? 0.4 : 0.12, ngam || dem > 0.5 ? 0.4 : 0.12) }));
+  const top = mot(k + "t", () => new THREE.MeshLambertMaterial({ color: ngam ? "#9BE4F7" : "#E5383B", emissive: ngam ? "#1C6E85" : "#4A0E10" }));
+  const G = new THREE.Group(); G.add(new THREE.Mesh(than(dau, 0.3, 0.3), [side, top]));
+  if (dau) {
+    const kinh = new THREE.Mesh(mot("kinh", () => new THREE.BoxGeometry(0.02, 0.1, 0.22)), mot("mk", () => new THREE.MeshBasicMaterial({ color: "#0D1920" }))); kinh.position.set(0.455, 0.2, 0); kinh.rotation.z = 0.42; G.add(kinh);
+    [-1, 1].forEach((u) => { const d = new THREE.Mesh(mot("den", () => new THREE.SphereGeometry(0.022, 8, 6)), mot("md", () => new THREE.MeshBasicMaterial({ color: "#FFF4C4" }))); d.position.set(0.505, 0.07, u * 0.1); G.add(d); });
+  }
+  return G;
+};
+/** ô tô con */
+export const oTo = (color: string) => {
+  const G = new THREE.Group(), m = mot("xe" + color, () => new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.2) }));
+  const a = new THREE.Mesh(mot("xa", () => new THREE.BoxGeometry(1, 0.2, 0.44)), m); a.position.y = 0.17; G.add(a);
+  const b = new THREE.Mesh(mot("xb", () => { const g = new THREE.BoxGeometry(0.56, 0.2, 0.4), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) * 0.72); p.setZ(i, p.getZ(i) * 0.84); } g.computeVertexNormals(); return g; }), mot("xk", () => new THREE.MeshLambertMaterial({ color: "#1B2B36", emissive: "#0A1116" }))); b.position.set(-0.05, 0.36, 0); G.add(b);
+  const c = new THREE.Mesh(mot("xn", () => new THREE.BoxGeometry(0.36, 0.02, 0.32)), m); c.position.set(-0.05, 0.47, 0); G.add(c);
+  [-1, 1].forEach((u) => { const d = new THREE.Mesh(mot("xd", () => new THREE.BoxGeometry(0.02, 0.07, 0.1)), mot("md", () => new THREE.MeshBasicMaterial({ color: "#FFF4C4" }))); d.position.set(0.505, 0.19, u * 0.15); G.add(d); const e = new THREE.Mesh(mot("xd", () => new THREE.BoxGeometry(0.02, 0.07, 0.1)), mot("mdo", () => new THREE.MeshBasicMaterial({ color: "#FF3B30" }))); e.position.set(-0.505, 0.2, u * 0.15); G.add(e); });
+  return G;
+};
+/** máy bay khách */
+export const mayBay = () => {
+  const G = new THREE.Group(), m = mot("mb", () => new THREE.MeshLambertMaterial({ color: "#F4F7F8", emissive: "#555B60", side: THREE.DoubleSide })), x = mot("mx", () => new THREE.MeshLambertMaterial({ color: "#1F8FC4", emissive: "#0E4460", side: THREE.DoubleSide }));
+  const th = new THREE.Mesh(mot("mth", () => { const g = new THREE.CapsuleGeometry(0.055, 0.86, 6, 14); g.rotateZ(Math.PI / 2); return g; }), m); th.position.y = 0.09; G.add(th);
+  const canh = (P: number[][], y: number) => new THREE.Mesh(mot("c" + JSON.stringify(P), () => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(P.map((p) => new THREE.Vector2(p[0], p[1]))), { depth: 0.012, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, y, 0); return g; }), m);
+  G.add(canh([[0.12, 0], [-0.14, 0.48], [-0.21, 0.48], [-0.1, 0], [-0.21, -0.48], [-0.14, -0.48]], 0.08), canh([[-0.36, 0], [-0.47, 0.17], [-0.51, 0.17], [-0.47, 0], [-0.51, -0.17], [-0.47, -0.17]], 0.12));
+  const d = new THREE.Mesh(mot("mdd", () => { const g = new THREE.ExtrudeGeometry(new THREE.Shape([[-0.33, 0.12], [-0.46, 0.3], [-0.52, 0.3], [-0.48, 0.1]].map((p) => new THREE.Vector2(p[0], p[1]))), { depth: 0.012, bevelEnabled: false }); g.translate(0, 0, -0.006); return g; }), x); G.add(d);
+  [-1, 1].forEach((u) => { const e = new THREE.Mesh(mot("mdc", () => { const g = new THREE.CylinderGeometry(0.03, 0.026, 0.12, 12); g.rotateZ(Math.PI / 2); return g; }), x); e.position.set(0.0, 0.045, u * 0.17); G.add(e); });
+  return G;
+};
+
+const CAT = 4;
+/** ô ảnh sắc nét: chỉ tải ô nằm trong khung nhìn */
+const canO = (c: Cam3, o: ORieng) => {
+  const [, z, l, t, d] = o, can = 2 ** (z - 14); // px z14 → px ảnh
+  const ps = [[l, t], [l + d, t], [l, t + d], [l + d, t + d], [l + d / 2, t + d / 2]].map((p) => chieu(c, p as P2));
+  const k = Math.max(...ps.map((p) => p.k)); if (k <= 0 || k * c.s < can * (z >= 17 ? 0.42 : 0.3)) return false;
+  if (ps.some((p) => p.k <= 0)) return Math.hypot(l + d / 2 - c.cx, t + d / 2 - c.cy) < (1500 / c.s) + d;
+  const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+  return Math.max(...xs) > -20 && Math.min(...xs) < W + 20 && Math.max(...ys) > -20 && Math.min(...ys) < H + 20;
+};
+
+export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng[]; thuMucO: string; moO: (x: number, y: number, z: number) => number; dem: number; ve: (b: But3D) => void }> = ({ cam, khung, nen, o, thuMucO, moO, dem, ve }) => {
+  const ref = React.useRef<HTMLCanvasElement>(null), gl = React.useRef<THREE.WebGLRenderer | null>(null);
+  React.useLayoutEffect(() => {
+    const tay = delayRender("Bản đồ 3D khung " + khung, { timeoutInMilliseconds: 90000 }); let bo = false;
+    (async () => {
+      if (!gl.current) {
+        THREE.ColorManagement.enabled = false;
+        gl.current = new THREE.WebGLRenderer({ canvas: ref.current!, antialias: true, preserveDrawingBuffer: true, alpha: false }); gl.current.setPixelRatio(1); gl.current.setSize(W, H, false); gl.current.outputColorSpace = THREE.LinearSRGBColorSpace;
+      }
+      const R = gl.current, g = goc(cam), suong = new THREE.Color(0.17, 0.25, 0.27).lerp(new THREE.Color(0.025, 0.04, 0.085), dem);
+      const can = o.filter((q) => canO(cam, q)), dung = nen.filter((n) => (n.op ?? 1) > 0);
+      const [ta, tb] = await Promise.all([Promise.all(dung.map((n) => taiAnh(n.src))), Promise.all(can.map((q) => taiAnh(`${thuMucO}/${q[0]}.jpg`)))]);
+      if (bo) return;
+      for (const [k, t] of anh) { if (anh.size <= 90) break; if (!ta.includes(t) && !tb.includes(t)) { t.dispose(); anh.delete(k); } }
+      const S = new THREE.Scene(); S.background = suong; const rac: { dispose(): void }[] = [];
+      const cm = new THREE.PerspectiveCamera(FOV, W / H, g.D * 0.03, g.D * 60);
+      cm.position.set(g.ex, g.ey, g.ez); cm.up.set(g.f[0] * g.ca, g.sa, g.f[1] * g.ca); cm.lookAt(cam.cx, 0, cam.cy);
+      S.add(new THREE.AmbientLight("#ffffff", dem > 0.5 ? 1.6 : 2.0)); const nang = new THREE.DirectionalLight("#fff4dc", dem > 0.5 ? 0.8 : 2.0); nang.position.set(-0.75, 1.1, -0.55); S.add(nang);
+      const mat = (l: number, t: number, w: number, h: number, tex: THREE.Texture, mo: (x: number, y: number) => number, u: Partial<Nen>, z: number, n: number) => {
+        const p: number[] = [], uv: number[] = [], m: number[] = [], ix: number[] = [];
+        for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = l + (w * i) / n, y = t + (h * j) / n; p.push(x, 0, y); uv.push(i / n, 1 - j / n); m.push(mo(x, y)); if (i < n && j < n) { const a = j * (n + 1) + i; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } }
+        const G = new THREE.BufferGeometry(); G.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); G.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); G.setAttribute("mo", new THREE.Float32BufferAttribute(m, 1)); G.setIndex(ix);
+        const M = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: tex }, op: { value: u.op ?? 1 }, dem: { value: u.dem ?? dem }, D: { value: g.D }, sang: { value: 1.04 }, suong: { value: suong }, lan: { value: new THREE.Vector4(...(u.lan ?? [0, 0, 0]), 0) } } });
+        const o3 = new THREE.Mesh(G, M); o3.renderOrder = z; o3.frustumCulled = false; S.add(o3); rac.push(G, M);
+      };
+      dung.forEach((n, i) => { const [l, t, w, h] = n.rect, e = n.mep ?? 0; mat(l, t, w, h, ta[i], (x, y) => (e ? Math.max(0, Math.min(1, Math.min(x - l, l + w - x, y - t, t + h - y) / e)) : 1), n, n.lop ?? i, 24); });
+      can.forEach((q, i) => mat(q[2], q[3], q[4], q[4], tb[i], (x, y) => moO(x, y, q[1]), {}, q[1] - 10, q[1] >= 17 ? 6 : CAT * 3));
+      const b = new But3D(cam, g); ve(b); S.add(b.nhom);
+      // cho mọi khối vào chung một lượt vẽ theo renderOrder, nếu không mặt đất (trong suốt) sẽ đè lên khối đặc
+      b.nhom.traverse((x) => { const m = (x as THREE.Mesh).material; if (m) (Array.isArray(m) ? m : [m]).forEach((y) => { y.transparent = true; }); });
+      R.render(S, cm); R.getContext().finish(); [...rac, ...b.rac].forEach((r) => r.dispose());
+    })().then(() => continueRender(tay), (e) => { continueRender(tay); throw e; });
+    return () => { bo = true; };
+  });
+  return <canvas ref={ref} width={W} height={H} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }} />;
+};
+
+/** nhà ga: hai ke đợi, mái vòm trắng; ga ngầm: hộp kính xanh sát đất */
+export const nhaGa = (ngam: boolean, dem = 0) => {
+  const G = new THREE.Group(), hop = (k: string, x: number, y: number, z: number, px: number, py: number, pz: number, m: THREE.Material) => { const o = new THREE.Mesh(mot(k, () => new THREE.BoxGeometry(x, y, z)), m); o.position.set(px, py, pz); G.add(o); };
+  if (ngam) {
+    const kinh = mot("gk", () => new THREE.MeshLambertMaterial({ color: "#7FE6FF", emissive: "#1C6E85", transparent: true, opacity: 0.6 })), tr = mot("gt", () => new THREE.MeshLambertMaterial({ color: "#EEF3F4", emissive: "#333" }));
+    hop("g1", 1, 0.03, 0.5, 0, 0.015, 0, tr); hop("g2", 0.86, 0.13, 0.36, 0, 0.09, 0, kinh); hop("g3", 0.94, 0.02, 0.44, 0, 0.165, 0, tr); return G;
+  }
+  const be = mot("gb" + (dem > 0.5), () => new THREE.MeshLambertMaterial({ color: "#C9CFD1", emissive: dem > 0.5 ? "#332b18" : "#111" })), tr = mot("gm" + (dem > 0.5), () => new THREE.MeshLambertMaterial({ color: "#F7F9FA", emissive: dem > 0.5 ? "#4a3f22" : "#333", side: THREE.DoubleSide }));
+  [-1, 1].forEach((u) => { hop("g4", 1, 0.05, 0.1, 0, 0.0, u * 0.19, be); [-0.42, -0.14, 0.14, 0.42].forEach((x) => hop("g5", 0.02, 0.2, 0.02, x, 0.11, u * 0.225, be)); });
+  // mái vòm hai bên, chừa khe giữa để thấy tàu
+  [0.42, 1.92].forEach((a) => { const o = new THREE.Mesh(mot("gmv" + a, () => { const g = new THREE.CylinderGeometry(0.26, 0.26, 1.06, 12, 1, true, a, 0.8); g.rotateZ(Math.PI / 2); return g; }), tr); o.position.y = 0.1; G.add(o); });
+  return G;
+};

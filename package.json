@@ -15,9 +15,11 @@
     "@remotion/paths": "4.0.488",
     "@remotion/shapes": "4.0.488",
     "@remotion/transitions": "4.0.488",
-    "remotion": "4.0.488",
+    "@types/three": "^0.170.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
+    "remotion": "4.0.488",
+    "three": "^0.170.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

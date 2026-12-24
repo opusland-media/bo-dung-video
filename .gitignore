@@ -11,3 +11,4 @@ inbox/
 
 !zalo-bot/.env.example
 __pycache__/
+public/*/o3d/
