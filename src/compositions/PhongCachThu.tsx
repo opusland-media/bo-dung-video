@@ -3,6 +3,7 @@ import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from "remo
 import { loadFont as fSerif } from "@remotion/google-fonts/NotoSerifDisplay";
 import { loadFont as fArch } from "@remotion/google-fonts/Archivo";
 import { loadFont as fMan } from "@remotion/google-fonts/Manrope";
+import { loadFont as fMont } from "@remotion/google-fonts/Montserrat";
 import { BanDo3D, But3D, Cam3, ORieng, chieu, oTo } from "../components/BanDo3D";
 import { TTLT } from "./CBDSMetroTTLTData";
 import O3D from "./CBDSVd3bO3D.json";
@@ -23,6 +24,7 @@ const { fontFamily: SEI } = fSerif("italic", { weights: ["500"], subsets: ["viet
 const { fontFamily: AR } = fArch("normal", { weights: ["500", "700", "800"], subsets: ["vietnamese", "latin"] });
 const { fontFamily: MA } = fMan("normal", { weights: ["500", "700", "800"], subsets: ["vietnamese", "latin"] });
 
+const { fontFamily: MO } = fMont("normal", { weights: ["700", "800", "900"], subsets: ["vietnamese", "latin"] });
 const NGA = "#FFFAF0", DEN = "#101312", CAM = "#FF5A2B", CHANH = "#DDFF55", SAMPANH = "#FFE2A6";
 const HEAD = 165, H = (HEAD * Math.PI) / 180;
 const CAM_A: Cam3 = { cx: 2085, cy: 740, s: 3.3, tilt: 60, head: HEAD }, CAM_B: Cam3 = { cx: 2062, cy: 1010, s: 6.2, tilt: 58, head: HEAD };
@@ -91,11 +93,33 @@ const TrongCanh: React.FC<{ b2: boolean; q: { x: number; y: number } }> = ({ b2,
   <Nguon font={MA} />
 </>;
 
+/* 4, 5. Chữ khối kim loại: chữ hoa hình học rất đậm, chuyển sắc như kim loại, thành chữ dày, đặt giữa; biển vát góc thay thẻ bo tròn */
+const VANG = "linear-gradient(180deg,#FFF6CF 0%,#FFE08A 30%,#FFC533 52%,#E8960C 78%,#FFD873 100%)", BAC = "linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 46%,#DCE3E8 60%,#FFFFFF 100%)";
+const Khoi: React.FC<{ s: number; nen: string; thanh: string; ls?: number; children: React.ReactNode }> = ({ s, nen, thanh, ls = -0.02, children }) => {
+  const d = Math.max(3, Math.round(s * 0.035)), bong = Array.from({ length: d }, (_, i) => `0 ${i + 1}px 0 ${thanh}`).join(","), c: React.CSSProperties = { fontFamily: MO, fontWeight: 900, fontSize: s, lineHeight: 1.16, letterSpacing: s * ls, textTransform: "uppercase", whiteSpace: "nowrap", padding: ".2em .08em .1em" };
+  return <div style={{ position: "relative", width: "fit-content", margin: `${-s * 0.2}px auto ${-s * 0.1}px` }}>
+    <div style={{ ...c, color: thanh, WebkitTextStroke: `${Math.max(3, s * 0.02)}px ${thanh}`, textShadow: `${bong}, 0 ${d + 6}px 16px rgba(0,0,0,.75), 0 ${d + 10}px 44px rgba(0,0,0,.6)` }}>{children}</div>
+    <div style={{ ...c, position: "absolute", left: 0, top: 0, right: 0, background: nen, WebkitBackgroundClip: "text", color: "transparent" }}>{children}</div>
+  </div>;
+};
+const Bien: React.FC<{ s: number; children: React.ReactNode }> = ({ s, children }) => <div style={{ width: "fit-content", margin: "0 auto", filter: "drop-shadow(0 6px 14px rgba(0,0,0,.6))" }}><div style={{ background: VANG, clipPath: "polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)", padding: 3 }}><div style={{ background: "#17120A", clipPath: "polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)", padding: `${s * 0.26}px ${s * 0.75}px ${s * 0.3}px`, fontFamily: MO, fontWeight: 800, fontSize: s, lineHeight: 1.15, letterSpacing: s * 0.05, textTransform: "uppercase", whiteSpace: "nowrap", color: "#FFE3A0" }}>{children}</div></div></div>;
+const KimLoai = (dao: boolean): React.FC<{ b2: boolean; q: { x: number; y: number } }> => ({ b2, q }) => {
+  const c1 = dao ? BAC : VANG, c2 = dao ? VANG : BAC, t1 = dao ? "#3A4249" : "#6B3A00", t2 = dao ? "#6B3A00" : "#3A4249", P: React.CSSProperties = { ...A, left: 60, width: 960, textAlign: "center" };
+  return <>
+    {!b2 ? <div style={{ ...P, top: 176 }}><Bien s={36}>Dự kiến 26/12</Bien><div style={{ height: 14 }} /><Khoi s={138} nen={c1} thanh={t1}>Vành đai 3</Khoi><div style={{ marginTop: 4 }}><Khoi s={94} nen={c2} thanh={t2}>sắp thông xe</Khoi></div></div>
+      : <div style={{ ...P, top: 150 }}><div style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 18 }}><div><Khoi s={300} nen={c1} thanh={t1} ls={-0.045}>17</Khoi></div><div style={{ marginBottom: 42 }}><Khoi s={118} nen={c1} thanh={t1}>km</Khoi></div></div><div style={{ marginTop: -26 }}><Khoi s={62} nen={c2} thanh={t2} ls={0}>đường trên cao</Khoi></div></div>}
+    {b2 && <><svg width={1080} height={1920} style={A}><path d={`M${q.x} ${q.y} V${q.y + 130}`} stroke="#FFD25A" strokeWidth={5} /><path d={`M${q.x} ${q.y - 15}l15 15l-15 15l-15 -15z`} fill="#FFD25A" stroke="#17120A" strokeWidth={4} /></svg><div style={{ ...A, left: q.x - 60, top: q.y + 126 }}><Bien s={34}>Vinhomes Grand Park</Bien></div></>}
+    <div style={{ ...P, top: 1480, fontFamily: MO, fontWeight: 800, fontSize: 56, lineHeight: 1.25, letterSpacing: -1, color: "#fff", WebkitTextStroke: "9px rgba(12,10,6,.92)", paintOrder: "stroke fill", textShadow: "0 6px 20px rgba(0,0,0,.6)" }}>{b2 ? <>4 làn cao tốc,<br />thiết kế <span style={{ color: "#FFD25A" }}>100 km/h</span></> : <>Từ <span style={{ color: "#FFD25A" }}>Bình Dương</span> ra <span style={{ color: "#FFD25A" }}>Long Thành</span><br />thêm một đường đi thẳng</>}</div>
+    <div style={{ ...P, top: 1716, fontFamily: MO, fontWeight: 700, fontSize: 26, color: "#fff", textShadow: BONG }}>Nguồn: Tuổi Trẻ</div>
+  </>;
+};
+const KL4 = KimLoai(false), KL5 = KimLoai(true);
+
 export const PhongCachThu: React.FC = () => {
   const f = useCurrentFrame(), k = Math.floor(f / 2), b2 = f % 2 === 1, [ok, dat] = React.useState(false), [tay] = React.useState(() => delayRender("phông chữ"));
   React.useEffect(() => { document.fonts.load(`800 60px ${MA}`, "VÀNH ĐAI 3 17 KM").then(() => { dat(true); continueRender(tay); }); }, [tay]);
   if (!ok) return null;
-  const cam = b2 ? CAM_B : CAM_A, q = chieu(cam, GP, 6), C = [TapChi, DaiVuong, TrongCanh][k];
+  const cam = b2 ? CAM_B : CAM_A, q = chieu(cam, GP, 6), C = [TapChi, DaiVuong, TrongCanh, KL4, KL5][k];
   return <AbsoluteFill style={{ background: "#000" }}>
     <BanDo3D cam={cam} khung={f} muMo={[0.96, 3]} nen={[{ src: "cbds_ttlt/z12.jpg", rect: TTLT.lop.z12, lop: 0 }, { src: "cbds_ttlt/z14.jpg", rect: TTLT.lop.z14, lop: 1, mep: 260 }]} o={O3D as unknown as ORieng[]} thuMucO="cbds_vd3b/o3d" moO={(x, y, z) => Math.max(0, Math.min(1, ((z >= 17 ? 75 : 290) - kc(x, y)) / (z >= 17 ? 25 : 90)))} dem={0} ve={veCanh(k, b2)} />
     <C b2={b2} q={q} />

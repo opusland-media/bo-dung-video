@@ -11,3 +11,9 @@ Kênh FB BĐS quanh sân bay Long Thành, 6,2K theo dõi. Đã xem khung hình 7
 - **Điểm yếu cần tránh:** nhãn quá nhỏ, tiêu đề đè nhãn, cảnh quá tối, video minh họa chung chung.
 
 Học cách kể, **không chép** tông vàng–đen và kiểu nhãn của họ (`feedback-khong-giong-video-ai.md`). Hiệu ứng rút ra: `hieu-ung-video-ban-do.md`, mục "4 hiệu ứng mới".
+
+## Soi kỹ kiểu chữ (24/12/2026, 4 reel độ phân giải gốc)
+- Hai bộ chữ: họ hình học tròn đậm giống ITC Avant Garde (đoán theo dáng chữ), và Be Vietnam Pro ở reel "918 km²". Toàn chữ hoa, giãn chữ ở dòng phụ, đặt giữa.
+- Màu: vàng kim chuyển sắc cho con số, trắng ngà cho dòng phụ, xanh ngọc cho phe đối chiếu, đỏ cho cảnh báo.
+- Bố cục: nhãn nhỏ, số rất to kèm đơn vị nhỏ, một dòng giải thích. Mỗi lúc chỉ một cụm chữ.
+- Chữ nổi chủ yếu vì họ làm nền rất tối; nhãn của họ vẫn là viên bo tròn viền vàng.

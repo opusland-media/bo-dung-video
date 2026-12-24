@@ -295,7 +295,7 @@ export const Root: React.FC = () => {
       <Composition id="CBDSThumbGd" component={CBDSThumbGd} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSMetro4" component={CBDSMetro4} durationInFrames={CBDS_M4_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSThumbMetroTTLT" component={CBDSThumbMetroTTLT} durationInFrames={1} fps={30} width={1080} height={1920} />
-      <Composition id="PhongCachThu" component={PhongCachThu} durationInFrames={6} fps={30} width={1080} height={1920} />
+      <Composition id="PhongCachThu" component={PhongCachThu} durationInFrames={10} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd25" component={CBDSThumbVd25} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd2" component={CBDSThumbVd2} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSMetroTTLT" component={CBDSMetroTTLT} durationInFrames={CBDS_TTLT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
