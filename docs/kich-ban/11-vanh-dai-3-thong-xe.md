@@ -5,7 +5,7 @@ Lý do chọn: anh dặn 24/12 chỉ làm tin mới; Quốc lộ 13 (số 9) tin
 **Gấp:** "Chỉ còn hai ngày nữa" chỉ đúng nếu đăng ngày 24/12. Đăng 25/12 đổi thành "Ngay ngày mai"; đăng sau 26/12 phải kiểm tra đã thông xe thật chưa rồi viết lại câu mở và câu "Ngày thông xe".
 
 ## Hình dự kiến (bản đồ 3D `BanDo3D`)
-Đường trên cao có trụ, xe chạy gọn trong làn, máy quay nghiêng bám theo xe; nút Tân Vạn, khối nhà cao tầng quanh Vinhomes Grand Park nổi 3D; khoanh Bình Dương cũ, Thủ Đức cũ, Đồng Nai; tờ lịch 26/12; ảnh bài báo Tuổi Trẻ 23/12.
+Đường trên cao có trụ, xe chạy gọn trong làn, máy quay nghiêng bám theo xe; nút Tân Vạn, khối nhà cao tầng quanh Vinhomes Grand Park nổi 3D; khoanh Bình Dương cũ, Thủ Đức cũ, Đồng Nai; cổng biển báo điện tử 3D bắc ngang đường (đèn LED 26/12, thanh chắn hạ rồi nhấc lên, xe xếp hàng) thay tờ lịch vì anh Hoàng chê lặp khuôn; ảnh bài báo Tuổi Trẻ, Kiến Thức 23/12.
 
 ## Nguồn
 - Dự kiến thông xe 26/12: Kiến Thức 23/12/2026 (post1654805); bản tin khảo sát của CSGT Rạch Chiếc 23/12/2026 (vietnam.vn). Tuổi Trẻ 23/12/2026 ghi "vài ngày tới", chủ đầu tư nói sẽ chốt trong tháng 12.

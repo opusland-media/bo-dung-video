@@ -95,7 +95,7 @@ const veDuongCao = (b: But3D, t: number, sangToi: [number, number], op = 1) => {
   const [a, c] = sangToi; if (c - a > 2) { const V = doan(R, a, c, st), h = (i: number) => caoTai(b, a + ((c - a) * i) / (V.length - 1)) + 0.7 * b.w(V[i]) * s; if (s < 0.8) { b.dai(V, { px: px * 0.9, color: GOLD, op: 0.95 * op, h, z: 34 }); b.dai(V, { px: px * 2.6, color: GOLD, op: 0.5 * op, cong: true, h, z: 34 }); } else { [-0.47, 0.47].forEach((u) => { b.dai(V, { px: px * 0.12, color: GOLD, op, ngang: px * u, h, z: 34 }); b.dai(V, { px: px * 0.5, color: GOLD, op: 0.6 * op, ngang: px * u, cong: true, h, z: 34 }); }); } }
 };
 /** Cổng biển báo điện tử bắc ngang đường: LED lật số rồi dừng ở 26/12, hai thanh chắn sọc đỏ trắng nháy đèn, xe xếp hàng chờ */
-const LED = (() => { const m = document.createElement("canvas").getContext("2d")!; return (chu: string, w: number, h: number, co: number) => { m.canvas.width = w; m.canvas.height = h; m.clearRect(0, 0, w, h); m.fillStyle = "#fff"; m.textAlign = "center"; m.textBaseline = "middle"; m.font = `800 ${co}px ${F}`; m.fillText(chu, w / 2, h / 2 + co * 0.05, w * 0.94); return m.getImageData(0, 0, w, h).data; }; })();
+const LED = (() => { const m = document.createElement("canvas").getContext("2d")!; return (chu: string, w: number, h: number, co: number) => { m.canvas.width = w; m.canvas.height = h; m.clearRect(0, 0, w, h); m.fillStyle = "#fff"; m.textAlign = "center"; m.textBaseline = "middle"; m.font = `800 ${co}px ${F}`; m.fillText(chu, w / 2, h / 2 + co * (h > 25 ? 0.17 : 0.05), w * 0.94); return m.getImageData(0, 0, w, h).data; }; })();
 const cham = (x: CanvasRenderingContext2D, chu: string, x0: number, y0: number, nx: number, ny: number, o: number, co: number, mau: string, sang: number) => {
   const d = LED(chu, nx, ny, co); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const on = d[(j * nx + i) * 4 + 3] > 110; x.globalAlpha = on ? sang : 0.16; x.fillStyle = on ? mau : "#5B4A22"; x.beginPath(); x.arc(x0 + (i + 0.5) * o, y0 + (j + 0.5) * o, o * 0.42, 0, 7); x.fill(); } x.globalAlpha = 1; };
 const veCong = (b: But3D, t: number) => {
@@ -106,8 +106,8 @@ const veCong = (b: But3D, t: number) => {
   cot(40); cot(CW - 94); x.strokeStyle = "#C9D1D5"; x.lineWidth = 16; x.strokeRect(48, 470, CW - 96, 74); x.lineWidth = 9; x.beginPath(); for (let i = 0; i < 18; i++) { const X = 60 + (i * (CW - 120)) / 18, e = (CW - 120) / 36; x.moveTo(X, 544); x.lineTo(X + e, 470); x.lineTo(X + 2 * e, 544); } x.stroke();
   x.fillStyle = "#1B2126"; x.fillRect(120, 20, CW - 240, 470); x.strokeStyle = "#E6ECF1"; x.lineWidth = 10; x.strokeRect(120, 20, CW - 240, 470); x.fillStyle = "#07090A"; x.fillRect(146, 46, CW - 292, 418);
   const lat = t < 47.45, so = lat ? `${String(10 + (Math.floor(t * 15) * 7) % 21)}/12` : "26/12", chop = lat ? 0.55 : Math.max(0.92, 1 - (t - 47.45));
-  x.shadowColor = "#FFB52E"; x.shadowBlur = lat ? 6 : 16; cham(x, so, 150, 52, 92, 22, 13.04, 27, t > 49.6 ? "#5BFF9A" : "#FFC23D", chop); x.shadowBlur = 0;
-  cham(x, t < 48.5 ? "DỰ KIẾN THÔNG XE" : t < 49.6 ? "CHỜ THÔNG BÁO" : "CHẠY ĐOẠN NÀO?", 150, 344, 240, 24, 4.98, 19, t < 48.5 ? "#FFFFFF" : t < 49.6 ? "#FF6B52" : "#5BFF9A", 1);
+  x.shadowColor = "#FFB52E"; x.shadowBlur = lat ? 6 : 16; cham(x, so, 150, 50, 92, 22, 13.04, 27, t > 49.6 ? "#5BFF9A" : "#FFC23D", chop); x.shadowBlur = 0;
+  cham(x, t < 48.5 ? "DỰ KIẾN THÔNG XE" : t < 49.6 ? "CHỜ THÔNG BÁO" : "CHẠY ĐOẠN NÀO?", 150, 342, 260, 26, 4.6, 18, t < 48.5 ? "#FFFFFF" : t < 49.6 ? "#FF6B52" : "#5BFF9A", 1);
   b.bang(c, p, rong, ng, Math.min(1, (q - 0.25) / 0.4), 37);
   // thanh chắn ngay trước cổng, đặt trên mặt đường; "thông xe rồi" thì nhấc lên
   const p2 = R.at(D_CONG - 9), r2 = w * 1.12, u2 = 1100 / r2, day = 560, d = document.createElement("canvas"); d.width = 1100; d.height = Math.ceil(caoTai(b, D_CONG - 9) * u2 + day); const y = d.getContext("2d")!, nhac = interpolate(t, [49.6, 50.15], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.3, 1.2) });
