@@ -2,10 +2,11 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { loadFont as loadMont } from "@remotion/google-fonts/Montserrat";
 import { loadFont as loadScript } from "@remotion/google-fonts/DancingScript";
+import type { Cam3 } from "../components/BanDo3D";
 import { CBDSMetroTTLT } from "./CBDSMetroTTLT";
 
 /** Ảnh bìa dọc video "Metro Thủ Thiêm – Long Thành: sao chưa khởi công?" (kênh Chuyện BĐS).
- * Nền: khung toàn tuyến metro của video.
+ * Nền: cảnh 3D quay gần tàu metro của video, máy quay riêng cho bìa (`quay`).
  * Chữ theo docs/feedback-cover-thumbnail-style.md: vàng kim loại có viền, dải cọ, chữ script trắng, CTA đáy.
  */
 const { fontFamily: SANS } = loadMont("normal", { weights: ["700", "800", "900"], subsets: ["vietnamese", "latin"] });
@@ -14,7 +15,8 @@ const { fontFamily: SCRIPT } = loadScript("normal", { weights: ["700"], subsets:
 const GOLD_TEXT = "linear-gradient(180deg, #FFF6D2 0%, #F7D980 30%, #D59B2E 55%, #F3CF73 75%, #FFF0B8 100%)";
 const GOLDB = "#F2C230", CYAN = "#5FE3FF";
 const CREDIT = "Hướng tuyến theo phương án nghiên cứu, có thể điều chỉnh · Nguồn: Dân trí, Thanh Niên";
-const MAP_FRAME = 290; // toàn tuyến đã vẽ xong
+const MAP_FRAME = 773; // tàu trên cao chạy về phía sân bay
+const quay = (c: Cam3): Cam3 => ({ ...c, s: 2.3, tilt: 66, head: c.head + 156 });
 
 const Brush: React.FC<{ color: string; w: number; h: number; rot?: number; seed?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ color, w, h, rot = -2, seed = 3, children, style }) => (
   <div style={{ position: "relative", width: w, height: h, transform: `rotate(${rot}deg)`, display: "flex", alignItems: "center", justifyContent: "center", ...style }}>
@@ -50,7 +52,7 @@ const Chip: React.FC<{ big: string; small: string; c?: string; scale?: number }>
 export const CBDSThumbMetroTTLT: React.FC = () => (
   <AbsoluteFill style={{ background: "#06101C", overflow: "hidden" }}>
     <div style={{ position: "absolute", inset: 0, filter: "saturate(1.3) contrast(1.12) brightness(1.15)" }}>
-      <div style={{ position: "absolute", left: 0, top: 60, width: 1080, height: 1920, transform: "scale(1.12)", transformOrigin: "50% 50%" }}><CBDSMetroTTLT bare sfx={false} noCredit at={MAP_FRAME} /></div>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transform: "translate(-170px, 60px) scale(2.6)", transformOrigin: "50% 50%" }}><CBDSMetroTTLT bare sfx={false} noCredit at={MAP_FRAME} quay={quay} net={2.6} /></div>
     </div>
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(4,12,26,0.95) 0%, rgba(4,12,26,0.85) 28%, rgba(4,12,26,0.05) 42%, rgba(4,12,26,0.05) 66%, rgba(4,12,26,0.8) 80%, rgba(4,12,26,0.95) 100%)" }} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 168, display: "flex", justifyContent: "center" }}>

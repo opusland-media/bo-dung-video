@@ -432,14 +432,14 @@ const DOAN: [Pt, Pt][] = [CORR, NHANH].flatMap((L) => L.slice(1).map((p, i): [Pt
 const nho = new Map<string, number>();
 const moO = (x: number, y: number, z: number) => { const key = `${z}_${x}_${y}`; let v = nho.get(key); if (v === undefined) { const [w, e] = z >= 17 ? [60, 30] : [230, 90]; v = Math.max(0, Math.min(1, (w + (z >= 17 ? 0 : 20) - kcTuyen(x, y)) / e)); nho.set(key, v); } return v; };
 
-export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean; at?: number }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false, at }) => {
+export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; noCredit?: boolean; at?: number; quay?: (c: Cam3) => Cam3; net?: number }> = ({ safeCheck = false, sfx = true, bare = false, noCredit = false, at, quay, net }) => {
   const f0 = useCurrentFrame();
   useSafeCheck(safeCheck, f0);
   const t = at !== undefined ? at / FPS : gocTu(f0 / FPS), f = t * FPS; // giờ gốc
   let bi = 0; BEATS.forEach((b, i) => { if (t >= T[b.k] - 1e-6) bi = i; });
   const beat = BEATS[bi];
   const lf = Math.max(0, (t - T[beat.k]) * FPS);
-  const cam = camAt(t);
+  const cam = quay ? quay(camAt(t)) : camAt(t);
   const dem = interpolate(t, [71.7, 72.4], [0, 1], clamp), demOn = t > 72.0;
   const docCur = DOCS.filter((q) => t > q.a && t < q.b);
   const docDim = Math.max(0, ...DOCS.map((q) => win(t, q.a, q.b, 0.35)));
@@ -496,7 +496,7 @@ export const CBDSMetroTTLT: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?
 
   return (
     <AbsoluteFill style={{ background: "#05080A", overflow: "hidden" }}>
-      <BanDo3D cam={cam} khung={f0} nen={NEN(t)} o={O3D as unknown as ORieng[]} thuMucO="cbds_ttlt/o3d" moO={moO} dem={dem} ve={ve} />
+      <BanDo3D cam={cam} khung={f0} nen={NEN(t)} o={O3D as unknown as ORieng[]} thuMucO="cbds_ttlt/o3d" moO={moO} dem={dem} ve={ve} net={net} />
       <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>
         {t > 12.0 && t < 14.4 && vong(R.at(0), GOLD)}
         {t > 52.0 && t < 53.8 && vong(R.at(D_RANH), ORANGE)}

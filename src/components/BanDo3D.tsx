@@ -238,14 +238,14 @@ const canO = (c: Cam3, o: ORieng) => {
   return Math.max(...xs) > -20 && Math.min(...xs) < W + 20 && Math.max(...ys) > -20 && Math.min(...ys) < H + 20;
 };
 
-export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng[]; thuMucO: string; moO: (x: number, y: number, z: number) => number; dem: number; ve: (b: But3D) => void }> = ({ cam, khung, nen, o, thuMucO, moO, dem, ve }) => {
+export const BanDo3D: React.FC<{ cam: Cam3; khung: number; nen: Nen[]; o: ORieng[]; thuMucO: string; moO: (x: number, y: number, z: number) => number; dem: number; ve: (b: But3D) => void; /** nhân độ phân giải canvas (bìa phóng to) */ net?: number }> = ({ cam, khung, nen, o, thuMucO, moO, dem, ve, net = 1 }) => {
   const ref = React.useRef<HTMLCanvasElement>(null), gl = React.useRef<THREE.WebGLRenderer | null>(null);
   React.useLayoutEffect(() => {
     const tay = delayRender("Bản đồ 3D khung " + khung, { timeoutInMilliseconds: 90000 }); let bo = false;
     (async () => {
       if (!gl.current) {
         THREE.ColorManagement.enabled = false;
-        gl.current = new THREE.WebGLRenderer({ canvas: ref.current!, antialias: true, preserveDrawingBuffer: true, alpha: false, stencil: true }); gl.current.setPixelRatio(1); gl.current.setSize(W, H, false); gl.current.outputColorSpace = THREE.LinearSRGBColorSpace;
+        gl.current = new THREE.WebGLRenderer({ canvas: ref.current!, antialias: true, preserveDrawingBuffer: true, alpha: false, stencil: true }); gl.current.setPixelRatio(net); gl.current.setSize(W, H, false); gl.current.outputColorSpace = THREE.LinearSRGBColorSpace;
       }
       const R = gl.current, g = goc(cam), suong = new THREE.Color(0.17, 0.25, 0.27).lerp(new THREE.Color(0.025, 0.04, 0.085), dem);
       const can = o.filter((q) => canO(cam, q)), dung = nen.filter((n) => (n.op ?? 1) > 0);
