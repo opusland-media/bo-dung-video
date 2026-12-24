@@ -59,7 +59,7 @@ import { CBDSThumbM4 } from "./compositions/CBDSThumbM4";
 import { CBDSThumbGd } from "./compositions/CBDSThumbGd";
 import { CBDSMetro4, CBDS_M4_FRAMES } from "./compositions/CBDSMetro4";
 import { CBDSGiaDinh, CBDS_GD_FRAMES } from "./compositions/CBDSGiaDinh";
-import { CBDSMetroTTLT, CBDS_TTLT_FRAMES } from "./compositions/CBDSMetroTTLT";
+import { CBDSMetroTTLT, TiengTTLT, CBDS_TTLT_FRAMES } from "./compositions/CBDSMetroTTLT";
 import { CBDSVd25, CBDS_VD25_FRAMES } from "./compositions/CBDSVd25";
 import { CBDSVd2, CBDS_VD2_FRAMES } from "./compositions/CBDSVd2";
 import { CBDSThumbMetroTTLT, CBDSThumbMetroTTLTBac } from "./compositions/CBDSThumbMetroTTLT";
@@ -301,6 +301,7 @@ export const Root: React.FC = () => {
       <Composition id="CBDSThumbVd25" component={CBDSThumbVd25} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd2" component={CBDSThumbVd2} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSMetroTTLT" component={CBDSMetroTTLT} durationInFrames={CBDS_TTLT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSMetroTTLTTieng" component={TiengTTLT} durationInFrames={CBDS_TTLT_FRAMES} fps={30} width={108} height={192} defaultProps={{ sfx: true }} />
       <Composition id="CBDSVd25" component={CBDSVd25} durationInFrames={CBDS_VD25_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSVd2" component={CBDSVd2} durationInFrames={CBDS_VD2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSGiaDinh" component={CBDSGiaDinh} durationInFrames={CBDS_GD_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />

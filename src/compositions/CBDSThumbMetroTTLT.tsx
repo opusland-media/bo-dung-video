@@ -17,7 +17,7 @@ const GOLD_TEXT = "linear-gradient(180deg, #FFF6D2 0%, #F7D980 30%, #D59B2E 55%,
 const GOLDB = "#F2C230", CYAN = "#5FE3FF";
 const CREDIT = "Hướng tuyến theo phương án nghiên cứu, có thể điều chỉnh · Nguồn: Dân trí, Thanh Niên";
 const MAP_FRAME = 773; // tàu trên cao chạy về phía sân bay
-const quay = (c: Cam3): Cam3 => ({ ...c, s: 2.3, tilt: 66, head: c.head + 156 });
+const quay = (c: Cam3): Cam3 => ({ ...c, s: 2.3, tilt: 66, head: 128.04 + 156 });
 
 const Brush: React.FC<{ color: string; w: number; h: number; rot?: number; seed?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ color, w, h, rot = -2, seed = 3, children, style }) => (
   <div style={{ position: "relative", width: w, height: h, transform: `rotate(${rot}deg)`, display: "flex", alignItems: "center", justifyContent: "center", ...style }}>
