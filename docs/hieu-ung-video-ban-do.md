@@ -82,6 +82,7 @@ Anh Hoàng bác ba mẫu biển báo, sơn mài, gạch bông ("sến lắm"). �
 - Lỗi cần tránh: tấm màu đặc phủ sát đáy lên khung 3D làm phần trên bản đồ bị đen đúng bằng chiều cao tấm đó. Cho màu trong suốt nhẹ (`rgba(..., .985)`) là hết.
 
 ## Khu đô thị 3D mọc lên trên vệ tinh (đang chờ anh Hoàng duyệt, 24/12/2026)
+- Bản 2 (sau góp ý "chân thật hơn"): lớp `HauKy` chồng bóng khe kẽ (SSAO) và chỉnh màu lên hình đã vẽ; nước phải êm (hệ số pháp tuyến 0,5), mái ngói bớt cam, cây ngoài dự án chỉ hiện khi máy quay lại gần (nhìn xa thành chấm đen). Hồ bơi, sân bóng, cột đèn, lối dạo là minh họa.
 - Mã: `src/components/KhuDoThi3D.ts` (three.js), clip thử `CBDSBaDiemThu`; dữ liệu sinh bằng `tools/ba-diem/sinh-mat-bang.py` từ bản đồ sử dụng đất 1/500 nắn vào ảnh vệ tinh.
 - Có: hồ soi bóng, bóng nắng, cây, xe chạy, chuyển chiều tối lên đèn. Trên hình phải ghi "Mô hình minh họa theo quy hoạch 1/500".
 - Xuất: thêm `--gl=swangle`. three.js trộn sương sau bước chỉnh màu, nên màu sương và màu trời ở chân trời phải khai cùng một giá trị.
