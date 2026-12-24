@@ -175,7 +175,7 @@ const SB: Pt = [4440, 1860];
 const KEYS: K[] = [
   k(0, km(4.6), 1.5, 62, 64, 1), k(1.9, km(22), 0.72, 61, 82, 1), k(3.5, km(42), 0.8, 58, 62, 0.6), k(4.7, SB, 0.62, 53, 52),
   k(9.5, SB, 0.8, 58, 20), k(10.6, [2850, 1900], 0.27, 42, 40), k(11.8, [560, 1850], 2.5, 63, 44), k(13.4, [735, 1790], 2.3, 63, 58), k(14.6, km(0.3), 1.9, 61, 60, 0.7),
-  k(15.6, km(1.2), 1.9, 61, 54, 1), k(17.1, km(4.5), 1.55, 60, 60, 1), k(17.9, km(6.7), 1.7, 58, 54, 1), k(19.2, [700, 1430], 0.46, 47, 36), k(20.4, km(8), 1.35, 56, 72, 1),
+  k(15.6, km(1.2), 1.9, 61, 54, 1), k(17.1, km(4.5), 1.55, 60, 60, 1), k(17.9, km(6.7), 1.7, 58, 54, 1), k(19.2, [400, 1440], 0.42, 47, 30), k(20.4, km(8), 1.35, 56, 72, 1),
   k(21.5, km(9.9), 1.6, 59, 102, 1), k(23.2, km(11.2), 1.6, 60, 128, 1), k(24.6, km(12.9), 1.65, 60, 130, 1), k(26.2, km(16.4), 1.3, 58, 114, 1), k(27.7, km(21), 0.9, 54, 96, 1), k(29.2, km(30), 1.35, 58, 90, 1),
   k(30.6, km(34.9), 1.9, 60, 70, 1), k(32.0, SB, 0.95, 56, 54, 0.4), k(33.2, km(41), 1.45, 58, 40, 1), k(34.6, km(45), 1.4, 57, 34, 1),
   k(36.4, [3000, 1980], 0.36, 57, 42), k(37.7, [2760, 2110], 0.5, 59, 54), k(40.7, [3380, 2265], 1.3, 62, 72), k(42.3, [1190, 1640], 0.9, 58, 60), k(45.5, [1080, 1680], 1.4, 58, 40), k(51.1, [1010, 1700], 1.9, 60, 4),
@@ -190,7 +190,7 @@ const camAt = (t: number): Cam3 => { const [x, y, ls, tilt, head, b] = herm(KEYS
 const ZONES: (Zone & { tat?: number })[] = [
   { key: "sanbay", ring: Z.sanbay, color: ORANGE, short: "Sân bay Long Thành", wins: [{ a: 3.3, b: 5.0, name: "Sân bay Long Thành" }, { a: 31.7, b: 34.2, name: "Sân bay Long Thành" }, { a: 64.3, b: 72 }, { a: 74.9, b: 78 }] },
   { key: "binhtrung", ring: Z.binhtrung, color: GREEN, short: "P. Bình Trưng", wins: [{ a: 15.8, b: 17.4, name: "Phường Bình Trưng" }] },
-  { key: "tsn", ring: Z.tsn, color: VIOLET, short: "Tân Sơn Nhất", wins: [{ a: 18.7, b: 20.5, name: "Sân bay Tân Sơn Nhất" }] },
+  { key: "tsn", ring: Z.tsn, color: VIOLET, short: "Tân Sơn Nhất", wins: [{ a: 18.4, b: 19.9, name: "Sân bay Tân Sơn Nhất" }] },
   { key: "longtruong", ring: Z.longtruong, color: GREEN, short: "P. Long Trường", wins: [{ a: 20.1, b: 22.0, name: "Phường Long Trường" }] },
   { key: "nhontrach", ring: Z.nhontrach, color: GREEN, short: "P. Nhơn Trạch", wins: [{ a: 27.3, b: 29.5, name: "Phường Nhơn Trạch" }, { a: 73.6, b: 75 }] },
   { key: "xd", ring: Z.xd, color: GOLD, short: "Xã Xuân Đường", wins: [{ a: 33.4, b: 35.2, name: "Xã Xuân Đường" }] },
@@ -263,7 +263,7 @@ const LABELS: { at: Pt; t: string; c: string; a: number; b: number; k?: string; 
   { at: km(19.6), t: "Đường 25B", c: WHITE, a: 26.8, b: 28.5, down: true },
   { at: km(32.4), t: "Quốc lộ 51", c: WHITE, a: 29.15, b: 30.9 },
   { at: R.at(D_LT), t: "Ga Long Thành 1", c: CYAN, a: 31.35, b: 33.5, k: "Ga ngầm", down: true },
-  { at: R.at(R.total), t: "Depot Cẩm Đường", c: GOLD, a: 33.7, b: 35.3, k: "Điểm cuối" },
+  { at: R.at(R.total), t: "Depot Cẩm Đường", c: GOLD, a: 33.7, b: 35.3, k: "Điểm cuối", down: true },
   { at: R.at(D_LT), t: "Nhà ga sân bay", c: CYAN, a: 75.0, b: 78.0, k: "Tới thẳng", down: true },
 ];
 
