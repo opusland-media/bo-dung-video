@@ -1,3 +1,4 @@
+import { CBDSBaDiemThu, BD_THU_GIAY } from "./compositions/CBDSBaDiemThu";
 import React from "react";
 import { Composition } from "remotion";
 import { ExampleVideo } from "./compositions/ExampleVideo";
@@ -96,6 +97,7 @@ export const Root: React.FC = () => {
        * Tổng: 72s = 2160 frames @ 30fps
        * Format: TikTok dọc 1080×1920
        */}
+      <Composition id="CBDSBaDiemThu" component={CBDSBaDiemThu} durationInFrames={BD_THU_GIAY * 30} fps={30} width={1080} height={1920} defaultProps={{ chu: true }} />
       <Composition
         id="ThreeMistakes"
         component={ExampleVideo}

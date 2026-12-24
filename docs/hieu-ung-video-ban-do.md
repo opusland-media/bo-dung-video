@@ -80,3 +80,8 @@ Anh Hoàng bác ba mẫu biển báo, sơn mài, gạch bông ("sến lắm"). �
 - **Mới nhất:** anh Hoàng gửi video Đình Văn Media làm mẫu. Clip thử `ThuCumChu` có 4 màu trong `MAU` (vàng, xanh, bạc 3D, sâm panh 3D); anh Hoàng muốn sang hơn vàng và xanh, gợi ý bạc 3D hoặc đổ bóng nhẹ. Bản `bac` (bạc 3D) anh Hoàng đã chốt 24/12, chuyển màu phải mềm, nửa trên chữ thật sáng; chọn A `bac` (sáng trên), không dùng B `bacNguoc`. Đã gắn vào `CBDSMetroTTLT` (mảng `CUM`), xem `docs/reference-phong-cach-dinh-van-media.md`.
 - `BanDo3D`: `muMo={[0.96, 3]}` để sương chỉ còn sát chân trời; `But3D.bang` dựng chữ đứng trong cảnh; `But3D.tranh` chữ sơn trên mặt đất. Bỏ lớp mờ thì chữ không khung phải có bóng dày hơn (`shadow` trong `CBDSMetroTTLT.tsx`).
 - Lỗi cần tránh: tấm màu đặc phủ sát đáy lên khung 3D làm phần trên bản đồ bị đen đúng bằng chiều cao tấm đó. Cho màu trong suốt nhẹ (`rgba(..., .985)`) là hết.
+
+## Khu đô thị 3D mọc lên trên vệ tinh (đang chờ anh Hoàng duyệt, 24/12/2026)
+- Mã: `src/components/KhuDoThi3D.ts` (three.js), clip thử `CBDSBaDiemThu`; dữ liệu sinh bằng `tools/ba-diem/sinh-mat-bang.py` từ bản đồ sử dụng đất 1/500 nắn vào ảnh vệ tinh.
+- Có: hồ soi bóng, bóng nắng, cây, xe chạy, chuyển chiều tối lên đèn. Trên hình phải ghi "Mô hình minh họa theo quy hoạch 1/500".
+- Xuất: thêm `--gl=swangle`. three.js trộn sương sau bước chỉnh màu, nên màu sương và màu trời ở chân trời phải khai cùng một giá trị.

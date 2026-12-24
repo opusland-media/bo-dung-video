@@ -1,13 +1,13 @@
 # Kịch bản 12: Khu nhà ở xã hội Bà Điểm (Happy Home Bà Điểm)
 
-Trạng thái: soạn 24/12/2026, **CHỜ ANH HOÀNG DUYỆT**. Chưa tạo giọng, chưa dựng.
+Trạng thái: soạn 24/12/2026, anh Hoàng đã chọn câu mở "Vợ chồng thu nhập 55 triệu", đang dựng thử cảnh 3D cho anh xem. Chưa tạo giọng.
 Ý tưởng của anh Hoàng: vệ tinh xác định vị trí → mô hình 3D dự án mọc lên → vào chi tiết dự án.
 Lời đọc: `12-happy-home-ba-diem.loi-doc.txt`.
 
 ## Bảng nhịp
 | Đoạn | Lời | Hình |
 |---|---|---|
-| 1. Mở | 45.000 căn, nhóm lớn nhất nước | Máy quay lao từ trên cao xuống khu đất xanh, ranh đất vẽ dần, số đếm chạy tới 45.000 |
+| 1. Mở | Vợ chồng 55 triệu vẫn có thể mua; khu lớn nhất nhóm cả nước; 45.000 căn | 2 giây đầu tòa nhà mọc thoáng qua, số 55 triệu; máy quay lao từ trên cao xuống khu đất xanh, ranh đất vẽ dần, số đếm chạy tới 45.000 |
 | 2. Vị trí | Bà Điểm, kênh An Hạ, Vành đai 3, QL22, An Sương, metro 9 | Khoanh xã Bà Điểm; tuyến sáng lên đúng lúc nhắc; metro 9 nét đứt "theo quy hoạch"; Vành đai 3 ghi "đang xây" |
 | 3. Mọc lên (cảnh chính) | 192 ha, tối đa 30 tầng, 20%, hồ, công viên | Hồ dâng nước, đường nội khu chạy ra, từng cụm tòa mọc lên, cây xanh phủ; máy quay thấp bay vòng quanh hồ |
 | 4. Chi tiết | 13 trường, bệnh viện, y tế, thương mại, thể thao | Bay tới từng cụm, công trình được nhắc sáng lên; chuyển khớp sang phối cảnh chủ đầu tư |
