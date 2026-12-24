@@ -27,5 +27,5 @@ Giữ: Bắc ở trên (`head` ±30°), chữ bạc 3D bản A, không lớp m�
 - **Số căn lệch:** hồ sơ 1/500 theo trang tư vấn duanvinhomes.vn là 37.620 căn, trong đó 7.656 căn thương mại. Video dùng số công bố tại lễ khởi công, không nói cả 45.000 căn đều là nhà ở xã hội.
 - **Tên:** tên pháp lý là "Khu nhà ở xã hội tại xã Bà Điểm". "Happy Home Bà Điểm" là tên thị trường gọi, chưa thấy văn bản xác nhận.
 - Thu nhập: CafeF 22/12/2026 (văn bản hợp nhất QĐ 14/2026 và 111/2026, hệ số 1,1 và 1,2). Đây chỉ là điều kiện thu nhập, còn điều kiện đối tượng và nhà ở.
-- Phấn đấu xong phần nhà ở xã hội năm 2028: mới thấy trên trang tư vấn (dẫn Sở Xây dựng), **cần tìm báo chính thống trước khi thu giọng**. Toàn dự án đến hết 2030: Vietstock.
+- Phấn đấu xong phần nhà ở xã hội năm 2028: Tuổi Trẻ 13/10/2026 (dẫn Sở Xây dựng). Toàn dự án đến hết 2030: Vietstock.
 - Vành đai 3 đoạn này: Vietstock 11/2026 và OSM đều ghi đang xây. Chưa có giá, chưa nhận hồ sơ: Vietstock 11/2026, trang tư vấn rà đến 20/12/2026.
