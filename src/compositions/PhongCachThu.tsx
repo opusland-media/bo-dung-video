@@ -139,7 +139,7 @@ export const PhongCachThu: React.FC = () => {
 };
 
 /** Clip thử cụm chữ động (8,5 giây): mở đầu rồi máy quay lao xuống, số liệu và dãy thẻ. */
-export const ThuCumChu: React.FC<{ mau?: "vang" | "lam" }> = ({ mau = "vang" }) => {
+export const ThuCumChu: React.FC<{ mau?: keyof typeof MAU }> = ({ mau = "vang" }) => {
   const f = useCurrentFrame(), t = f / 30, m = MAU[mau], kep = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
   const k = interpolate(t, [2.7, 5.2], [0, 1], { ...kep, easing: Easing.bezier(0.6, 0, 0.2, 1) }), tr = (a: number, b: number) => a + (b - a) * k;
   const cam: Cam3 = { cx: tr(2085, 2062), cy: tr(735, 1000) + t * 3, s: 3.1 * Math.pow(6.2 / 3.1, k) * (1 + t * 0.008), tilt: tr(58, 60), head: tr(171, 163) - t * 0.9 }, q = chieu(cam, GP, 6);

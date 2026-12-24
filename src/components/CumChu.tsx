@@ -13,23 +13,28 @@ const { fontFamily: V } = fV("normal", { weights: ["500", "600", "700"], subsets
 const { fontFamily: G } = fG("normal", { weights: ["400"], subsets: ["vietnamese", "latin"] });
 const kep = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const, em = Easing.bezier(0.16, 1, 0.3, 1);
 const hien = (t: number, a: number, d = 0.45) => interpolate(t, [a, a + d], [0, 1], { ...kep, easing: em });
-export type Mau = { chu: string; thanh: string; the: string; vien: string; sang: string; o: string[] };
-export const MAU: Record<"vang" | "lam", Mau> = {
+export type Mau = { chu: string; thanh: string; the: string; vien: string; sang: string; o: string[]; /** chữ khối 3D: màu thành chữ từ trên xuống dưới, và màu cạnh vát sáng */ khoi3D?: { thanh: [string, string]; canh: string } };
+export const MAU: Record<"vang" | "lam" | "bac" | "sampanh", Mau> = {
   vang: { chu: "linear-gradient(180deg,#FFF3C4 8%,#FFD65C 42%,#F5A81C 88%)", thanh: "#5A3300", the: "linear-gradient(115deg,#0B5A45 0%,#053326 48%,#0C7257 100%)", vien: "#FFE7A8", sang: "#FFD65C", o: ["#0C7257", "#17A37C", "#FFE7A8", "#063B2C", "#FFFFFF"] },
+  bac: { chu: "linear-gradient(180deg,#FFFFFF 26%,#EEF2F5 40%,#B4BEC7 56%,#8E9AA5 61%,#F4F7F9 65%,#D3DAE0 78%,#FFFFFF 90%)", thanh: "#2B3239", the: "linear-gradient(115deg,#2C343C 0%,#12171C 50%,#39434D 100%)", vien: "#E6ECF1", sang: "#EAF4FF", o: ["#39434D", "#AEB9C3", "#FFFFFF", "#1A2026", "#DCE3E9"], khoi3D: { thanh: ["#8D98A3", "#252C33"], canh: "#FFFFFF" } },
+  sampanh: { chu: "linear-gradient(180deg,#FFFFFF 26%,#FBF1E0 40%,#D9BF97 56%,#B7976A 61%,#FFF8EA 65%,#EBD6B2 78%,#FFFFFF 90%)", thanh: "#3A2C1B", the: "linear-gradient(115deg,#3A3027 0%,#1A1510 50%,#4A3D30 100%)", vien: "#F1DFC2", sang: "#FFEBC6", o: ["#4A3D30", "#CDB289", "#FFFFFF", "#241D16", "#F1DFC2"], khoi3D: { thanh: ["#A98E68", "#33271A"], canh: "#FFFFFF" } },
   lam: { chu: "linear-gradient(180deg,#DCEBFF 8%,#7DB4FF 42%,#2F6BFF 88%)", thanh: "#0A2358", the: "linear-gradient(115deg,#1450C8 0%,#061F5C 48%,#1C66F0 100%)", vien: "#FFFFFF", sang: "#8FE0FF", o: ["#1C66F0", "#5FA0FF", "#FFFFFF", "#0A2F86", "#9CCBFF"] },
 };
 const vao = (k: number, y = 26): React.CSSProperties => ({ opacity: k, transform: `translateY(${(1 - k) * y}px)`, filter: k < 1 ? `blur(${(1 - k) * 10}px)` : undefined });
+const tron = (a: string, b: string, k: number) => { const h = (c: string, i: number) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return `rgb(${[0, 1, 2].map((i) => Math.round(h(a, i) + (h(b, i) - h(a, i)) * k)).join(",")})`; };
 const BONG = "0 2px 3px rgba(0,0,0,.7), 0 4px 16px rgba(0,0,0,.6), 0 0 34px rgba(0,0,0,.45)";
 
 export const CumChu: React.FC<{ t: number; ra?: number; tren: [string, number][]; khoi: string; tk: number; co: number; manh: string; tm: number; tay: string; tt: number; coTay?: number; mau: Mau; y?: number }> = ({ t, ra = 1e9, tren, khoi, tk, co, manh, tm, tay, tt, coTay = 132, mau, y = 176 }) => {
   const r = interpolate(t, [ra, ra + 0.35], [0, 1], { ...kep, easing: Easing.in(Easing.cubic) }); if (t < tren[0][1] || r >= 1) return null;
   const k = hien(t, tk, 0.55), loe = interpolate((t - tk - 0.55) % 3.2, [0, 0.9], [-25, 125], kep), viet = interpolate(t, [tt, tt + 0.75], [0, 1], { ...kep, easing: Easing.inOut(Easing.quad) });
+  const day = Math.round(5 + co * 0.028);
   const K: React.CSSProperties = { fontFamily: B, fontWeight: 800, fontSize: co, lineHeight: 1, letterSpacing: co * -0.045, whiteSpace: "nowrap", padding: ".3em .05em .12em 0" };
   return <div style={{ position: "absolute", left: 0, width: 1080, top: y, display: "flex", justifyContent: "center", opacity: 1 - r, transform: `translateY(${-r * 40}px)`, filter: r > 0 ? `blur(${r * 12}px)` : undefined }}>
     <div style={{ width: "fit-content" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 40, fontFamily: B, fontWeight: 800, fontSize: 58, lineHeight: 1.1, letterSpacing: -1.5, color: "#fff", textShadow: BONG }}>{tren.map(([c, a]) => <span key={c} style={vao(hien(t, a))}>{c}</span>)}</div>
       <div style={{ position: "relative", marginTop: co * -0.2, ...vao(k, 46) }}>
-        <div style={{ ...K, color: mau.thanh, textShadow: `0 2px 0 ${mau.thanh}, 0 4px 0 ${mau.thanh}, 0 10px 18px rgba(0,0,0,.65), 0 0 46px rgba(0,0,0,.45)` }}>{khoi}</div>
+        <div style={{ ...K, color: mau.thanh, textShadow: mau.khoi3D ? [...Array.from({ length: day }, (_, i) => `${((i + 1) * 0.35).toFixed(1)}px ${i + 1}px 0 ${tron(mau.khoi3D!.thanh[0], mau.khoi3D!.thanh[1], i / (day - 1))}`), `4px ${day + 7}px 14px rgba(0,0,0,.55)`, `8px ${day + 18}px 40px rgba(0,0,0,.45)`].join(",") : `0 2px 0 ${mau.thanh}, 0 4px 0 ${mau.thanh}, 0 10px 18px rgba(0,0,0,.65), 0 0 46px rgba(0,0,0,.45)` }}>{khoi}</div>
+        {mau.khoi3D && <div style={{ ...K, position: "absolute", left: -1, top: -2, color: mau.khoi3D.canh }}>{khoi}</div>}
         <div style={{ ...K, position: "absolute", left: 0, top: 0, right: 0, backgroundImage: `linear-gradient(105deg, transparent ${loe - 13}%, rgba(255,255,255,.95) ${loe}%, transparent ${loe + 13}%), ${mau.chu}`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{khoi}</div>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "baseline", gap: 14, marginTop: coTay * -0.62, color: "#fff", textShadow: BONG, position: "relative" }}>
