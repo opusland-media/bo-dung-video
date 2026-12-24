@@ -19,11 +19,12 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 6 | Metro số 4 TP.HCM: 31 nhà ga Sovico đề xuất đặt ở đâu (Đông Thạnh → Hiệp Phước). Nguồn chính: Tuổi Trẻ 16/12/2026 tuoitre.vn/31-nha-ga-cua-metro-so-4-tphcm-duoc-tap-doan-sovico-de-xuat-dat-o-dau-100261216145232727.htm (bản chép: inbox/bao-2026-12-20/bai.txt, không lên git) | ĐÃ ĐĂNG 20/12/2026 (CBDSMetro4, outputs/hang-ngay/2026-12-20/; FB facebook.com/154488524414527/videos/1853676229055572, YouTube youtube.com/shorts/NengjS71-Qc); anh Hoàng ĐÃ DUYỆT đăng luôn FB + YouTube khoảng 10h 20/12 (tin nhắn 19/12) |
 | 7 | Bồi thường metro số 2 ở phường Gia Định: cao nhất hơn 297 triệu/m² (Xô Viết Nghệ Tĩnh, Hàng Xanh, Bạch Đằng). Nguồn chính: Thanh Niên 18/12/2026 thanhnien.vn/phuong-trung-tam-tphcm-du-kien-boi-thuong-dat-hon-297-trieu-m-lam-metro-so-2-185261218171837634.htm (bản chép: inbox/bao-2026-12-20b/bai.txt, không lên git) | ĐÃ ĐĂNG 23/12/2026 (CBDSGiaDinh, outputs/hang-ngay/2026-12-20b/; FB facebook.com/154488524414527/videos/1212250344523574, YouTube youtube.com/shorts/62p-zQEnmC4); anh Hoàng ĐÃ DUYỆT đăng FB + YouTube khoảng 12h 20/12 (tin nhắn 19/12) |
 | 8 | Metro Thủ Thiêm – Long Thành: 46 km, sao chưa khởi công? (Dân trí 23/12/2026) | ĐÃ DỰNG 23/12/2026, **bản 2: hình 3D + bìa xong (bìa đã duyệt 24/12), chờ giọng Orus sau 15h ngày 24/12, chưa đăng** (CBDSMetroTTLT, kịch bản 10, outputs/hang-ngay/2026-12-23-metro-thu-thiem-long-thanh/) |
-| 9 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | |
+| 9 | Quốc lộ 13 mở rộng: nút thắt Bình Dương | để lại: anh Hoàng dặn chỉ làm tin mới (24/12/2026), chờ có tin mới. Lưu ý: đoạn Bình Triệu – Vĩnh Bình đã khởi công 29/8/2026 |
 | 10 | Đường sắt tốc độ cao Bắc – Nam: ga phía Nam đặt ở đâu | |
 | 11 | Bình Dương về chung TP.HCM: thay đổi gì cho người mua nhà | |
 | 12 | Cảng và logistics Bình Dương – Cái Mép | |
 | 13 | Vành đai 2,5 TP.HCM chạy qua những đâu → Green Skyline (kịch bản 09) | đã đăng 23/12/2026: FB facebook.com/154488524414527/videos/1868080834431378, YouTube youtube.com/shorts/UWiYiWdnJnI |
+| 14 | Vành đai 3: 17 km trên cao dự kiến thông xe 26/12 (kịch bản 11, Tuổi Trẻ và Kiến Thức 23/12/2026) | CHỜ DUYỆT đề tài và lời đọc (24/12/2026) |
 
 Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự làm chủ đề chưa duyệt.
 
