@@ -1,7 +1,8 @@
 // Tự trả lời bình luận trên fanpage Chuyện BĐS (chạy chung với bot Zalo trên VPS).
 // - Cứ vài phút đọc bình luận mới trên các bài 30 ngày gần nhất, nhờ Gemini viết câu trả lời ngắn,
 //   lịch sự, chỉ dùng kiến thức có sẵn (không bịa giá, không để số điện thoại), rồi trả lời từ trang.
-// - Lần chạy đầu chỉ ghi nhận bình luận cũ, KHÔNG trả lời lại (tránh trả lời dồn dập).
+// - Lần chạy đầu gom bình luận cũ trong FB_BU_NGAY ngày (mặc định 60) mà trang CHƯA trả lời vào hàng đợi,
+//   rồi trả lời bù từ từ: mỗi lượt 1 câu, tối đa FB_BU_MOI_NGAY câu/ngày, chỉ trong 8h–21h. FB_BU_NGAY=0 để tắt.
 // - Bình luận tục tĩu / quảng cáo / chỉ tag bạn bè → bỏ qua. Khách hỏi mua, xin giá, xin tư vấn → báo vào nhóm Zalo.
 // Cần trong .env: FB_PAGE_ID, FB_PAGE_TOKEN (quyền pages_manage_engagement + pages_read_user_content), FB_TRA_LOI=1.
 // Chạy thử không đăng gì: node --env-file=.env fb-binh-luan.mjs --thu
@@ -11,12 +12,16 @@ import { kienThuc, log } from "./tro-ly.mjs";
 const G = "https://graph.facebook.com/v21.0";
 const PAGE = process.env.FB_PAGE_ID || "154488524414527";
 const TOKEN = process.env.FB_PAGE_TOKEN || "";
-const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
-const MODELS = (process.env.GEMINI_MODELS || "gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-flash-latest").split(",").map((x) => x.trim()).filter(Boolean);
+// Khoá Gemini riêng cho Facebook (nếu có), để không ăn chung lượt miễn phí với bot Zalo.
+const GEMINI_KEY = process.env.FB_GEMINI_API_KEY || process.env.GEMINI_API_KEY || "";
+const MODELS = (process.env.FB_GEMINI_MODELS || process.env.GEMINI_MODELS || "gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-flash-latest").split(",").map((x) => x.trim()).filter(Boolean);
 const PHUT = Number(process.env.FB_CHU_KY_PHUT || 3);          // mấy phút quét một lần
 const TOI_DA_NGAY = Number(process.env.FB_TOI_DA_NGAY || 150);  // giới hạn số câu trả lời mỗi ngày
 const SO_NGAY_BAI = 30;                                         // chỉ xét bài đăng trong 30 ngày
+const BU_NGAY = Number(process.env.FB_BU_NGAY || 60);           // trả lời bù bình luận cũ trong bao nhiêu ngày
+const BU_MOI_NGAY = Number(process.env.FB_BU_MOI_NGAY || 40);   // tối đa số câu trả lời bù mỗi ngày
 const INBOX = `m.me/${PAGE}`;
+const GIAN_CACH = Number(process.env.FB_GIAN_CACH_MS || 15000); // nghỉ 15–45 giây sau mỗi câu
 const FILE = "data/fb-binh-luan.json";
 
 export const fbBat = () => process.env.FB_TRA_LOI === "1" && !!TOKEN && !!GEMINI_KEY;
@@ -35,19 +40,30 @@ async function fb(path, params = {}, method = "GET") {
   return j;
 }
 
-// Bài đăng gần đây (gồm cả Reels) kèm nội dung để AI hiểu bình luận đang nói về video nào.
-async function baiGanDay() {
-  const since = Math.floor(Date.now() / 1000) - SO_NGAY_BAI * 86400;
-  const j = await fb(`${PAGE}/published_posts`, { fields: "id,message,created_time", limit: "25", since: String(since) });
-  return j.data || [];
+// Đọc hết các trang kết quả (tối đa số trang cho phép).
+async function docHet(path, params, soTrang) {
+  const ds = [];
+  let after = "";
+  for (let i = 0; i < soTrang; i++) {
+    const j = await fb(path, after ? { ...params, after } : params);
+    ds.push(...(j.data || []));
+    after = j.paging?.next ? j.paging.cursors?.after || "" : "";
+    if (!after) break;
+  }
+  return ds;
 }
 
-async function binhLuan(postId) {
-  const j = await fb(`${postId}/comments`, {
+// Bài đăng gần đây (gồm cả Reels) kèm nội dung để AI hiểu bình luận đang nói về video nào.
+function baiGanDay(soNgay = SO_NGAY_BAI, soTrang = 1) {
+  const since = Math.floor(Date.now() / 1000) - soNgay * 86400;
+  return docHet(`${PAGE}/published_posts`, { fields: "id,message,created_time", limit: "25", since: String(since) }, soTrang);
+}
+
+function binhLuan(postId, soTrang = 1) {
+  return docHet(`${postId}/comments`, {
     filter: "stream", order: "reverse_chronological", limit: "50",
     fields: "id,message,created_time,from{id,name},parent{id,message,from{id,name}},attachment{type}",
-  });
-  return j.data || [];
+  }, soTrang);
 }
 
 const HUONG_DAN = () => `Bạn là người trả lời bình luận cho fanpage "Chuyện BĐS" (Opus Land) — kênh video ngắn về hạ tầng, quy hoạch, dự án bất động sản TP.HCM và Bình Dương cũ.
@@ -60,8 +76,12 @@ Quy tắc trả lời:
 - Không hứa lợi nhuận, không cam kết tăng giá, không chê dự án/đơn vị khác, không bàn chính trị.
 - Tên kênh là "Chuyện BĐS" (không gọi là kênh Opus Land). Khen/cảm ơn → cảm ơn ngắn gọn, mời theo dõi Chuyện BĐS. Góp ý/chê → cảm ơn góp ý, không cãi.
 - Hỏi về nội dung video (tuyến đi đâu, đi đường nào, khi nào xong...) → TRẢ LỜI LUÔN bằng thông tin trong bài đăng/kiến thức (ví dụ nêu tuyến đường đi), đừng chỉ mời nhắn tin. Chỉ mời nhắn tin khi thật sự cần thông tin riêng (giá, căn, giỏ hàng, tư vấn mua). Thiếu một chi tiết (ví dụ số phút) thì nói phần mình biết, không đoán con số.
+- Hỏi nhà/đường/hẻm của mình có bị giải toả, "có dính" không, giải toả sâu bao nhiêu mét, đền bù bao nhiêu → TUYỆT ĐỐI không khẳng định có hay không, không đoán số mét hay số tiền. Chỉ nhắc lại điều bài đăng/kiến thức ghi rõ về đúng con đường đó (nếu có), nói ranh chính xác phải theo bản đồ quy hoạch và quyết định thu hồi đất chính thức, mời hỏi UBND phường nơi có đất. Không mời nhắn tin trang để tra ranh giải toả.
+- Khách chỉ ghi tên một con đường/khu vực (có chữ đường, hẻm, phường, khu... hoặc là đường được nhắc trong bài; chỉ có tên người trơ trọi như "Võ Cường", "Hung Nguyen" thì là tag bạn bè, không trả lời) dưới bài nói về quy hoạch → hiểu là đang hỏi đường đó có bị ảnh hưởng không, trả lời theo quy tắc trên.
+- Không hỏi khách nhà ở đâu hay thông tin cá nhân. Không khẳng định điều khách nói là đúng/sai nếu bài đăng không ghi, không tự thêm nhận xét (quan trọng, thuận tiện, tăng giá...).
+- Câu đùa, mỉa mai hoặc không chắc khách muốn nói gì → tra_loi=false.
 
-KHÔNG trả lời (tra_loi=false) khi: bình luận chỉ tag tên bạn bè, chỉ có ký tự/sticker vô nghĩa, quảng cáo/spam/rao bán của người khác, lừa đảo, tục tĩu, xúc phạm, hoặc đang cãi nhau với người khác.
+KHÔNG trả lời (tra_loi=false) khi: bình luận chỉ tag tên bạn bè, chỉ có ký tự/sticker vô nghĩa, quảng cáo/spam/rao bán của người khác, lừa đảo, tục tĩu, xúc phạm, hoặc đang cãi nhau với người khác; hoặc khách đang nói chuyện với một khách khác (trả lời bình luận của người khác, thường mở đầu bằng tên người đó) mà không hỏi trang.
 
 Đánh dấu khach_quan_tam=true nếu khách có ý định mua/thuê/đầu tư, xin giá, xin tư vấn, xin thông tin dự án.
 
@@ -95,7 +115,7 @@ async function gemini(prompt) {
 
 // Làm sạch câu trả lời: bỏ markdown, bỏ số điện thoại, bỏ link lạ.
 const lamSach = (t) => String(t || "")
-  .replace(/\*\*/g, "").replace(/^#+\s*/gm, "")
+  .replace(/chuyện\s*b[đd]s/gi, "Chuyện BĐS").replace(/\*\*/g, "").replace(/^#+\s*/gm, "")
   .replace(/(\+?84|0)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}/g, "")
   .replace(/https?:\/\/\S+/g, (u) => (u.includes(INBOX) ? u : ""))
   .replace(/\s{2,}/g, " ").trim().slice(0, 600);
@@ -107,48 +127,114 @@ export async function viet({ bai, bl }) {
   return { ...kq, noi_dung: lamSach(kq.noi_dung) };
 }
 
-// Một lượt quét. thu=true: chỉ in ra, không đăng, không ghi trạng thái. baoZalo(text) để báo khách quan tâm.
-export async function quet({ thu = false, baoZalo = null } = {}) {
+const luc = (bl) => new Date(bl.created_time).getTime();
+const chuoiCua = (bl) => bl.parent?.id || bl.id;
+
+// Gom bình luận cũ cần trả lời bù: trong BU_NGAY ngày, có chữ, và trang chưa trả lời sau đó trong cùng chuỗi.
+// Trả về { cho: [{bai, bl}] mới nhất trước, daThay: [id], loi: số bài không đọc được }.
+async function gomBinhLuanCu() {
+  const moc = Date.now() - BU_NGAY * 86400000;
+  const cho = [], daThay = [];
+  let loi = 0, cuaTrang = 0, khongTen = 0;
+  for (const bai of await baiGanDay(Math.max(BU_NGAY, SO_NGAY_BAI), 20)) {
+    let ds;
+    try { ds = await binhLuan(bai.id, 20); } catch (e) { loi++; log("FB: không đọc được bình luận", bai.id, e.message); continue; }
+    const trangTra = ds.filter((x) => x.from?.id === PAGE);
+    for (const bl of ds) {
+      daThay.push(bl.id);
+      if (bl.from?.id === PAGE) cuaTrang++; else if (!bl.from) khongTen++;
+      if (bl.from?.id === PAGE || !bl.message?.trim() || luc(bl) < moc) continue;
+      if (trangTra.some((x) => chuoiCua(x) === chuoiCua(bl) && luc(x) >= luc(bl))) continue;
+      cho.push({ bai: { id: bai.id, message: String(bai.message || "").slice(0, 1500) }, bl });
+    }
+  }
+  cho.sort((a, b) => luc(b.bl) - luc(a.bl));
+  return { cho, daThay, loi, cuaTrang, khongTen };
+}
+
+// Trả lời một bình luận: "xong" (đã trả lời / bỏ qua), "loi" (đăng không được), "ai_loi" (AI bận / hết lượt miễn phí, để lượt sau thử lại).
+async function xuLy(s, { bai, bl, cu = false }, baoZalo) {
+  const chuoi = chuoiCua(bl);
+  const dau = `tra:${chuoi}:${bl.from?.id}`;
+  // Đã trả lời người này trong cùng chuỗi bao nhiêu lần (tránh đối đáp qua lại mãi).
+  if (Object.values(s.daXem).filter((v) => v === dau).length >= 2) { s.daXem[bl.id] = 1; return "xong"; }
+  let kq;
+  try { kq = await viet({ bai, bl }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); return "ai_loi"; }
+  const tra = !!(kq.tra_loi && kq.noi_dung);
+  if (tra) {
+    // Ghi luôn mã câu vừa đăng: Facebook có khi không gửi kèm tên người viết, tránh bot tự trả lời chính mình.
+    try { const moi = await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST"); if (moi.id) s.daXem[moi.id] = 1; }
+    catch (e) { log("FB: đăng trả lời lỗi:", e.message); return "loi"; }
+    s.dem++; if (cu) s.demBu++;
+    s.daXem[bl.id] = dau;
+    log(`FB: đã trả lời${cu ? " bù" : ""} "${bl.message.slice(0, 60)}" → "${kq.noi_dung.slice(0, 80)}"`);
+  } else s.daXem[bl.id] = 1;
+  save(s); // lưu ngay sau khi đăng, để lỡ khởi động lại cũng không trả lời trùng
+  if (kq.khach_quan_tam && baoZalo) {
+    const ngay = cu ? ` (bình luận cũ ngày ${new Date(bl.created_time).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })})` : "";
+    try { await baoZalo(`💬 Khách quan tâm trên FB Chuyện BĐS${ngay}\n${bl.from?.name || "Khách"}: "${bl.message.slice(0, 300)}"\nĐã trả lời: ${tra ? kq.noi_dung : "(chưa)"}\nhttps://www.facebook.com/${bl.id}`); } catch (e) { log("FB: báo Zalo lỗi:", e.message); }
+  }
+  if (tra) await new Promise((r) => setTimeout(r, GIAN_CACH * (1 + Math.random() * 2))); // giãn cách cho tự nhiên
+  return "xong";
+}
+
+// Lần đầu: ghi nhận bình luận cũ, xếp hàng trả lời bù.
+async function khoiTao(s) {
+  const { cho, daThay, loi } = await gomBinhLuanCu();
+  s.lanThu = (s.lanThu || 0) + 1;
+  // Đọc lỗi thì để lượt sau làm lại; không đọc được bài nào thì không bao giờ coi là xong.
+  if (loi && (!daThay.length || s.lanThu < 3)) { save(s); log(`FB: ${loi} bài không đọc được, lượt sau gom lại.`); return; }
+  for (const id of daThay) s.daXem[id] = 1;
+  s.choBu = cho;
+  s.batDau = Date.now();
+  s.khoiTao = true;
+  save(s);
+  log(`FB: lần đầu, ghi nhận ${daThay.length} bình luận cũ, ${cho.length} câu chờ trả lời bù.`);
+}
+
+// Một lượt quét. baoZalo(text) để báo khách quan tâm.
+export async function quet({ baoZalo = null } = {}) {
   const s = load();
   const homNay = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
-  if (s.ngay !== homNay) { s.ngay = homNay; s.dem = 0; }
-  const khoiTao = !s.khoiTao && !thu;
-  const ketQua = [];
+  if (s.ngay !== homNay) { s.ngay = homNay; s.dem = 0; s.demBu = 0; }
+  s.demBu ||= 0;
+  if (!s.khoiTao) return khoiTao(s);
+
+  // 1) Bình luận mới: ưu tiên trước.
   for (const bai of await baiGanDay()) {
     let ds;
     try { ds = await binhLuan(bai.id); } catch (e) { log("FB: không đọc được bình luận", bai.id, e.message); continue; }
-    // Đã trả lời người này trong cùng chuỗi bao nhiêu lần (tránh đối đáp qua lại mãi).
     for (const bl of ds.reverse()) {
       if (s.daXem[bl.id]) continue;
-      const cuaTrang = bl.from?.id === PAGE;
-      if (cuaTrang || khoiTao || !bl.message?.trim()) { if (!thu) s.daXem[bl.id] = 1; continue; }
-      if (s.dem >= TOI_DA_NGAY) { log("FB: đủ giới hạn trả lời hôm nay"); break; }
-      const chuoi = bl.parent?.id || bl.id;
-      const daTraChuoi = Object.values(s.daXem).filter((v) => v === `tra:${chuoi}:${bl.from?.id}`).length;
-      if (daTraChuoi >= 2) { if (!thu) s.daXem[bl.id] = 1; continue; }
-      if (thu && ketQua.length >= Number(process.env.FB_THU_TOI_DA || 15)) break;
-      let kq;
-      try { kq = await viet({ bai, bl }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); continue; }
-      ketQua.push({ bl: bl.message, ten: bl.from?.name, ...kq });
-      if (thu) continue;
-      if (kq.tra_loi && kq.noi_dung) {
-        try {
-          await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST");
-          s.dem++; s.daXem[bl.id] = `tra:${chuoi}:${bl.from?.id}`;
-          log(`FB: đã trả lời "${bl.message.slice(0, 60)}" → "${kq.noi_dung.slice(0, 80)}"`);
-          await new Promise((r) => setTimeout(r, 15000 + Math.random() * 30000)); // giãn cách cho tự nhiên
-        } catch (e) { log("FB: đăng trả lời lỗi:", e.message); continue; }
-      } else { s.daXem[bl.id] = 1; }
-      if (kq.khach_quan_tam && baoZalo) {
-        const link = `https://www.facebook.com/${bl.id}`;
-        try { await baoZalo(`💬 Khách quan tâm trên FB Chuyện BĐS\n${bl.from?.name || "Khách"}: "${bl.message.slice(0, 300)}"\nĐã trả lời: ${kq.tra_loi ? kq.noi_dung : "(chưa)"}\n${link}`); } catch (e) { log("FB: báo Zalo lỗi:", e.message); }
-      }
-      save(s);
+      // Bình luận có từ trước khi bật bot mà lọt lưới lúc gom thì chỉ ghi nhận, tránh trả lời dồn.
+      if (bl.from?.id === PAGE || !bl.message?.trim() || luc(bl) < (s.batDau || 0) - 3600000) { s.daXem[bl.id] = 1; continue; }
+      if (s.dem >= TOI_DA_NGAY) { log("FB: đủ giới hạn trả lời hôm nay"); save(s); return; }
+      await xuLy(s, { bai, bl }, baoZalo);
     }
   }
-  if (khoiTao) { s.khoiTao = true; log(`FB: lần đầu, đã ghi nhận ${Object.keys(s.daXem).length} bình luận cũ (không trả lời).`); }
-  if (!thu) save(s);
-  return ketQua;
+
+  // 2) Trả lời bù: mỗi lượt 1 câu, ban ngày, có giới hạn riêng.
+  const gio = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", hour12: false }));
+  if (s.choBu?.length && gio >= 8 && gio < 21 && s.demBu < BU_MOI_NGAY && s.dem < TOI_DA_NGAY) {
+    const muc = s.choBu[0];
+    const kq = await xuLy(s, { ...muc, cu: true }, baoZalo);
+    // AI bận / hết lượt miễn phí: giữ nguyên hàng đợi, có lượt lại thì làm tiếp.
+    if (kq !== "ai_loi") s.choBu.shift();
+    // Đăng lỗi (bình luận đã bị xoá...) thì đẩy xuống cuối, quá 3 lần thì bỏ.
+    if (kq === "loi" && (muc.lan = (muc.lan || 0) + 1) < 3) s.choBu.push(muc);
+    if (!s.choBu.length) log("FB: đã trả lời bù xong bình luận cũ.");
+  }
+  save(s);
+}
+
+// Xem thử: AI sẽ trả lời gì cho các bình luận cũ đang chờ. Không đăng, không ghi trạng thái.
+async function xemThu() {
+  const { cho, daThay, loi, cuaTrang, khongTen } = await gomBinhLuanCu();
+  const ketQua = [];
+  for (const { bai, bl } of cho.slice(0, Number(process.env.FB_THU_TOI_DA || 15))) {
+    try { ketQua.push({ bl: bl.message, ten: bl.from?.name, ...(await viet({ bai, bl })) }); } catch (e) { log("FB: AI lỗi:", e.message); }
+  }
+  return { ketQua, tong: cho.length, loi, dem: `Đọc được ${daThay.length} bình luận: ${cuaTrang} của trang, ${khongTen} không rõ người viết.` };
 }
 
 export function batDau(baoZalo) {
@@ -162,12 +248,13 @@ export function batDau(baoZalo) {
   chay(); setInterval(chay, PHUT * 60000);
 }
 
-export const trangThai = () => { const s = load(); return { bat: fbBat(), hom_nay: s.dem, da_xem: Object.keys(s.daXem).length }; };
+export const trangThai = () => { const s = load(); return { bat: fbBat(), khoa_rieng: !!process.env.FB_GEMINI_API_KEY, hom_nay: s.dem, da_xem: Object.keys(s.daXem).length, cho_tra_bu: s.choBu?.length || 0 }; };
 
 // Chạy tay: node --env-file=.env fb-binh-luan.mjs --thu  (xem AI sẽ trả lời gì, không đăng)
 if (process.argv[1]?.endsWith("fb-binh-luan.mjs")) {
-  const kq = await quet({ thu: process.argv.includes("--thu") });
-  for (const k of kq) console.log(`\n• ${k.ten || "?"}: ${k.bl}\n  → [${k.loai}${k.khach_quan_tam ? ", QUAN TÂM" : ""}] ${k.tra_loi ? k.noi_dung : "(không trả lời)"}`);
-  console.log(`\n${kq.length} bình luận.`);
+  if (!process.argv.includes("--thu")) { console.log("Dùng: npm run fb-thu (chỉ xem thử, không đăng). Bot tự chạy phần này trong bot.mjs."); process.exit(1); }
+  const { ketQua, tong, loi, dem } = await xemThu();
+  for (const k of ketQua) console.log(`\n• ${k.ten || "?"}: ${k.bl}\n  → [${k.loai}${k.khach_quan_tam ? ", QUAN TÂM" : ""}] ${k.tra_loi ? k.noi_dung : "(không trả lời)"}`);
+  console.log(`\nXem thử ${ketQua.length}/${tong} bình luận cũ (${BU_NGAY} ngày) chưa được trả lời.${loi ? ` ${loi} bài không đọc được.` : ""}\n${dem}`);
   process.exit(0);
 }
