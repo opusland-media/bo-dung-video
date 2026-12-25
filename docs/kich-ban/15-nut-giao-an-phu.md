@@ -1,6 +1,6 @@
 # Kịch bản 15: Nút giao An Phú, nhánh N1.1 dự kiến kịp Tết, N1.2 thì chưa
 
-Trạng thái: 25/12/2026, đã dựng (`CBDSAnPhu`, bìa `CBDSThumbAnPhu`), CHỜ ANH HOÀNG DUYỆT, chưa đăng. Lời đọc: `15-nut-giao-an-phu.loi-doc.txt` (58 giây, giọng Orus).
+Trạng thái: 25/12/2026, đã dựng (`CBDSAnPhu`, bìa `CBDSThumbAnPhu`), anh Hoàng duyệt và đã đăng FB, YouTube 25/12/2026. Lời đọc: `15-nut-giao-an-phu.loi-doc.txt` (58 giây, giọng Orus).
 
 Yêu cầu của anh Hoàng: máy quay không nghiêng và bay sát nút giao; đứng xa vừa phải, xen kẽ phẳng và nghiêng; có bài báo, video trám, ảnh trám, chuyển động nét và mượt.
 
