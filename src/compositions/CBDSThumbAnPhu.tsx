@@ -16,6 +16,8 @@ const The: React.FC<{ p: [number, number]; dx: number; dy: number; mau: string; 
 };
 export const CBDSThumbAnPhu: React.FC = () => <AbsoluteFill style={{ background: "#06101C", overflow: "hidden" }}>
   <div style={{ position: "absolute", inset: 0, filter: "saturate(1.25) contrast(1.06) brightness(1.18)" }}><CBDSAnPhu bare sfx={false} at={AT} quay={quay} net={1.6} /></div>
+  {/* mờ nhẹ trên và dưới cho chữ nổi: anh Hoàng dặn 25/12/2026, áp dụng cho mọi ảnh bìa */}
+  <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(4,12,26,0.88) 0%, rgba(4,12,26,0.6) 22%, rgba(4,12,26,0) 34%, rgba(4,12,26,0) 68%, rgba(4,12,26,0.7) 82%, rgba(4,12,26,0.92) 100%)" }} />
   <div style={{ ...giua, top: 160 }}><Brush color={GOLDB} w={700} h={96} rot={-2} seed={4}><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 52, color: "#111", letterSpacing: 1 }}>NÚT GIAO AN PHÚ</div></Brush></div>
   <div style={{ ...giua, top: 270 }}><GoldText size={132}>THÊM 1 CẦU</GoldText></div>
   <The p={[1090, 1629]} dx={60} dy={-330} mau={GOLDB} a="N1.1" b="Dự kiến 27 Tết" /><The p={[1052, 1637]} dx={-260} dy={190} mau="#FF9F43" a="N1.2" b="Chưa kịp" />
