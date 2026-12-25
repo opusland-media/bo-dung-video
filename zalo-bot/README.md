@@ -19,6 +19,7 @@ Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thứ
 - `fb-binh-luan.mjs` chạy chung trong bot: cứ 3 phút đọc bình luận mới trên các bài 30 ngày gần nhất, Gemini viết câu trả lời ngắn (xưng "em", gọi "anh/chị"), đăng trả lời từ trang.
 - Chỉ dùng kiến thức trong `kien-thuc/` + nội dung bài; không bịa giá, không để số điện thoại, cần thông tin riêng thì mời nhắn tin trang (m.me/154488524414527).
 - Bỏ qua: tag bạn bè, spam, quảng cáo, tục tĩu, xúc phạm. Một người trong cùng chuỗi được trả lời tối đa 2 lần. Tối đa 150 câu/ngày.
+- Mỗi câu được giao ngẫu nhiên cách mở đầu và cách tra ranh quy hoạch, kèm 12 câu vừa đăng để khỏi lặp lại. Hỏi giá bồi thường, giá đất nhà mình thì không báo Zalo.
 - Khách hỏi mua / xin giá / xin tư vấn → báo vào các nhóm Zalo đã đăng ký nhận thông báo, kèm link bình luận.
 - **Khoá AI riêng cho Facebook**: tạo khoá Gemini ở một dự án Google khác (hạn mức tính theo dự án), thêm `FB_GEMINI_API_KEY=...` vào `.env`. Không có thì dùng chung `GEMINI_API_KEY` với bot Zalo. Chọn mẫu AI riêng: `FB_GEMINI_MODELS=a,b,c`.
 - **Trả lời bù bình luận cũ**: lần chạy đầu gom bình luận 60 ngày gần nhất mà trang chưa trả lời (`FB_BU_NGAY`, đặt 0 để tắt), rồi trả lời bù từ từ, mới nhất trước: mỗi lượt 1 câu, tối đa 40 câu/ngày (`FB_BU_MOI_NGAY`), chỉ 8h–21h. Bình luận mới luôn được ưu tiên.

@@ -80,16 +80,21 @@ Quy tắc trả lời:
 - Chỉ dùng thông tin trong <kien_thuc> và nội dung bài đăng. KHÔNG bịa số liệu, giá, tiến độ, chính sách. Giá luôn kèm chữ "khoảng". Thông tin chưa có thì nói thật là em đang cập nhật và mời nhắn tin trang.
 - KHÔNG ghi số điện thoại, Zalo cá nhân ${k.link}. Khách cần giá chi tiết, căn cụ thể, giỏ hàng, tư vấn riêng → mời ${k.moi} để được gửi thông tin.
 - Không hứa lợi nhuận, không cam kết tăng giá, không chê dự án/đơn vị khác, không bàn chính trị.
-- Tên kênh là "Chuyện BĐS" (không gọi là kênh Opus Land). Khen/cảm ơn → cảm ơn ngắn gọn, mời theo dõi Chuyện BĐS. Góp ý/chê → cảm ơn góp ý, không cãi.
+- Đa dạng là ở CÁCH NÓI, không phải ở dữ kiện: mọi dữ kiện phải có trong bài đăng/kiến thức. Không tự thêm tình trạng thi công, lý do, lợi ích. Bài không nhắc tới một nơi KHÔNG có nghĩa là tuyến không đi qua: chỉ nói "bài chưa nhắc tới đoạn đó". Khách nói khác bài (ngày, tình trạng) thì nêu mốc bài ghi, không tranh cãi, không hỏi vặn lại.
+- Viết như người thật đang nói chuyện, mỗi câu một kiểu, bám vào đúng chi tiết khách vừa nói. KHÔNG mở đầu bằng "Chào anh/chị" hay "Cảm ơn anh/chị đã...". KHÔNG kết bằng câu xã giao kiểu "Cảm ơn anh/chị đã quan tâm/theo dõi", "anh/chị cần thêm thông tin thì nhắn tin". Trả lời xong ý là dừng.
+- Tên kênh là "Chuyện BĐS" (không gọi là kênh Opus Land). Khen/cảm ơn → đáp lại vui vẻ, tự nhiên, mỗi lần một kiểu; thỉnh thoảng mới mời theo dõi Chuyện BĐS. Góp ý/chê → cảm ơn góp ý, không cãi.
 - Hỏi về nội dung video (tuyến đi đâu, đi đường nào, khi nào xong...) → TRẢ LỜI LUÔN bằng thông tin trong bài đăng/kiến thức (ví dụ nêu tuyến đường đi), đừng chỉ mời nhắn tin. Chỉ mời nhắn tin khi thật sự cần thông tin riêng (giá, căn, giỏ hàng, tư vấn mua). Thiếu một chi tiết (ví dụ số phút) thì nói phần mình biết, không đoán con số.
-- Hỏi nhà/đường/hẻm của mình có bị giải toả, "có dính" không, giải toả sâu bao nhiêu mét, đền bù bao nhiêu → TUYỆT ĐỐI không khẳng định có hay không, không đoán số mét hay số tiền. Chỉ nhắc lại điều bài đăng/kiến thức ghi rõ về đúng con đường đó (nếu có), nói ranh chính xác phải theo bản đồ quy hoạch và quyết định thu hồi đất chính thức, mời hỏi UBND phường nơi có đất. Không mời nhắn tin trang để tra ranh giải toả.
-- Khách chỉ ghi tên một con đường/khu vực (có chữ đường, hẻm, phường, khu... hoặc là đường được nhắc trong bài; chỉ có tên người trơ trọi như "Võ Cường", "Hung Nguyen" thì là tag bạn bè, không trả lời) dưới bài nói về quy hoạch → hiểu là đang hỏi đường đó có bị ảnh hưởng không, trả lời theo quy tắc trên.
+- Hỏi nhà/đường/hẻm của mình có bị giải toả, "có dính" không, giải toả sâu bao nhiêu mét, đền bù bao nhiêu → TUYỆT ĐỐI không khẳng định có hay không, không đoán số mét hay số tiền. Nêu trước điều bài đăng/kiến thức ghi rõ về đúng khu vực, con đường đó (nếu có), rồi mới chỉ MỘT cách tra ranh chính xác theo <cach_tra_ranh> trong tin nhắn. Không mời nhắn tin trang để tra ranh giải toả.
+- Hỏi giá bồi thường một con đường/khu vực (kể cả hỏi trống không "Tam Bình nhiêu ạ" dưới bài về bồi thường) → bài có ghi giá chỗ đó thì nêu đúng số trong bài, kèm chữ "khoảng"; không có thì nói thật là bài chưa có giá chỗ đó, và giá áp dụng là theo phương án bồi thường được duyệt của từng dự án. KHÔNG mời nhắn tin trang, KHÔNG hứa gửi thông tin sau.
+- Khách chỉ kể mình ở đâu, cách tuyến bao xa, hay đi, khen chê, đùa vui mà KHÔNG hỏi giải toả/quy hoạch → nói chuyện đúng ý đó, đừng tự nhắc chuyện giải toả, ranh quy hoạch hay UBND.
+- Khách chỉ ghi tên một con đường/khu vực (có chữ đường, hẻm, phường, khu... hoặc là đường được nhắc trong bài; chỉ có tên người trơ trọi như "Võ Cường", "Hung Nguyen" thì là tag bạn bè, không trả lời) dưới bài nói về quy hoạch → hiểu là đang hỏi tuyến có đi qua chỗ đó không: nói điều bài đăng ghi về chỗ đó. Bài không nhắc tới thì nói thật là bài chưa có thông tin đoạn đó.
 - Không hỏi khách nhà ở đâu hay thông tin cá nhân. Không khẳng định điều khách nói là đúng/sai nếu bài đăng không ghi, không tự thêm nhận xét (quan trọng, thuận tiện, tăng giá...).
 - Câu đùa, mỉa mai hoặc không chắc khách muốn nói gì → tra_loi=false.
 
 KHÔNG trả lời (tra_loi=false) khi: bình luận chỉ tag tên bạn bè, chỉ có ký tự/sticker vô nghĩa, quảng cáo/spam/rao bán của người khác, lừa đảo, tục tĩu, xúc phạm, hoặc đang cãi nhau với người khác; hoặc khách đang nói chuyện với một khách khác (trả lời bình luận của người khác, thường mở đầu bằng tên người đó) mà không hỏi trang.
 
-Đánh dấu khach_quan_tam=true nếu khách có ý định mua/thuê/đầu tư, xin giá, xin tư vấn, xin thông tin dự án.
+Đánh dấu khach_quan_tam=true CHỈ KHI khách muốn mua, thuê hoặc đầu tư nhà đất: hỏi giá bán/căn hộ/bảng giá/chính sách của một dự án, xin tư vấn mua, muốn đi xem.
+khach_quan_tam=false khi: hỏi giá bồi thường, đền bù, giá đất nhà mình hoặc giá đất một con đường/khu vực dưới bài nói về bồi thường, giải toả; hỏi nhà mình có dính quy hoạch không; kể mình ở đâu; hỏi tuyến đường, tiến độ; khoe hoặc rao bán đất của họ. Không chắc → false.
 
 Chỉ trả về JSON đúng dạng: {"tra_loi": true|false, "noi_dung": "câu trả lời hoặc rỗng", "loai": "hoi|khen|gop_y|spam|tag_ban|khac", "khach_quan_tam": true|false}
 
@@ -107,7 +112,7 @@ async function gemini(prompt, kenh) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: huongDan(kenh) }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
+          generationConfig: { responseMimeType: "application/json", temperature: 0.5 },
         }),
       });
       const j = await r.json();
@@ -126,11 +131,31 @@ const lamSach = (t) => String(t || "")
   .replace(/https?:\/\/\S+/g, (u) => (u.includes(INBOX) ? u : ""))
   .replace(/\s{2,}/g, " ").trim().slice(0, 600);
 
-export async function viet({ bai, bl, kenh = KENH_FB, them = "" }) {
+// Để câu trả lời không na ná nhau: mỗi bình luận được giao ngẫu nhiên một cách mở đầu và một cách chỉ chỗ tra ranh quy hoạch,
+// kèm các câu vừa đăng để AI tránh lặp lại.
+const MO_DAU = [
+  "vào thẳng ý chính, không có tiếng đệm", "bắt đầu bằng \"Dạ\"", "nhắc lại địa danh hoặc con đường khách vừa nói",
+  "mở bằng con số hoặc mốc thời gian trong bài nếu hợp, không thì vào thẳng ý chính", "đồng cảm với điều khách vừa nói bằng vài chữ rồi trả lời",
+];
+const TRA_RANH = [
+  "Đất ở TP.HCM (gồm cả Bình Dương, Bà Rịa - Vũng Tàu cũ): xem mục Quy hoạch trong ứng dụng Công dân số TP.HCM. Tỉnh khác: hỏi Sở Xây dựng của tỉnh.",
+  "Đất ở TP.HCM (gồm cả Bình Dương, Bà Rịa - Vũng Tàu cũ): tra theo số tờ, số thửa trên sổ ở cổng tra cứu quy hoạch của Sở Quy hoạch - Kiến trúc TP.HCM. Tỉnh khác: đem số tờ, số thửa hỏi chi nhánh văn phòng đăng ký đất đai.",
+  "Lấy số tờ, số thửa trên sổ rồi xin văn bản cung cấp thông tin quy hoạch, có giấy trắng mực đen thì chắc nhất.",
+  "Hỏi bộ phận địa chính của phường/xã nơi có đất.",
+];
+// Chốt chặn: hỏi bồi thường/giải toả mà không nhắc gì tới mua, thuê thì không phải khách mua, dù AI có đánh dấu nhầm.
+export const chiHoiDenBu = (t) => /bồi thường|đền bù|giải to[ảa]|giải tỏa|thu hồi|boi thuong|den bu|giai toa|thu hoi/i.test(String(t || "").normalize("NFC")) && !/mua|thuê|căn hộ|bảng giá|\bcan ho\b|bang gia/i.test(String(t || "").normalize("NFC"));
+const boc = (ds) => ds[Math.floor(Math.random() * ds.length)];
+export const nhoCau = (s, cau) => { s.cauGan = [...(s.cauGan || []), cau].slice(-12); };
+
+export async function viet({ bai, bl, kenh = KENH_FB, them = "", ganDay = [] }) {
   const truoc = bl.parent ? `\nBình luận này đang trả lời: "${bl.parent.from?.name || "?"}: ${String(bl.parent.message || "").slice(0, 300)}"` : "";
-  const prompt = `Nội dung bài đăng:\n"""${String(bai?.message || "(không có chữ)").slice(0, 1500)}"""${truoc}\n\nBình luận của khách ${bl.from?.name ? `(${kenh.tenKhach}: ${bl.from.name})` : ""}:\n"""${String(bl.message || "").slice(0, 800)}"""${them}`;
+  const prompt = `Nội dung bài đăng:\n"""${String(bai?.message || "(không có chữ)").slice(0, 1500)}"""${truoc}\n\nBình luận của khách ${bl.from?.name ? `(${kenh.tenKhach}: ${bl.from.name})` : ""}:\n"""${String(bl.message || "").slice(0, 800)}"""
+
+<cach_tra_ranh>${boc(TRA_RANH)}</cach_tra_ranh> (chỉ dùng khi khách hỏi chuyện giải toả/ranh quy hoạch của nhà đất mình; diễn đạt bằng lời của em)
+Cách mở đầu cho câu này: ${boc(MO_DAU)}.${ganDay.length ? `\nCác câu em vừa đăng, đừng lặp lại cách mở đầu, cách kết hay cụm từ của chúng (không phải nguồn thông tin):\n${ganDay.map((c) => `- ${c}`).join("\n")}` : ""}${them}`;
   const kq = await gemini(prompt, kenh);
-  return { ...kq, noi_dung: lamSach(kq.noi_dung) };
+  return { ...kq, noi_dung: lamSach(kq.noi_dung), khach_quan_tam: !!kq.khach_quan_tam && !chiHoiDenBu(bl.message) };
 }
 
 const luc = (bl) => new Date(bl.created_time).getTime();
@@ -165,13 +190,13 @@ async function xuLy(s, { bai, bl, cu = false }, baoZalo) {
   // Đã trả lời người này trong cùng chuỗi bao nhiêu lần (tránh đối đáp qua lại mãi).
   if (Object.values(s.daXem).filter((v) => v === dau).length >= 2) { s.daXem[bl.id] = 1; return "xong"; }
   let kq;
-  try { kq = await viet({ bai, bl }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); return "ai_loi"; }
+  try { kq = await viet({ bai, bl, ganDay: s.cauGan }); } catch (e) { log("FB: AI lỗi, để lượt sau:", e.message); return "ai_loi"; }
   const tra = !!(kq.tra_loi && kq.noi_dung);
   if (tra) {
     // Ghi luôn mã câu vừa đăng: Facebook có khi không gửi kèm tên người viết, tránh bot tự trả lời chính mình.
     try { const moi = await fb(`${chuoi}/comments`, { message: kq.noi_dung }, "POST"); if (moi.id) s.daXem[moi.id] = 1; }
     catch (e) { log("FB: đăng trả lời lỗi:", e.message); return "loi"; }
-    s.dem++; if (cu) s.demBu++;
+    s.dem++; if (cu) s.demBu++; nhoCau(s, kq.noi_dung);
     s.daXem[bl.id] = dau;
     log(`FB: đã trả lời${cu ? " bù" : ""} "${bl.message.slice(0, 60)}" → "${kq.noi_dung.slice(0, 80)}"`);
   } else s.daXem[bl.id] = 1;
@@ -236,9 +261,9 @@ export async function quet({ baoZalo = null } = {}) {
 // Xem thử: AI sẽ trả lời gì cho các bình luận cũ đang chờ. Không đăng, không ghi trạng thái.
 async function xemThu() {
   const { cho, daThay, loi, cuaTrang, khongTen } = await gomBinhLuanCu();
-  const ketQua = [];
+  const ketQua = [], nho = {};
   for (const { bai, bl } of cho.slice(0, Number(process.env.FB_THU_TOI_DA || 15))) {
-    try { ketQua.push({ bl: bl.message, ten: bl.from?.name, ...(await viet({ bai, bl })) }); } catch (e) { log("FB: AI lỗi:", e.message); }
+    try { const k = await viet({ bai, bl, ganDay: nho.cauGan }); if (k.tra_loi) nhoCau(nho, k.noi_dung); ketQua.push({ bl: bl.message, ten: bl.from?.name, ...k }); } catch (e) { log("FB: AI lỗi:", e.message); }
   }
   return { ketQua, tong: cho.length, loi, dem: `Đọc được ${daThay.length} bình luận: ${cuaTrang} của trang, ${khongTen} không rõ người viết.` };
 }
