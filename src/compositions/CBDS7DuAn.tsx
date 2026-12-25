@@ -99,7 +99,7 @@ const ve = (t: number) => (b: But3D) => {
   const cv = win(t, 40.2, 43.4, 0.4); if (cv > 0) veTuyen(b, P(HINH.benluc), WHITE, 7, cv * 0.8, 0);
   const v3 = win(t, 22.8, 37, 0.5); if (v3 > 0) (HINH.vd3 as unknown as Pt[][]).forEach((L) => { b.dai(L, { px: 7, color: "#0B1014", op: 0.6 * v3, z: 19 }); b.dai(L, { px: 3.6, color: "#fff", op: 0.9 * v3, z: 19 }); });
   DA.forEach((q, i) => {
-    const dang = win(t, q.a, q.b, 0.4), moDau = mo(t, q.moc, q.moc + 0.9) * (1 - mo(t, 7.4, 8.2)), xong = t > q.a ? 1 : 0, op = Math.max(dang, T * (t < 8.4 ? 1 : 1), 0.4 * xong * (1 - T)), sang = Math.max(dang, hai * (i < 2 ? 1 : 0), T * 0.45 * (0.6 + 0.4 * Math.sin(t * 5 - i)));
+    const dang = win(t, q.a, q.b, 0.4), moDau = mo(t, q.moc, q.moc + 0.9) * (1 - mo(t, 7.4, 8.2)), xong = t > q.a ? 1 : 0, op = Math.max(dang, T, i < 2 ? hai : 0, 0.4 * xong * (1 - T)), sang = Math.max(dang, hai * (i < 2 ? 1 : 0), T * 0.45 * (0.6 + 0.4 * Math.sin(t * 5 - i)));
     if (!q.r) {
       const u = t < 8.4 ? moDau : xong * mo(t, q.ve[0], q.ve[1]); if (u <= 0) return; const w = 1 / s;
       b.cot(q.p, 0, 190 * w * u, 13 * w, q.c, 0.85 * Math.max(op, 0.4)); b.quang(q.p, 60 * w * u, q.c, 0.7 * op, 0.05, false, 19);
