@@ -1,35 +1,39 @@
-# Kịch bản 13: "Sáu triệu một tháng" (Vinhomes Bà Điểm, người thật ngồi bàn)
+# Kịch bản 13: "Bốn bước để chắc chắn KHÔNG mua được" (Vinhomes Bà Điểm, người thật ngồi bàn)
 
-Trạng thái: bản 2, 25/12/2026, CHỜ DUYỆT. Chưa dựng. Bản 1 bị chê "tệ quá, AI quá": kể thông số như tờ rơi, không có xung đột, mở đầu chung chung.
-Mạch bản 2: tiền thuê trọ → phép tính bất ngờ → dự án mọc lên → mình có được mua không → bẫy đặt cọc → bình luận.
-Quay dọc 1080×1920, người dùng tự quay và thu âm. Đọc thoáng như nói chuyện, được đổi từ theo miệng mình, giữ đúng con số.
+Trạng thái: bản 3, 25/12/2026, CHỜ DUYỆT. Chưa dựng.
+Tư duy ngược: không hỏi "làm sao mua được" mà hỏi "làm gì thì chắc chắn trượt", rồi lật lại. Bản 1 bị chê AI; bản 2 thành kịch bản 14.
+Đọc thoáng như nói chuyện, đổi từ theo miệng mình, giữ đúng con số.
 
 ## Lời
 | # | Nguồn | Lời | Hình |
 |---|---|---|---|
-| 1 | QUAY MẶT | Tiền thuê nhà của anh chị một tháng bao nhiêu? Sáu triệu? Sáu triệu đó, đủ trả góp một căn hộ năm mươi mét vuông. Ở Sài Gòn luôn. | Vào thẳng câu hỏi, không chào. Số 6 triệu viết tay lên giấy |
-| 2 | QUAY MẶT | Không tin hả? Tính thử nha. Căn hộ mới ở Sài Gòn giờ trung bình một trăm mười triệu một mét. Năm mươi mét là năm tỷ rưỡi, thôi khỏi mơ. Còn nhà ở xã hội, có dự án bên Thủ Đức cũ dự kiến hai mươi bốn triệu rưỡi một mét. Cũng năm mươi mét, một tỷ hai. | Cận tay viết phép tính; 5,5 tỷ bị gạch, 1,2 tỷ khoanh tròn |
-| 3 | THU ÂM | Vay được tối đa tám mươi phần trăm, lãi năm phẩy bốn, trả hai mươi lăm năm. Ra khoảng sáu triệu một tháng. | Bút gạch chân số 6 triệu |
-| 4 | THU ÂM | Cái khó là xưa giờ nhà ở xã hội ít quá, đủ điều kiện cũng chưa chắc tới lượt. Rồi Vin làm cái này. Bà Điểm, Hóc Môn cũ. Rộng hơn hai trăm sáu mươi cái sân bóng. Khoảng bốn mươi lăm nghìn căn hộ. Có hồ, có bệnh viện, mười ba cái trường, Vành đai 3 chạy ngang. | Sau "Vin làm cái này": lặng nửa giây, dự án mọc lên từ tờ giấy đang viết; lao vào 3D toàn cảnh |
-| 5 | QUAY MẶT | Vậy mình có được mua không? Vợ chồng cộng lại không quá năm mươi lăm triệu một tháng, được xét. Độc thân, hai mươi bảy triệu rưỡi. Hộ khẩu tỉnh, cũng được xét. Miễn là thuộc đối tượng, và chưa đứng tên căn nhà nào ở Sài Gòn. | Khung cận; mỗi ý một dấu tích viết tay |
-| 6 | QUAY MẶT | Mà nghe kỹ khúc này nè. Bà Điểm mới khởi công, chưa có giá, chưa nhận hồ sơ. Nãy là mình lấy dự án khác tính thử thôi. Nên ai nói anh chị có suất nội bộ, cọc trước giữ chỗ, thì né liền. Bộ Công an cảnh báo rồi, có đường dây ôm của người ta hơn bốn mươi tỷ kiểu đó. | Ghé sát máy, hạ giọng; tắt nhạc; tin nhắn mời cọc bị gạch đỏ, tiêu đề báo thật |
-| 7 | QUAY MẶT | Giờ chưa cần tốn đồng nào, lo gom giấy tờ trước đi. Anh chị thấy mình đủ điều kiện chưa? Bình luận đủ hoặc chưa, kẹt chỗ nào mình coi giúp. Còn quen ai đang ở trọ, gửi cho họ coi. | Đẩy tờ giấy về phía máy; mô hình lên đèn |
+| 1 | QUAY MẶT | Để mình chỉ anh chị cách chắc chắn không mua được nhà ở xã hội Vinhomes Bà Điểm. Dễ lắm, bốn bước. | Mặt tỉnh bơ. Đặt bốn tờ giấy xuống bàn, ghi 1, 2, 3, 4 |
+| 2 | QUAY MẶT | Bước một. Nghĩ nhà ở xã hội là cho người nghèo, chắc không tới lượt mình. Có gia đình ở Thới An, hai vợ chồng làm năm mươi bốn triệu một tháng, từng bị loại vì dư bốn triệu. Đầu tháng mười hai, thành phố nâng mức lên năm mươi lăm. Giờ đạt rồi. | Viết 54, gạch mốc 50, viết 55; ảnh bài báo thật |
+| 3 | THU ÂM | Bước hai. Thấy mình đạt thì mừng, rồi ngồi chờ. Mức nới ra, là thêm người nộp chung với mình. Dự án ở quận 10 cũ, hơn bảy trăm căn, mười hai nghìn hồ sơ. Đủ điều kiện, mới là có vé vô bốc thăm thôi. | Mỗi chấm là một hồ sơ, tràn kín khung; chỉ hơn 700 chấm sáng |
+| 4 | THU ÂM | Bước ba. Chồng đứng tên nhà ở thành phố, để vợ đi nộp. Người ta xét cả hai vợ chồng. Khai gian, nhận nhà rồi vẫn có thể bị thu hồi. | Cận tay: hai tờ giấy đặt cạnh nhau, dò ra trùng |
+| 5 | QUAY MẶT | Bước bốn, nhanh nhất nè. Cọc cho người nói có suất nội bộ. Bà Điểm chưa có giá, chưa nhận hồ sơ, lấy đâu ra suất mà bán? | Ghé sát máy, hạ giọng, tắt nhạc |
+| 6 | QUAY MẶT rồi THU ÂM | Giờ lật ngược lại hết. Bên quận 10 hơn bảy trăm căn. Còn Bà Điểm, công bố khoảng bốn mươi nghìn căn để bán. Có trường, có bệnh viện, có hồ, Vành đai 3 chạy ngang. | Tay lật bốn tờ giấy: mặt sau ghép thành bản đồ khu đất, dự án 3D mọc lên; bay toàn cảnh |
+| 7 | QUAY MẶT | Nên việc của mình là chuẩn bị trước khi người ta mở nhận hồ sơ. Coi lại thu nhập mười hai tháng, chuyện đứng tên nhà, mình thuộc đối tượng nào. Anh chị đang kẹt ở bước mấy? Bình luận con số đó, mình chỉ cho. | Bốn tờ giấy và mô hình lên đèn trên bàn |
 
 ## Hai câu mở để quay thêm
-- B: "Ai kêu anh chị cọc trước để giữ chỗ Vinhomes Bà Điểm, gửi họ coi video này."
-- C: "Cùng năm mươi mét vuông, cùng Sài Gòn. Căn này năm tỷ rưỡi, căn này một tỷ hai. Khác nhau đúng một chữ: xã hội."
+- B: "Mười hai nghìn người giành hơn bảy trăm căn. Muốn thua chắc thì cứ làm bốn bước này."
+- C: "Lương hai vợ chồng năm mươi bốn triệu, bị loại vì dư bốn triệu. Giờ thì được rồi."
 
 ## Ghi chú trên hình
-- Đoạn 2-3: "Ví dụ tính thử, không phải giá Bà Điểm. Căn 50 m², chưa gồm 2% phí bảo trì. Vay Ngân hàng Chính sách xã hội nếu đủ điều kiện."
-- Đoạn 4: "Mô hình minh họa. Số căn theo công bố tại lễ khởi công."
-- Đoạn 5: "Còn điều kiện khác theo quy định. Đã có nhà nhưng dưới 15 m²/người vẫn được xét."
+- Đoạn 2: "Đạt điều kiện thu nhập. Còn điều kiện nhà ở và đối tượng." Nguồn: Dân trí 22/12/2026.
+- Đoạn 3: "Nhà ở xã hội 324 Lý Thường Kiệt. Nguồn: VnExpress, theo HoREA."
+- Đoạn 4: "Đã có nhà nhưng dưới 15 m²/người vẫn có thể được xét."
+- Đoạn 6: "Mô hình minh họa. Số căn theo công bố tại lễ khởi công 19/11/2026."
 
-## Cách tính và nguồn
-- 110 triệu/m²: Knight Frank quý 3/2026, căn hộ chào bán mới, khu vực TP.HCM cũ (CafeF 12/10/2026). ×50 = 5,5 tỷ.
-- 24,48 triệu/m²: giá dự kiến dự án phường Long Trường (HouseNow). ×50 = 1,224 tỷ. Các dự án khác năm 2026: 19,8-35,3 triệu/m², nên đây là ví dụ phía thấp.
-- Vay 80%, 25 năm, 5,4%: 979 triệu, trả đều gốc lãi khoảng 5,95 triệu/tháng. Vốn tự có khoảng 245 triệu. Ngân hàng còn yêu cầu gửi tiết kiệm hằng tháng trong ít nhất 12 tháng đầu.
-- Sân bóng: 191,61 ha / 0,714 ha = 268.
-- Bẫy "suất nội bộ", hơn 40 tỷ: Bộ Công an, họp báo 2/7/2026; vụ này ở Hà Nội, không liên quan Bà Điểm.
-- PHẢI RÀ văn bản gốc: mức 27,5/55 triệu là mức riêng TP.HCM (CafeF 22/12/2026, xem kịch bản 12); nhiều trang vẫn ghi mức chung cả nước 25/50 triệu.
-- 45.000 căn là số tại lễ khởi công, hồ sơ 1/500 ghi 37.620 (có 7.656 căn thương mại).
-- Tên pháp lý: Khu nhà ở xã hội tại xã Bà Điểm, chủ đầu tư Công ty CP Delta. Khác Vinhomes Saigon Park.
+## Khi quay
+- Đoạn 1, 2, 5, 6, 7 cùng một góc máy cố định, thấy trọn bốn tờ giấy. Đoạn 6: lật xong rút tay ra khỏi hình, giữ yên 5 giây để ghép 3D.
+- Mặt sau bốn tờ giấy để trắng.
+
+## Nguồn
+- 54 triệu, từng bị loại, nay đạt thu nhập; mức 55 triệu từ 3/12/2026 theo QĐ 111/2026/QĐ-UBND: Dân trí 22/12/2026. Mức 27,5/55 (60 nếu từ 3 người phụ thuộc) khớp bài trên vietnam.vn về văn bản hợp nhất. Chưa mở được toàn văn quyết định (trang luật chặn).
+- "Thêm người nộp": ông Lê Hữu Nghĩa, Phó Chủ tịch HoREA; luật sư Hoàng Hà: nâng ngưỡng chỉ thêm cơ hội nộp, không chắc mua được (Thế giới tiếp thị, Dân Việt).
+- Khoảng 770 căn (755 căn bán), hơn 12.000 hồ sơ: ông Lê Hoàng Châu, Chủ tịch HoREA (VnExpress). Một phần căn dành cho lực lượng vũ trang và nhóm ưu tiên. KHÔNG tự tính tỷ lệ chọi.
+- Xét cả hai vợ chồng, đối chiếu dữ liệu nhà đất: DNSE. Thu hồi nếu kê khai sai: TheLEADER, VTC News (yêu cầu của Thủ tướng, 12/2025).
+- Bẫy "suất nội bộ": Bộ Công an, họp báo 2/7/2026.
+- Khoảng 40.000 căn bán, 5.000 cho thuê: số tại lễ khởi công. Hồ sơ 1/500 ghi 26.004 căn nhà ở xã hội bán, 7.656 căn thương mại.
+- Góc dành cho video sau: GS Đặng Hùng Võ nói nhà ở xã hội ế vì thiếu hạ tầng, việc làm chứ không vì giá; HoREA kiến nghị khôi phục điều kiện cư trú (22/9/2026, mới là kiến nghị).
