@@ -6,7 +6,7 @@ Mỗi mảng việc có **một nhà** (nơi lưu trí nhớ) và **một phiên
 |---|---|---|---|---|
 | Video Chuyện BĐS (tin hạ tầng, bản đồ) | kho `bo-dung-video` | Đám mây | `docs/handoff-2026-12-23.md` | Vành đai 2.5 đã đăng FB, YouTube 23/12 |
 | Ảnh báo giá, bảng tính vay, phiếu app Opus Studio | kho `opus-studio` | Đám mây (+ mã app trên Mac `/Users/CLAUDE/apps/studio`) | `opus-studio/docs/handoff-2026-12-23.md` | Chờ thông tin 8 căn 2PN |
-| Bot Zalo, trả lời bình luận FB | kho `chuyen-bds-auto` + VPS | Đám mây/VPS | (chưa có) | Chờ token FB |
+| Bot Zalo, trả lời bình luận FB và TikTok | kho `bo-dung-video`, thư mục `zalo-bot` + VPS | Đám mây/VPS | `docs/handoff-2026-12-25.md` | Đang chạy cả ba |
 | Video dọc dự án (Green Skyline 3PN, 4K, 3D) | Mac `bots/bds-video-engine` | Máy Mac (cần GPU, file nặng) | Mac `~/handoffs/video-doc-gsl-3pn-4k.md` | Xong |
 | Kênh YouTube Borderwise (tiếng Anh) | Mac `bots/geo-channel` + kho `borderwise-*` | Máy Mac | Mac `~/handoffs/borderwise-video-004.md` | Chờ chọn chủ đề #004 |
 | Cho thuê xe VinFast (bài nhóm FB, hợp đồng) | Mac | Máy Mac | Mac `~/handoffs/fb-xe-dang-nhom-hop-dong.md` | Chờ anh trả lời lịch lễ |
