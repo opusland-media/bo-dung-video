@@ -1,8 +1,8 @@
 // Tự trả lời bình luận trên kênh TikTok Chuyện BĐS (chạy chung với bot Zalo trên VPS).
-// - Cứ vài phút đọc bình luận mới dưới các video gần đây, AI viết câu trả lời ngắn (chung quy tắc với bot Facebook), rồi đăng.
+// - Cứ 3–5 phút (ngẫu nhiên theo giây) trả lời 1 câu: đọc bình luận mới dưới các video gần đây, AI viết câu trả lời ngắn (chung quy tắc với bot Facebook), rồi đăng.
 // - Chỉ trả lời bình luận gốc (không đối đáp trong chuỗi). Video đã được anh/chị trả lời tay dưới bình luận nào thì bot bỏ qua bình luận đó.
 // - Mặc định chỉ trả lời bình luận có SAU khi bật bot. Muốn trả lời bù bình luận cũ: TIKTOK_BU_NGAY=60
-//   (mỗi lượt quét 1 câu, tối đa TIKTOK_BU_MOI_NGAY câu/ngày, chỉ 8h–21h; bình luận mới luôn được ưu tiên).
+//   (tối đa TIKTOK_BU_MOI_NGAY câu/ngày, chỉ 8h–21h; bình luận mới luôn được ưu tiên).
 // Cần: npm run tiktok-dang-nhap (một lần mỗi năm), rồi TIKTOK_TRA_LOI=1 trong .env.
 // Xem thử, không đăng gì: npm run tiktok-thu
 import fs from "node:fs";
@@ -12,14 +12,13 @@ import { docMa, dsCongCu, goi } from "./tiktok-api.mjs";
 
 const so = (k, md) => { const v = process.env[k]; return v === undefined || v === "" ? md : Number(v); };
 const CO_AI = !!(process.env.FB_GEMINI_API_KEY || process.env.GEMINI_API_KEY);
-const PHUT = so("TIKTOK_CHU_KY_PHUT", 5);
+const GIAY_TU = so("TIKTOK_GIAY_TU", 180);        // chờ ngẫu nhiên từ mấy giây...
+const GIAY_DEN = so("TIKTOK_GIAY_DEN", 300);      // ...đến mấy giây giữa hai lượt, mỗi lượt trả lời 1 câu
 const TOI_DA_NGAY = so("TIKTOK_TOI_DA_NGAY", 100);
-const TOI_DA_LUOT = 5;                            // mỗi lượt quét trả lời tối đa mấy câu, tránh đăng dồn dập
 const SO_NGAY_VIDEO = so("TIKTOK_SO_NGAY_VIDEO", 60);
 const BU_NGAY = so("TIKTOK_BU_NGAY", 0);
-const BU_MOI_NGAY = so("TIKTOK_BU_MOI_NGAY", 40);  // tối đa số câu trả lời bù mỗi ngày
+const BU_MOI_NGAY = so("TIKTOK_BU_MOI_NGAY", 80);  // tối đa số câu trả lời bù mỗi ngày, chừa phần còn lại cho bình luận mới
 const DAI = so("TIKTOK_TOI_DA_KY_TU", 150);       // TikTok giới hạn độ dài bình luận
-const GIAN_CACH = so("TIKTOK_GIAN_CACH_MS", 20000); // nghỉ 20–60 giây sau mỗi câu
 const FILE = "data/tiktok-binh-luan.json";
 
 const KENH = {
@@ -30,7 +29,7 @@ const KENH = {
 export const ttBat = () => process.env.TIKTOK_TRA_LOI === "1" && !!docMa() && CO_AI;
 const load = () => { try { return JSON.parse(fs.readFileSync(FILE, "utf8")); } catch { return { daXem: {}, ngay: "", dem: 0, batDau: 0 }; } };
 const save = (s) => { fs.mkdirSync("data", { recursive: true }); fs.writeFileSync(`${FILE}.tam`, JSON.stringify(s)); fs.renameSync(`${FILE}.tam`, FILE); };
-const nghi = (ms) => new Promise((r) => setTimeout(r, ms));
+export const choMs = () => Math.round((GIAY_TU + Math.random() * Math.max(0, GIAY_DEN - GIAY_TU)) * 1000);
 const doDai = (t) => [...t].length;
 const ms = (t) => { const n = Number(t); return Number.isFinite(n) && n > 0 ? (n < 1e12 ? n * 1000 : n) : new Date(t).getTime() || 0; };
 
@@ -112,7 +111,6 @@ async function xuLy(s, video, bl, baoZalo) {
   if (kq.khach_quan_tam && baoZalo) {
     try { await baoZalo(`💬 Khách quan tâm trên TikTok Chuyện BĐS\n${bl.ten || "Khách"}: "${bl.chu.slice(0, 300)}"\nĐã trả lời: ${tra ? kq.noi_dung : "(chưa)"}\n${video.share_url || ""}`.trim()); } catch (e) { log("TikTok: báo Zalo lỗi:", e.message); }
   }
-  if (tra) await nghi(GIAN_CACH * (1 + Math.random() * 2));
   return tra;
 }
 
@@ -138,16 +136,14 @@ export async function quet({ baoZalo = null } = {}) {
   };
 
   // 1) Bình luận mới: ưu tiên trước.
-  let luot = 0;
   for (const [v, bl] of viec.filter(([, x]) => x.luc >= s.batDau)) {
     if (s.dem >= TOI_DA_NGAY) { log("TikTok: đủ giới hạn trả lời hôm nay"); return; }
-    if (luot >= TOI_DA_LUOT) return;
-    if (await tra(v, bl)) luot++;
+    if (await tra(v, bl)) return; // mỗi lượt đúng 1 câu
   }
 
-  // 2) Trả lời bù: mỗi lượt 1 câu, ban ngày, có giới hạn riêng. Gặp câu không cần trả lời thì xem câu kế, tối đa 5 câu một lượt.
+  // 2) Trả lời bù: khi không còn bình luận mới, ban ngày, có giới hạn riêng. Gặp câu không cần trả lời thì xem câu kế, tối đa 5 câu một lượt.
   const gio = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", hour12: false }));
-  if (luot || gio < 8 || gio >= 21 || s.demBu >= BU_MOI_NGAY || s.dem >= TOI_DA_NGAY) return;
+  if (gio < 8 || gio >= 21 || s.demBu >= BU_MOI_NGAY || s.dem >= TOI_DA_NGAY) return;
   for (const [v, bl] of viec.filter(([, x]) => x.luc < s.batDau).slice(0, 5)) {
     if (await tra(v, bl)) { s.demBu++; save(s); break; }
   }
@@ -155,13 +151,12 @@ export async function quet({ baoZalo = null } = {}) {
 
 export function batDau(baoZalo) {
   if (!ttBat()) { log("TikTok: tắt trả lời bình luận (cần npm run tiktok-dang-nhap, TIKTOK_TRA_LOI=1, GEMINI_API_KEY)"); return; }
-  let dangChay = false, daBao = "";
+  let daBao = "";
   const bao = async (chu) => { // mỗi ngày báo tối đa một lần
     const nay = new Date().toDateString(); if (daBao === nay) return; daBao = nay;
     try { await baoZalo?.(chu); } catch (e) { log("TikTok: báo Zalo lỗi:", e.message); }
   };
   const chay = async () => {
-    if (dangChay) return; dangChay = true;
     try {
       await quet({ baoZalo });
       const con = (docMa()?.gia_han_het || Infinity) - Date.now();
@@ -169,10 +164,10 @@ export function batDau(baoZalo) {
     } catch (e) {
       log("TikTok: lỗi lượt quét:", e.message);
       if (e.loai === "dang_nhap") await bao("⚠️ Bot TikTok đang nghỉ vì hết hạn đăng nhập. Trên VPS chạy: npm run tiktok-dang-nhap");
-    } finally { dangChay = false; }
+    } finally { setTimeout(chay, choMs()); } // xong lượt này mới hẹn lượt sau
   };
-  log(`TikTok: bật trả lời bình luận, quét mỗi ${PHUT} phút`);
-  chay(); setInterval(chay, PHUT * 60000);
+  log(`TikTok: bật trả lời bình luận, mỗi ${GIAY_TU}–${GIAY_DEN} giây một lượt`);
+  chay();
 }
 
 export const trangThai = () => { const s = load(); return { bat: ttBat(), hom_nay: s.dem, bu_hom_nay: s.demBu || 0, da_xem: Object.keys(s.daXem).length }; };
