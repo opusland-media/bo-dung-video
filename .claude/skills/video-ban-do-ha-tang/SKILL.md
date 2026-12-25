@@ -13,6 +13,7 @@ Mẫu code mới nhất: `src/compositions/CBDSVd2.tsx` (+ `CBDSVd2Data.ts`, `CB
 - **Duyệt trước rồi đăng**: không đăng nền tảng nào khi anh chưa duyệt đúng video đó.
 - Số liệu chỉ lấy từ báo/tài liệu, giá kèm "khoảng/hơn"; video quảng cáo chỉ nói lợi ích. Không để SĐT.
 - Nhắc phường/quận/TP/tỉnh nào thì khoanh vùng nơi đó (viền mảnh). Thêm hiệu ứng mới phải hỏi trước.
+- Lời đọc viết đủ "Chuyện Bất Động Sản", không viết "BĐS" hay "Bê Đê Ét" (góp ý 25/12).
 - Hàng chữ nhỏ trên cùng dồn trái, viết liền mạch, không tách hai đầu. Máy quay không nghiêng và bay sát nút giao; xen kẽ phẳng và nghiêng từ xa (góp ý 25/12, mẫu `CBDSAnPhu.tsx`).
 - Chữ trong vùng an toàn x108–972, y150–1770. Bìa chỉ làm DỌC. Dòng nguồn dưới đáy chỉ ghi tên báo.
 - Không in token/khóa ra log; YouTube chỉ dùng `~/.config/chuyenbds/yt_minhhoang.json` hoặc biến `YT_MINHHOANG_REFRESH_TOKEN` (không dùng `YT_REFRESH_TOKEN`). Mapbox: biến `MAPBOX_TOKEN`.
