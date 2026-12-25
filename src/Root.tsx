@@ -66,8 +66,10 @@ import { CBDSMetroTTLT, TiengTTLT, CBDS_TTLT_FRAMES } from "./compositions/CBDSM
 import { CBDSVd25, CBDS_VD25_FRAMES } from "./compositions/CBDSVd25";
 import { CBDSVd2, CBDS_VD2_FRAMES } from "./compositions/CBDSVd2";
 import { CBDSThumbMetroTTLT, CBDSThumbMetroTTLTBac } from "./compositions/CBDSThumbMetroTTLT";
+import { CBDSAnPhu, TiengAnPhu, CBDS_ANPHU_FRAMES } from "./compositions/CBDSAnPhu";
 import { CBDSVd3b, TiengVd3b, CBDS_VD3B_FRAMES } from "./compositions/CBDSVd3b";
 import { CBDSThumbVd3b } from "./compositions/CBDSThumbVd3b";
+import { CBDSThumbAnPhu } from "./compositions/CBDSThumbAnPhu";
 import { PhongCachThu, ThuCumChu } from "./compositions/PhongCachThu";
 import { CBDSThumbVd25 } from "./compositions/CBDSThumbVd25";
 import { CBDSThumbVd2 } from "./compositions/CBDSThumbVd2";
@@ -309,6 +311,9 @@ export const Root: React.FC = () => {
       <Composition id="PhongCachThu" component={PhongCachThu} durationInFrames={10} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd25" component={CBDSThumbVd25} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd2" component={CBDSThumbVd2} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSAnPhu" component={CBDSAnPhu} durationInFrames={CBDS_ANPHU_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSAnPhuTieng" component={TiengAnPhu} durationInFrames={CBDS_ANPHU_FRAMES} fps={30} width={108} height={192} defaultProps={{ sfx: true }} />
+      <Composition id="CBDSThumbAnPhu" component={CBDSThumbAnPhu} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSVd3b" component={CBDSVd3b} durationInFrames={CBDS_VD3B_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDSVd3bTieng" component={TiengVd3b} durationInFrames={CBDS_VD3B_FRAMES} fps={30} width={108} height={192} defaultProps={{ sfx: true }} />
       <Composition id="CBDSMetroTTLT" component={CBDSMetroTTLT} durationInFrames={CBDS_TTLT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />

@@ -26,6 +26,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 13 | Vành đai 2,5 TP.HCM chạy qua những đâu → Green Skyline (kịch bản 09) | đã đăng 23/12/2026: FB facebook.com/154488524414527/videos/1868080834431378, YouTube youtube.com/shorts/UWiYiWdnJnI |
 | 14 | Vành đai 3: 17 km trên cao dự kiến thông xe 26/12 (kịch bản 11, Tuổi Trẻ và Kiến Thức 23/12/2026) | Lời đọc ĐÃ DUYỆT 24/12/2026, anh Hoàng DUYỆT VIDEO 24/12, đã công khai 6h sáng 25/12 (kiểm tra 25/12, đúng giờ): FB video 2218667825443232, YouTube youtube.com/shorts/T1N0SpmZFA8 |
 | 15 | Nhà ở xã hội Bà Điểm (Happy Home, Vingroup): vợ chồng thu nhập 55 triệu có thể mua (kịch bản 12, `CBDSBaDiem`) | anh Hoàng duyệt, ĐÃ ĐĂNG 25/12/2026: FB facebook.com/154488524414527/videos/1019545090778908, YouTube youtube.com/shorts/AJGZ2-Q1wnc |
+| 16 | Nút giao An Phú: N1.1 dự kiến kịp Tết (3/2/2027), N1.2 quý 2/2027 (kịch bản 15, `CBDSAnPhu`) | dựng 25/12/2026, CHỜ DUYỆT, chưa đăng |
 
 Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự làm chủ đề chưa duyệt.
 

@@ -5,7 +5,7 @@ import { loadFont as fV } from "@remotion/google-fonts/BeVietnamPro";
 import { loadFont as fG } from "@remotion/google-fonts/GreatVibes";
 
 /**
- * Cụm chữ ghép ba kiểu phông: dòng đậm nhỏ dàn hai mép, chữ khối chuyển sắc, dòng mảnh kèm nét viết tay đè lên chữ khối.
+ * Cụm chữ ghép ba kiểu phông: dòng đậm nhỏ dồn trái liền mạch (góp ý 25/12/2026, không tách hai đầu), chữ khối chuyển sắc, dòng mảnh kèm nét viết tay đè lên chữ khối.
  * Thời gian tính bằng giây; mỗi phần hiện ở mốc riêng để ăn khớp lời đọc.
  */
 const { fontFamily: B } = fB("normal", { weights: ["700", "800"], subsets: ["vietnamese", "latin"] });
@@ -35,7 +35,7 @@ const tron = (a: string, b: string, k: number) => { const h = (c: string, i: num
 const BONG = "0 2px 3px rgba(0,0,0,.7), 0 4px 16px rgba(0,0,0,.6), 0 0 34px rgba(0,0,0,.45)";
 
 export const CumChu: React.FC<{ t: number; ra?: number; tren: [string, number][]; khoi: string; tk: number; /** cỡ lớn nhất; dài quá thì tự co cho vừa vùng an toàn */ co?: number; manh?: string; tm?: number; tay?: string; tt?: number; coTay?: number; mau: Mau; y?: number }> = ({ t, ra = 1e9, tren, khoi, tk, co: coMax = 210, manh, tm = 0, tay, tt = 0, coTay: coTayMax = 132, mau, y = 176 }) => {
-  const co = vua(khoi, coMax), w1 = tren.reduce((a, [c]) => a + rong(c, 58) - 1.5 * c.length, 0), c1 = 58 * Math.min(1, (850 - 40 * (tren.length - 1)) / w1);
+  const co = vua(khoi, coMax), w1 = tren.reduce((a, [c]) => a + rong(c, 58) - 1.5 * c.length, 0), c1 = 58 * Math.min(1, (850 - 15 * (tren.length - 1)) / w1);
   const r = interpolate(t, [ra, ra + 0.35], [0, 1], { ...kep, easing: Easing.in(Easing.cubic) }); if (t < tren[0][1] || r >= 1) return null;
   const k = hien(t, tk, 0.55), loe = interpolate((t - tk - 0.55) % 3.2, [0, 0.9], [-25, 125], kep), viet = interpolate(t, [tt, tt + 0.75], [0, 1], { ...kep, easing: Easing.inOut(Easing.quad) });
   // dòng dưới không được rộng hơn chữ khối (và vùng an toàn)
@@ -43,9 +43,9 @@ export const CumChu: React.FC<{ t: number; ra?: number; tren: [string, number][]
   const coTay = tay ? Math.min(coTayMax, (Math.min(rKhoi, 848) - rManh) / (rong(tay, 100, `400 100px ${G}`) / 100 + 0.2)) : coTayMax;
   const day = Math.round(5 + co * 0.028);
   const K: React.CSSProperties = { fontFamily: B, fontWeight: 800, fontSize: co, lineHeight: 1, letterSpacing: co * -0.045, whiteSpace: "nowrap", padding: ".3em .05em .12em 0" };
-  return <div style={{ position: "absolute", left: 0, width: 1080, top: y, display: "flex", justifyContent: "center", opacity: 1 - r, transform: `translateY(${-r * 40}px)`, filter: r > 0 ? `blur(${r * 12}px)` : undefined }}>
+  return <div style={{ position: "absolute", left: 0, width: 1080, top: y, display: "flex", justifyContent: "center", opacity: 1 - r, transform: `translateY(${-r * 4}px)`, filter: r > 0 ? `blur(${r * 12}px)` : undefined }}>
     <div style={{ width: "fit-content" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 40, fontFamily: B, fontWeight: 800, fontSize: c1, lineHeight: 1.1, letterSpacing: -1.5, whiteSpace: "nowrap", color: "#fff", textShadow: BONG }}>{tren.map(([c, a]) => <span key={c} style={vao(hien(t, a))}>{c}</span>)}</div>
+      <div style={{ display: "flex", justifyContent: "flex-start", gap: 15, fontFamily: B, fontWeight: 800, fontSize: c1, lineHeight: 1.1, letterSpacing: -1.5, whiteSpace: "nowrap", color: "#fff", textShadow: BONG }}>{tren.map(([c, a]) => <span key={c} style={vao(hien(t, a))}>{c}</span>)}</div>
       <div style={{ position: "relative", marginTop: co * (/[ẤẦẨẪẮẰẲẴẾỀỂỄỐỒỔỖ]/.test(khoi) ? 0.02 : /[ỚỜỞỠỨỪỬỮẢỎỦẺ]/.test(khoi) ? -0.08 : -0.2), ...vao(k, 46) }}>
         <div style={{ ...K, color: mau.thanh, textShadow: mau.khoi3D ? [...Array.from({ length: day }, (_, i) => `${((i + 1) * 0.35).toFixed(1)}px ${i + 1}px 0 ${tron(mau.khoi3D!.thanh[0], mau.khoi3D!.thanh[1], i / (day - 1))}`), `4px ${day + 7}px 14px rgba(0,0,0,.55)`, `8px ${day + 18}px 40px rgba(0,0,0,.45)`].join(",") : `0 2px 0 ${mau.thanh}, 0 4px 0 ${mau.thanh}, 0 10px 18px rgba(0,0,0,.65), 0 0 46px rgba(0,0,0,.45)` }}>{khoi}</div>
         {mau.khoi3D && <div style={{ ...K, position: "absolute", left: -1, top: -2, color: mau.khoi3D.canh }}>{khoi}</div>}

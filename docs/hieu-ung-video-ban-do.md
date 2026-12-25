@@ -86,3 +86,8 @@ Anh Hoàng bác ba mẫu biển báo, sơn mài, gạch bông ("sến lắm"). �
 - Mã: `src/components/KhuDoThi3D.ts` (three.js), clip thử `CBDSBaDiemThu`; dữ liệu sinh bằng `tools/ba-diem/sinh-mat-bang.py` từ bản đồ sử dụng đất 1/500 nắn vào ảnh vệ tinh.
 - Có: hồ soi bóng, bóng nắng, cây, xe chạy, chuyển chiều tối lên đèn. Trên hình phải ghi "Mô hình minh họa theo quy hoạch 1/500".
 - Xuất: thêm `--gl=swangle`. three.js trộn sương sau bước chỉnh màu, nên màu sương và màu trời ở chân trời phải khai cùng một giá trị.
+
+## Góp ý 25/12/2026 (video nút giao An Phú)
+- Máy quay: không nghiêng và bay sát nút giao (chóng mặt). Đứng xa vừa phải (khoảng 700 m bề ngang khung với cảnh nghiêng, `s` 12–14,5, nghiêng 42–47 độ), xen kẽ cảnh phẳng để thấy tổng thể. Mẫu: `KEYS` trong `CBDSAnPhu.tsx`.
+- Hàng chữ nhỏ trên cùng của cụm chữ: dồn trái, viết liền mạch, không tách hai đầu. Đã là mặc định của `CumChu`. Vì đọc liền nên mẩu thứ hai không viết hoa đầu chữ (trừ tên riêng).
+- Ảnh, video trám: dải ngang phủ hết bề rộng, mở ra từ một vạch sáng, ghi nguồn ngay trên hình (`KhungTram`).
