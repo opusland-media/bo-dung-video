@@ -1,6 +1,6 @@
 # Kịch bản 12: Khu nhà ở xã hội Bà Điểm (Happy Home Bà Điểm)
 
-Trạng thái: anh Hoàng duyệt lời đọc và cảnh 3D ngày 25/12/2026, đã dựng `CBDSBaDiem`. Chờ duyệt video, chưa đăng.
+Trạng thái: anh Hoàng duyệt lời đọc và cảnh 3D ngày 25/12/2026, đã dựng `CBDSBaDiem`. Đã duyệt và đăng 25/12/2026: FB facebook.com/154488524414527/videos/1019545090778908, YouTube youtube.com/shorts/AJGZ2-Q1wnc.
 Ý tưởng của anh Hoàng: vệ tinh xác định vị trí → mô hình 3D dự án mọc lên → vào chi tiết dự án.
 Lời đọc: `12-happy-home-ba-diem.loi-doc.txt`.
 
