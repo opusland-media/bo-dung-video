@@ -1,7 +1,8 @@
 // Tự trả lời bình luận trên kênh TikTok Chuyện BĐS (chạy chung với bot Zalo trên VPS).
 // - Cứ vài phút đọc bình luận mới dưới các video gần đây, AI viết câu trả lời ngắn (chung quy tắc với bot Facebook), rồi đăng.
 // - Chỉ trả lời bình luận gốc (không đối đáp trong chuỗi). Video đã được anh/chị trả lời tay dưới bình luận nào thì bot bỏ qua bình luận đó.
-// - Mặc định chỉ trả lời bình luận có SAU khi bật bot. Muốn trả lời bù bình luận cũ: TIKTOK_BU_NGAY=60.
+// - Mặc định chỉ trả lời bình luận có SAU khi bật bot. Muốn trả lời bù bình luận cũ: TIKTOK_BU_NGAY=60
+//   (mỗi lượt quét 1 câu, tối đa TIKTOK_BU_MOI_NGAY câu/ngày, chỉ 8h–21h; bình luận mới luôn được ưu tiên).
 // Cần: npm run tiktok-dang-nhap (một lần mỗi năm), rồi TIKTOK_TRA_LOI=1 trong .env.
 // Xem thử, không đăng gì: npm run tiktok-thu
 import fs from "node:fs";
@@ -16,6 +17,7 @@ const TOI_DA_NGAY = so("TIKTOK_TOI_DA_NGAY", 100);
 const TOI_DA_LUOT = 5;                            // mỗi lượt quét trả lời tối đa mấy câu, tránh đăng dồn dập
 const SO_NGAY_VIDEO = so("TIKTOK_SO_NGAY_VIDEO", 60);
 const BU_NGAY = so("TIKTOK_BU_NGAY", 0);
+const BU_MOI_NGAY = so("TIKTOK_BU_MOI_NGAY", 40);  // tối đa số câu trả lời bù mỗi ngày
 const DAI = so("TIKTOK_TOI_DA_KY_TU", 150);       // TikTok giới hạn độ dài bình luận
 const GIAN_CACH = so("TIKTOK_GIAN_CACH_MS", 20000); // nghỉ 20–60 giây sau mỗi câu
 const FILE = "data/tiktok-binh-luan.json";
@@ -114,12 +116,13 @@ async function xuLy(s, video, bl, baoZalo) {
   return tra;
 }
 
-const canTraLoi = (s, bl) => !s.daXem[bl.id] && !bl.chuKenh && bl.chu && bl.luc >= s.batDau - BU_NGAY * 86400000;
+const canTraLoi = (s, bl) => !s.daXem[bl.id] && !bl.chuKenh && !bl.daTra && bl.chu && bl.luc >= s.batDau - BU_NGAY * 86400000;
 
 export async function quet({ baoZalo = null } = {}) {
   const s = load();
   const homNay = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
-  if (s.ngay !== homNay) { s.ngay = homNay; s.dem = 0; }
+  if (s.ngay !== homNay) { s.ngay = homNay; s.dem = 0; s.demBu = 0; }
+  s.demBu ||= 0;
   if (!s.batDau) { s.batDau = Date.now(); log("TikTok: bắt đầu nhận bình luận", BU_NGAY ? `(cả ${BU_NGAY} ngày trước)` : "từ bây giờ"); }
   save(s);
   const viec = [];
@@ -129,12 +132,24 @@ export async function quet({ baoZalo = null } = {}) {
     catch (e) { if (e.loai === "dang_nhap") throw e; log("TikTok: không đọc được bình luận", v.item_id, e.message); }
   }
   viec.sort((a, b) => b[1].luc - a[1].luc); // mới nhất trước
+  const tra = async (v, bl) => {
+    try { return await xuLy(s, v, bl, baoZalo); }
+    catch (e) { if (e.loai === "dang_nhap") throw e; log("TikTok: lỗi một bình luận, để lượt sau:", e.message); return false; }
+  };
+
+  // 1) Bình luận mới: ưu tiên trước.
   let luot = 0;
-  for (const [v, bl] of viec) {
-    if (s.dem >= TOI_DA_NGAY) { log("TikTok: đủ giới hạn trả lời hôm nay"); break; }
-    if (luot >= TOI_DA_LUOT) break;
-    try { if (await xuLy(s, v, bl, baoZalo)) luot++; }
-    catch (e) { if (e.loai === "dang_nhap") throw e; log("TikTok: lỗi một bình luận, để lượt sau:", e.message); }
+  for (const [v, bl] of viec.filter(([, x]) => x.luc >= s.batDau)) {
+    if (s.dem >= TOI_DA_NGAY) { log("TikTok: đủ giới hạn trả lời hôm nay"); return; }
+    if (luot >= TOI_DA_LUOT) return;
+    if (await tra(v, bl)) luot++;
+  }
+
+  // 2) Trả lời bù: mỗi lượt 1 câu, ban ngày, có giới hạn riêng. Gặp câu không cần trả lời thì xem câu kế, tối đa 5 câu một lượt.
+  const gio = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", hour12: false }));
+  if (luot || gio < 8 || gio >= 21 || s.demBu >= BU_MOI_NGAY || s.dem >= TOI_DA_NGAY) return;
+  for (const [v, bl] of viec.filter(([, x]) => x.luc < s.batDau).slice(0, 5)) {
+    if (await tra(v, bl)) { s.demBu++; save(s); break; }
   }
 }
 
@@ -160,7 +175,7 @@ export function batDau(baoZalo) {
   chay(); setInterval(chay, PHUT * 60000);
 }
 
-export const trangThai = () => { const s = load(); return { bat: ttBat(), hom_nay: s.dem, da_xem: Object.keys(s.daXem).length }; };
+export const trangThai = () => { const s = load(); return { bat: ttBat(), hom_nay: s.dem, bu_hom_nay: s.demBu || 0, da_xem: Object.keys(s.daXem).length }; };
 
 if (process.argv[1]?.endsWith("tiktok-binh-luan.mjs")) {
   if (!process.argv.includes("--thu")) { console.log("Dùng: npm run tiktok-thu (chỉ xem thử, không đăng). Bot tự chạy phần này trong bot.mjs."); process.exit(1); }

@@ -30,7 +30,7 @@ Bot chạy bằng một tài khoản Zalo phụ (thư viện không chính thứ
 - Nối qua cổng chính thức **TikTok Social MCP Server** (`tiktok-api.mjs`), không cần xin duyệt ứng dụng, chỉ cần chủ kênh đăng nhập một lần mỗi năm. Tài liệu: https://business-api.tiktok.com/portal/docs/tiktok-social-mcp-server/v1.3
 - Chỉ trả lời bình luận gốc, mỗi bình luận 1 lần; bình luận chủ kênh đã trả lời tay thì bỏ qua. Tối đa 5 câu mỗi lượt, 100 câu/ngày.
 - Bật: `npm run tiktok-dang-nhap` → `npm run tiktok-thu` (xem thử, không đăng) → đặt `TIKTOK_TRA_LOI=1` trong `.env` → `systemctl restart zalo-bot`. Tắt: đặt `TIKTOK_TRA_LOI=0` rồi khởi động lại.
-- Trả lời bù bình luận cũ: đặt `TIKTOK_BU_NGAY=60`. Theo dõi: `journalctl -u zalo-bot -f | grep TikTok:`; `GET /suc-khoe` mục `tiktok_binh_luan`.
+- Trả lời bù bình luận cũ: đặt `TIKTOK_BU_NGAY=60` (mỗi 5 phút 1 câu, tối đa 40 câu/ngày `TIKTOK_BU_MOI_NGAY`, chỉ 8h–21h, bình luận mới được ưu tiên). Theo dõi: `journalctl -u zalo-bot -f | grep TikTok:`; `GET /suc-khoe` mục `tiktok_binh_luan`.
 
 ## Cài lên VPS (Ubuntu 22.04/24.04)
 1. Chép thư mục này lên VPS, ví dụ `/opt/zalo-bot`.
