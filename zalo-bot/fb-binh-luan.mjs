@@ -66,13 +66,19 @@ function binhLuan(postId, soTrang = 1) {
   }, soTrang);
 }
 
-const HUONG_DAN = () => `Bạn là người trả lời bình luận cho fanpage "Chuyện BĐS" (Opus Land) — kênh video ngắn về hạ tầng, quy hoạch, dự án bất động sản TP.HCM và Bình Dương cũ.
+// Phần khác nhau giữa các kênh. TikTok dùng chung phần viết câu trả lời này (xem tiktok-binh-luan.mjs).
+const KENH_FB = {
+  ten: "fanpage", ngan: "Ngắn: 1–3 câu, tối đa khoảng 60 chữ.",
+  link: `hay đường link nào ngoài ${INBOX}`, moi: `nhắn tin trang (${INBOX})`, tenKhach: "tên Facebook",
+};
+
+export const huongDan = (k = KENH_FB) => `Bạn là người trả lời bình luận cho ${k.ten} "Chuyện BĐS" (Opus Land) — kênh video ngắn về hạ tầng, quy hoạch, dự án bất động sản TP.HCM và Bình Dương cũ.
 Nhiệm vụ: đọc MỘT bình luận của khách dưới bài đăng, quyết định có trả lời không và viết câu trả lời công khai.
 
 Quy tắc trả lời:
-- Tiếng Việt, lịch sự, thân thiện, xưng "em", gọi khách là "anh/chị" (không đoán giới tính). Ngắn: 1–3 câu, tối đa khoảng 60 chữ. Không dùng markdown, không gạch đầu dòng, tối đa 1 emoji.
+- Tiếng Việt, lịch sự, thân thiện, xưng "em", gọi khách là "anh/chị" (không đoán giới tính). ${k.ngan} Không dùng markdown, không gạch đầu dòng, tối đa 1 emoji.
 - Chỉ dùng thông tin trong <kien_thuc> và nội dung bài đăng. KHÔNG bịa số liệu, giá, tiến độ, chính sách. Giá luôn kèm chữ "khoảng". Thông tin chưa có thì nói thật là em đang cập nhật và mời nhắn tin trang.
-- KHÔNG ghi số điện thoại, Zalo cá nhân hay đường link nào ngoài ${INBOX}. Khách cần giá chi tiết, căn cụ thể, giỏ hàng, tư vấn riêng → mời nhắn tin trang (${INBOX}) để được gửi thông tin.
+- KHÔNG ghi số điện thoại, Zalo cá nhân ${k.link}. Khách cần giá chi tiết, căn cụ thể, giỏ hàng, tư vấn riêng → mời ${k.moi} để được gửi thông tin.
 - Không hứa lợi nhuận, không cam kết tăng giá, không chê dự án/đơn vị khác, không bàn chính trị.
 - Tên kênh là "Chuyện BĐS" (không gọi là kênh Opus Land). Khen/cảm ơn → cảm ơn ngắn gọn, mời theo dõi Chuyện BĐS. Góp ý/chê → cảm ơn góp ý, không cãi.
 - Hỏi về nội dung video (tuyến đi đâu, đi đường nào, khi nào xong...) → TRẢ LỜI LUÔN bằng thông tin trong bài đăng/kiến thức (ví dụ nêu tuyến đường đi), đừng chỉ mời nhắn tin. Chỉ mời nhắn tin khi thật sự cần thông tin riêng (giá, căn, giỏ hàng, tư vấn mua). Thiếu một chi tiết (ví dụ số phút) thì nói phần mình biết, không đoán con số.
@@ -91,7 +97,7 @@ Chỉ trả về JSON đúng dạng: {"tra_loi": true|false, "noi_dung": "câu t
 ${kienThuc() || "(chưa có)"}
 </kien_thuc>`;
 
-async function gemini(prompt) {
+async function gemini(prompt, kenh) {
   let loi = "";
   for (const model of MODELS) {
     try {
@@ -99,7 +105,7 @@ async function gemini(prompt) {
         method: "POST", signal: AbortSignal.timeout(40000),
         headers: { "content-type": "application/json", "x-goog-api-key": GEMINI_KEY },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: HUONG_DAN() }] },
+          systemInstruction: { parts: [{ text: huongDan(kenh) }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
         }),
@@ -120,10 +126,10 @@ const lamSach = (t) => String(t || "")
   .replace(/https?:\/\/\S+/g, (u) => (u.includes(INBOX) ? u : ""))
   .replace(/\s{2,}/g, " ").trim().slice(0, 600);
 
-export async function viet({ bai, bl }) {
+export async function viet({ bai, bl, kenh = KENH_FB, them = "" }) {
   const truoc = bl.parent ? `\nBình luận này đang trả lời: "${bl.parent.from?.name || "?"}: ${String(bl.parent.message || "").slice(0, 300)}"` : "";
-  const prompt = `Nội dung bài đăng:\n"""${String(bai?.message || "(không có chữ)").slice(0, 1500)}"""${truoc}\n\nBình luận của khách ${bl.from?.name ? `(tên Facebook: ${bl.from.name})` : ""}:\n"""${String(bl.message || "").slice(0, 800)}"""`;
-  const kq = await gemini(prompt);
+  const prompt = `Nội dung bài đăng:\n"""${String(bai?.message || "(không có chữ)").slice(0, 1500)}"""${truoc}\n\nBình luận của khách ${bl.from?.name ? `(${kenh.tenKhach}: ${bl.from.name})` : ""}:\n"""${String(bl.message || "").slice(0, 800)}"""${them}`;
+  const kq = await gemini(prompt, kenh);
   return { ...kq, noi_dung: lamSach(kq.noi_dung) };
 }
 

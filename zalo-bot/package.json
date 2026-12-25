@@ -8,7 +8,9 @@
     "dang-nhap": "node --env-file-if-exists=.env dang-nhap.mjs",
     "start": "node --env-file-if-exists=.env bot.mjs",
     "fb-token": "node --env-file-if-exists=.env fb-token.mjs",
-    "fb-thu": "node --env-file-if-exists=.env fb-binh-luan.mjs --thu"
+    "fb-thu": "node --env-file-if-exists=.env fb-binh-luan.mjs --thu",
+    "tiktok-dang-nhap": "node --env-file-if-exists=.env tiktok-dang-nhap.mjs",
+    "tiktok-thu": "node --env-file-if-exists=.env tiktok-binh-luan.mjs --thu"
   },
   "engines": {
     "node": ">=20.12"
