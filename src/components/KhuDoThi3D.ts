@@ -82,34 +82,37 @@ class HauKy {
         vec2 g=mod(gl_FragCoord.xy,4.); float xo=(g.x*4.+g.y+.5)/16.*6.2832,occ=0.; 
         for(int i=0;i<18;i++){ float k=(float(i)+.5)/18.,an=float(i)*2.39996+xo,R=mix(3.,20.,mod(float(i),2.)); vec2 q=u+vec2(cos(an),sin(an))*sqrt(k)*R*vec2(pr[0][0],pr[1][1])*.5/z; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.) continue; vec3 v=P(q)-p; float l=length(v)+1e-3; occ+=max(0.,dot(v/l,n)-.12)*(1.-smoothstep(R*.8,R*1.8,l)); }
         float A=1.-occ/18.*2.1; gl_FragColor=vec4(vec3(mix(clamp(A,.0,1.),1.,smoothstep(2600.,5200.,z))),1.); }` });
-    this.mGhep = new THREE.ShaderMaterial({ ...o, uniforms: { ...U, tM: { value: this.mau }, tA: { value: this.ao.texture }, uToi: { value: 0 } }, vertexShader: vs, fragmentShader: chung + `
-      uniform sampler2D tM,tA; uniform float uToi;
+    this.mGhep = new THREE.ShaderMaterial({ ...o, uniforms: { ...U, tM: { value: this.mau }, tA: { value: this.ao.texture }, uToi: { value: 0 }, uT: { value: 0 }, vi: { value: new THREE.Matrix4() } }, vertexShader: vs, fragmentShader: chung + `
+      uniform sampler2D tM,tA; uniform float uToi,uT; uniform mat4 vi; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){ vec3 m=texture2D(tM,u).rgb; float z0=-P(u).z,s=0.,w=0.; for(int x=-2;x<2;x++) for(int y=-2;y<2;y++){ vec2 q=u+(vec2(x,y)+.5)*px; float k=exp(-abs(-P(q).z-z0)/(z0*.006+1.)); s+=texture2D(tA,q).r*k; w+=k; }
         float ao=w>0.?s/w:1.,l=dot(m,vec3(.3,.59,.11)); ao=mix(ao,1.,smoothstep(.72,1.,l)*mix(.35,.9,uToi)); m*=mix(vec3(.16,.18,.24),vec3(1.),pow(ao,1.25));
+        if(z0<26000.){ vec3 wp=(vi*vec4(P(u),1.)).xyz; vec2 q=wp.xz/1500.+vec2(uT*.035,uT*.012); float may=n(q)*.55+n(q*2.1+7.)*.28+n(q*4.3+3.)*.17; m*=mix(vec3(1.),vec3(.70,.75,.84),smoothstep(.52,.68,may)*(1.-uToi)*.85*(1.-smoothstep(6500.,11000.,z0))); }
         l=dot(m,vec3(.3,.59,.11)); m=mix(vec3(l),m,mix(.92,1.04,uToi)); m=mix(m,m*m*(3.-2.*m),.24); m*=mix(mix(vec3(.96,1.,1.05),vec3(1.03,1.,.955),smoothstep(.1,.75,l)),vec3(1.),uToi*.6);
         gl_FragColor=vec4(m,1.); }` });
     this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mAo); this.q.frustumCulled = false; this.s2.add(this.q);
   }
   /** `an`: vật không tính độ sâu (nước, kính, lá thưa) */
-  ve(s: THREE.Scene, cam: THREE.PerspectiveCamera, an: THREE.Object3D[], toi: number) {
+  ve(s: THREE.Scene, cam: THREE.PerspectiveCamera, an: THREE.Object3D[], toi: number, t: number) {
     const r = this.r, cu = an.map((o) => o.visible), bong = r.shadowMap.autoUpdate, tm = r.toneMapping; r.copyFramebufferToTexture(this.mau); an.forEach((o) => (o.visible = false)); r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping;
     s.overrideMaterial = this.mSau; r.setRenderTarget(this.sau); r.clear(); r.render(s, cam); s.overrideMaterial = null; an.forEach((o, i) => (o.visible = cu[i])); r.shadowMap.autoUpdate = bong;
-    const U = this.mAo.uniforms; U.pi_.value.copy(cam.projectionMatrixInverse); U.pr.value.copy(cam.projectionMatrix); this.mGhep.uniforms.uToi.value = toi;
+    const U = this.mAo.uniforms; U.pi_.value.copy(cam.projectionMatrixInverse); U.pr.value.copy(cam.projectionMatrix); this.mGhep.uniforms.uToi.value = toi; this.mGhep.uniforms.uT.value = t; this.mGhep.uniforms.vi.value.copy(cam.matrixWorld);
     this.q.material = this.mAo; r.setRenderTarget(this.ao); r.render(this.s2, this.c2); this.q.material = this.mGhep; r.setRenderTarget(null); r.render(this.s2, this.c2); r.toneMapping = tm;
   }
 }
 
+/** Tuyến đường, kênh, ranh xã theo OSM và nhà dân quanh dự án (dò trên ảnh vệ tinh) */
+export type ViTri = { vd3: number[][]; ql22: number[][]; kah: number[][]; xa: number[][]; ansuong: number[]; s15: number[]; nha: number[][] };
 export class KhuDoThi {
   r: THREE.WebGLRenderer; s = new THREE.Scene(); cam = new THREE.PerspectiveCamera(46, 9 / 16, 8, 60000);
   private nangLen: { m: THREE.Object3D; h: number; tre: number }[] = []; private mt: THREE.MeshStandardMaterial[]; private pho = matPho(); private datMt!: THREE.MeshStandardMaterial; private den: THREE.MeshStandardMaterial[] = [];
   private uLan = { value: 0 }; private uDem = { value: 0 }; private nuoc!: Water; private troi!: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>; private mtroi = new THREE.DirectionalLight(0xffffff, 3); private ban = new THREE.HemisphereLight(0xffffff, 0x556644, 0.5);
-  private vien!: THREE.Mesh; private cays: { o: THREE.InstancedMesh; mt: THREE.Matrix4[]; tre: number[] }[] = []; private cot: THREE.Object3D[] = []; private ngoai: THREE.Object3D[] = []; private hk!: HauKy; private an: THREE.Object3D[] = []; private lanCu = -1; private xe!: THREE.InstancedMesh; private denXe!: THREE.InstancedMesh; private pm: THREE.PMREMGenerator; private envToi = -1; private envRT?: THREE.WebGLRenderTarget; private sEnv = new THREE.Scene();
-  constructor(cv: HTMLCanvasElement, w: number, h: number, public d: DuLieu, tex: { dat: THREE.Texture; den: THREE.Texture; gan: THREE.Texture; sat: THREE.Texture; vua: THREE.Texture; rong: THREE.Texture }) {
+  private vien!: THREE.Mesh; private cays: { o: THREE.InstancedMesh; mt: THREE.Matrix4[]; tre: number[] }[] = []; private cot: THREE.Object3D[] = []; private ngoai: THREE.Object3D[] = []; private dan: THREE.Object3D[] = []; private hk!: HauKy; private an: THREE.Object3D[] = []; private lanCu = -1; private xe!: THREE.InstancedMesh; private denXe!: THREE.InstancedMesh; private pm: THREE.PMREMGenerator; private envToi = -1; private envRT?: THREE.WebGLRenderTarget; private sEnv = new THREE.Scene();
+  constructor(cv: HTMLCanvasElement, w: number, h: number, public d: DuLieu, private vt: ViTri, tex: { dat: THREE.Texture; den: THREE.Texture; gan: THREE.Texture; s15: THREE.Texture; sat: THREE.Texture; vua: THREE.Texture; rong: THREE.Texture }) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true })); r.setSize(w, h, false);
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; this.pm = new THREE.PMREMGenerator(r); this.hk = new HauKy(r, w, h); this.cam.aspect = w / h;
     Object.values(tex).forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; });
     this.mt = [matTien(0), matTien(1), matTien(2)]; this.s.fog = new THREE.Fog(0xffffff, 3000, 16000);
-    this.taoTroi(); this.taoDat(tex); this.taoNuoc(); this.taoNha(); this.taoCay(); this.taoCotDen(); this.taoXe(); this.taoVien();
+    this.taoTroi(); this.taoDat(tex); this.taoNuoc(); this.taoNha(); this.taoCay(); this.taoCotDen(); this.taoXe(); this.taoVien(); this.taoNhaDan();
     const m = this.mtroi; m.castShadow = true; m.shadow.mapSize.set(4096, 4096); m.shadow.bias = -0.0004; m.shadow.normalBias = 1.2; this.s.add(m, m.target, this.ban);
   }
   private lanVao(m: THREE.Material, vien = true) {
@@ -127,15 +130,15 @@ export class KhuDoThi {
         float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
         float fb(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+17.; a*=.5; } return s; }
         void main(){ vec3 d=normalize(v); float y=max(d.y,0.); vec3 sun=normalize(uSun); float c=max(dot(d,sun),0.);
-          vec3 ng=mix(vec3(.80,.86,.90),vec3(.13,.36,.74),smoothstep(-.06,.42,y)*1.0-.05); ng+=vec3(1.,.78,.5)*(.30*pow(c,6.)+.9*pow(c,90.));
+          vec3 ng=mix(vec3(.80,.86,.90),vec3(.13,.36,.74),smoothstep(-.06,.30,y)); ng+=vec3(1.,.78,.5)*(.30*pow(c,6.)+.9*pow(c,90.));
           vec3 th=mix(vec3(.70,.36,.20),vec3(.22,.24,.42),smoothstep(-.01,.12,y)); th=mix(th,vec3(.04,.10,.27),smoothstep(.08,.36,y)); th+=vec3(1.,.42,.12)*(.12*pow(c,5.)+.35*pow(c,60.));
           vec3 k=mix(ng,th,uToi); vec2 p=d.xz/(d.y+.09)*1.25+uT*.012; float m=smoothstep(.60,.86,fb(p*1.3)+.12*fb(p*4.))*smoothstep(.02,.16,d.y);
-          vec3 may=mix(vec3(1.0,.98,.95),mix(vec3(.60,.24,.20),vec3(.13,.10,.18),smoothstep(.05,.5,y)),uToi); k=mix(k,may,m*.78); gl_FragColor=vec4(k,1.); #include <tonemapping_fragment>\n#include <colorspace_fragment>\n gl_FragColor.rgb=mix(sRGBTransferOETF(vec4(uMu,1.)).rgb,gl_FragColor.rgb,smoothstep(0.,mix(.13,.075,uToi),d.y)); }`.replace("; #include", ";\n#include") });
+          vec3 may=mix(vec3(1.0,.98,.95),mix(vec3(.60,.24,.20),vec3(.13,.10,.18),smoothstep(.05,.5,y)),uToi); k=mix(k,may,m*.78); gl_FragColor=vec4(k,1.); #include <tonemapping_fragment>\n#include <colorspace_fragment>\n gl_FragColor.rgb=mix(sRGBTransferOETF(vec4(uMu,1.)).rgb,gl_FragColor.rgb,smoothstep(0.,mix(.095,.075,uToi),d.y)); }`.replace("; #include", ";\n#include") });
     this.troi = new THREE.Mesh(new THREE.SphereGeometry(40000, 48, 32), m); this.troi.frustumCulled = false; this.s.add(this.troi); this.sEnv.add(new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), m));
     const dat = new THREE.Mesh(new THREE.CircleGeometry(99, 40), new THREE.MeshBasicMaterial({ color: 0x3c4632 })); dat.rotation.x = -Math.PI / 2; dat.position.y = -3; this.sEnv.add(dat);
   }
   private tam(b: number[], y: number, m: THREE.Material, thu: number) { const g = new THREE.PlaneGeometry(b[2] - b[0], b[3] - b[1]); g.rotateX(-Math.PI / 2); const o = new THREE.Mesh(g, m); o.position.set((b[0] + b[2]) / 2, y, (b[1] + b[3]) / 2); o.receiveShadow = true; o.renderOrder = thu; this.s.add(o); return o; }
-  private taoDat(tex: { dat: THREE.Texture; den: THREE.Texture; gan: THREE.Texture; sat: THREE.Texture; vua: THREE.Texture; rong: THREE.Texture }) {
+  private taoDat(tex: { dat: THREE.Texture; den: THREE.Texture; gan: THREE.Texture; s15: THREE.Texture; sat: THREE.Texture; vua: THREE.Texture; rong: THREE.Texture }) {
     const d = this.d, ch = (map: THREE.Texture, o = {}) => new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0, envMapIntensity: 0.55, ...o }), ve = (m: THREE.MeshStandardMaterial) => { m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vXZ;").replace("#include <project_vertex>", "#include <project_vertex>\nvXZ=(modelMatrix*vec4(transformed,1.)).xz;");
       s.uniforms.uDem = this.uDem; s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=vec3(1.,.62,.3)*uDem*smoothstep(.3,.6,lm)*pow(nn(vXZ*.03),2.)*.9*smoothstep(-650.,-1000.,vXZ.y);").replace("#include <common>", "#include <common>\nvarying vec2 vXZ; uniform float uDem; float hh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }")
@@ -144,7 +147,7 @@ export class KhuDoThi {
     // ảnh nét hoà mép vào ảnh rộng
     const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!, im = x.createImageData(256, 256);
     for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const e = Math.min(i, j, 255 - i, 255 - j) / 40, v = 255 * Math.min(1, e) ** 1.3; im.data.set([v, v, v, 255], (j * 256 + i) * 4); }
-    x.putImageData(im, 0, 0); const mo = new THREE.CanvasTexture(c); this.tam(d.vua, -4, ve(ch(tex.vua, { alphaMap: mo, transparent: true })), 0.4); this.tam(d.sat, -2, ve(ch(tex.sat, { alphaMap: mo, transparent: true })), 0.7); this.tam(d.gan, 0, ve(ch(tex.gan, { alphaMap: mo, transparent: true })), 1);
+    x.putImageData(im, 0, 0); const mo = new THREE.CanvasTexture(c); this.tam(this.vt.s15, -5, ve(ch(tex.s15, { alphaMap: mo, transparent: true })), 0.2); this.tam(d.vua, -4, ve(ch(tex.vua, { alphaMap: mo, transparent: true })), 0.4); this.tam(d.sat, -2, ve(ch(tex.sat, { alphaMap: mo, transparent: true })), 0.7); this.tam(d.gan, 0, ve(ch(tex.gan, { alphaMap: mo, transparent: true })), 1);
     const g = new THREE.ShapeGeometry(new THREE.Shape(d.ranh.map(([a, b]) => new THREE.Vector2(a, -b)))); g.rotateX(-Math.PI / 2); const [x0, z0, x1, z1] = d.khung, p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - x0) / (x1 - x0), 1 - (p.getZ(i) - z0) / (z1 - z0));
     const m = (this.datMt = ch(tex.dat, { transparent: true, emissiveMap: tex.den, emissive: 0xffffff, emissiveIntensity: 0 })); this.lanVao(m); const o = new THREE.Mesh(g, m); o.position.y = 0.8; o.receiveShadow = true; o.renderOrder = 2; this.s.add(o);
@@ -234,6 +237,11 @@ export class KhuDoThi {
     // nhìn từ phía nam: xe đi lên bắc thấy đèn hậu đỏ, đi xuống nam thấy đèn pha trắng
     for (let i = 0; i < n; i++) this.denXe.setColorAt(i, c.set(i % 2 ? 0xff2a18 : 0xfff2d8)); this.s.add(this.denXe);
   }
+  /** nhà dân thấp tầng quanh dự án: tường sáng, mái lấy đúng màu trên ảnh vệ tinh */
+  private taoNhaDan() {
+    const D = this.vt.nha, tuong = new THREE.BoxGeometry(1, 1, 1); tuong.translate(0, 0.5, 0); const mai = new THREE.ConeGeometry(0.76, 0.24, 4, 1); mai.rotateY(Math.PI / 4); mai.translate(0, 1.12, 0); const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+    [tuong, mai].forEach((g, l) => { const o = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.9, envMapIntensity: 0.5, flatShading: true }), D.length); D.forEach(([x, z, w, d, go, h, m], i) => { M.compose(new THREE.Vector3(x, 0, z), q.setFromEuler(e.set(0, -go, 0)), new THREE.Vector3(w * (l ? 1.04 : 0.94), h, d * (l ? 1.04 : 0.94))); o.setMatrixAt(i, M); if (l) c.setHex(m, THREE.SRGBColorSpace).lerp(new THREE.Color(i % 5 === 0 ? 0x8a5a44 : 0xb9b4aa), 0.3); else c.setHSL(0.08 + 0.05 * ngau(i), 0.14, 0.62 + 0.2 * ngau(i + 3)); o.setColorAt(i, c); }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; this.s.add(o); this.dan.push(o); });
+  }
   private taoVien() {
     const p = [...this.d.ranh, this.d.ranh[0]], v: number[] = [], ix: number[] = [], w = 5; let k = 0;
     for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 10), nx = (-(bz - az) / L) * w, nz = ((bx - ax) / L) * w; for (let j = 0; j < n; j++) { const a = j / n, b = (j + 1.05) / n; for (const [s, q] of [[a, 1], [a, -1], [b, 1], [b, -1]]) v.push(ax + (bx - ax) * s + nx * q, 3, az + (bz - az) * s + nz * q); ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); k += 4; } }
@@ -244,8 +252,8 @@ export class KhuDoThi {
     const u = this.troi.material.uniforms; u.uToi.value = toi; u.uSun.value.copy(sun); u.uT.value = t;
     if (Math.abs(this.envToi - toi) > 0.02 || !this.envRT) { this.envRT?.dispose(); this.envRT = this.pm.fromScene(this.sEnv, 0, 0.1, 200); this.s.environment = this.envRT.texture; this.envToi = toi; }
     // three.js trộn sương SAU tone mapping nên màu sương là màu hiển thị; trời trộn cùng màu này ở chân trời
-    this.s.environmentIntensity = tr(0.55, 0.62, toi); const f = this.s.fog as THREE.Fog; f.color.setRGB(tr(0.85, 0.86, toi), tr(0.875, 0.64, toi), tr(0.90, 0.5, toi), THREE.SRGBColorSpace);
-    u.uMu.value.copy(f.color); this.cam.position.copy(k.mat); this.cam.fov = k.fov; this.cam.lookAt(k.nhin); this.cam.updateProjectionMatrix(); this.troi.position.copy(k.mat);
+    this.s.environmentIntensity = tr(0.55, 0.62, toi); const f = this.s.fog as THREE.Fog; f.color.setRGB(tr(0.83, 0.86, toi), tr(0.885, 0.64, toi), tr(0.93, 0.5, toi), THREE.SRGBColorSpace);
+    u.uMu.value.copy(f.color); this.cam.position.copy(k.mat); this.cam.fov = k.fov; this.cam.near = Math.max(8, k.mat.distanceTo(k.nhin) * 0.03); this.cam.lookAt(k.nhin); this.cam.updateProjectionMatrix(); this.troi.position.copy(k.mat);
     const xa = k.mat.distanceTo(k.nhin); f.near = xa * 1.1 + 600; f.far = xa * 1.6 + 11000;
     const m = this.mtroi; m.color.setRGB(1, tr(0.84, 0.52, toi), tr(0.62, 0.30, toi)); m.intensity = tr(5.0, 0.5, toi); const R = Math.min(1250, Math.max(620, xa * 0.62)), c = m.shadow.camera, tx = R / 2048; m.target.position.set(Math.round(k.nhin.x / tx) * tx, 0, Math.round((k.nhin.z - R * 0.12) / tx) * tx); m.position.copy(m.target.position).addScaledVector(new THREE.Vector3(sun.x, Math.max(sun.y, 0.28), sun.z).normalize(), 3000); c.left = c.bottom = -R; c.right = c.top = R; c.near = 500; c.far = 6000; c.updateProjectionMatrix();
     this.ban.intensity = tr(0.3, 0.62, toi); this.ban.color.setRGB(tr(0.85, 0.42, toi), tr(0.92, 0.5, toi), tr(1, 0.85, toi)); this.r.toneMappingExposure = tr(0.98, 1.25, toi);
@@ -254,11 +262,11 @@ export class KhuDoThi {
     for (const b of this.nangLen) { const q = Math.min(1, Math.max(0, (k.moc - b.tre) / 1.5)), e = 1 - (1 - q) ** 3.2; b.m.visible = q > 0; b.m.position.y = 0.8 - (1 - e) * b.h; }
     const M = new THREE.Matrix4(), S = new THREE.Matrix4();
     if (this.lanCu !== k.lan) for (const { o, mt, tre } of this.cays) { mt.forEach((a, i) => { const q = Math.min(1, Math.max(0, (k.lan - tre[i] - 60) / 260)), s = q <= 0 ? 0 : 1 + 1.9 * (q - 1) ** 3 + 0.9 * (q - 1) ** 2; o.setMatrixAt(i, M.copy(a).multiply(S.makeScale(s, s, s))); }); o.instanceMatrix.needsUpdate = true; } this.lanCu = k.lan;
-    this.ngoai.forEach((o) => { const v = THREE.MathUtils.smoothstep(-xa, -2600, -1900); o.visible = v > 0; o.scale.y = Math.max(0.01, v); }); this.cot.forEach((o) => (o.visible = k.lan > 1300)); this.uDem.value = den; this.datMt.emissiveIntensity = den * 1.15; this.pho.emissiveIntensity = den * 2.6;
+    this.dan.forEach((o) => { const v = THREE.MathUtils.smoothstep(-xa, -5600, -4000); o.visible = v > 0; o.scale.y = Math.max(0.01, v); }); this.ngoai.forEach((o) => { const v = THREE.MathUtils.smoothstep(-xa, -2600, -1900); o.visible = v > 0; o.scale.y = Math.max(0.01, v); }); this.cot.forEach((o) => (o.visible = k.lan > 1300)); this.uDem.value = den; this.datMt.emissiveIntensity = den * 1.15; this.pho.emissiveIntensity = den * 2.6;
     const [a0, a1, b1, b0] = this.d.vd3, lan = [[0.355, 0.3, 0.41, 0.145, 0.065], [0.64, 0.7, 0.58, 0.855, 0.935]], hien = k.lan > 1050 ? 1 : 0;
     for (let i = 0; i < this.xe.count; i++) { const len = i % 2, l = lan[len][Math.floor(ngau(i * 7.7) * 5)], v = (l > 0.2 && l < 0.8 ? 0.024 : 0.014) * (0.95 + 0.1 * ngau(Math.round(l * 1000))), s0 = (ngau(i * 1.9) + v * t) % 1, s = len ? 1 - s0 : s0, x = tr(tr(a0[0], a1[0], l), tr(b0[0], b1[0], l), s), z = tr(tr(a0[1], a1[1], l), tr(b0[1], b1[1], l), s), g = Math.atan2(b0[0] - a0[0], b0[1] - a0[1]); M.makeRotationY(g + (len ? Math.PI : 0)).scale(new THREE.Vector3(hien, hien, hien)).setPosition(x, 1, z); this.xe.setMatrixAt(i, M); const h = 2.8; M.setPosition(x + Math.sin(g) * h, 1.9, z + Math.cos(g) * h); this.denXe.setMatrixAt(i, M); }
     this.xe.instanceMatrix.needsUpdate = this.denXe.instanceMatrix.needsUpdate = true;
     this.vien.visible = k.ranh > 0 && k.ranhMo > 0; const n = this.vien.geometry.index!.count / 6; this.vien.geometry.setDrawRange(0, Math.floor(n * k.ranh) * 6); (this.vien.material as THREE.MeshBasicMaterial).opacity = k.ranhMo;
-    this.r.render(this.s, this.cam); this.hk.ve(this.s, this.cam, [this.nuoc, this.vien, this.troi, ...this.an], toi);
+    this.r.render(this.s, this.cam); this.hk.ve(this.s, this.cam, [this.nuoc, this.vien, this.troi, ...this.an], toi, t);
   }
 }

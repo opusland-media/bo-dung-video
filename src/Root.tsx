@@ -1,4 +1,6 @@
 import { CBDSBaDiemThu, BD_THU_GIAY } from "./compositions/CBDSBaDiemThu";
+import { CBDSThumbBaDiem } from "./compositions/CBDSThumbBaDiem";
+import { CBDSBaDiem, BD_GIAY } from "./compositions/CBDSBaDiem";
 import React from "react";
 import { Composition } from "remotion";
 import { ExampleVideo } from "./compositions/ExampleVideo";
@@ -98,6 +100,8 @@ export const Root: React.FC = () => {
        * Format: TikTok dọc 1080×1920
        */}
       <Composition id="CBDSBaDiemThu" component={CBDSBaDiemThu} durationInFrames={BD_THU_GIAY * 30} fps={30} width={1080} height={1920} defaultProps={{ chu: true }} />
+      <Composition id="CBDSThumbBaDiem" component={CBDSThumbBaDiem} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDSBaDiem" component={CBDSBaDiem} durationInFrames={Math.round(BD_GIAY * 30)} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition
         id="ThreeMistakes"
         component={ExampleVideo}

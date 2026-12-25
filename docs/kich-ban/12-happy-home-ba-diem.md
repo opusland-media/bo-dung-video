@@ -1,6 +1,6 @@
 # Kịch bản 12: Khu nhà ở xã hội Bà Điểm (Happy Home Bà Điểm)
 
-Trạng thái: soạn 24/12/2026, anh Hoàng đã chọn câu mở "Vợ chồng thu nhập 55 triệu", đang dựng thử cảnh 3D cho anh xem. Chưa tạo giọng.
+Trạng thái: anh Hoàng duyệt lời đọc và cảnh 3D ngày 25/12/2026, đã dựng `CBDSBaDiem`. Chờ duyệt video, chưa đăng.
 Ý tưởng của anh Hoàng: vệ tinh xác định vị trí → mô hình 3D dự án mọc lên → vào chi tiết dự án.
 Lời đọc: `12-happy-home-ba-diem.loi-doc.txt`.
 
