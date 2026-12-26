@@ -15,7 +15,7 @@ import O3D from "./CBDS3MetroO3D.json";
  */
 const { fontFamily: F } = loadFont("normal", { weights: ["500", "600", "700", "800"], subsets: ["vietnamese", "latin"] });
 const GOLD = "#F4C542", CYAN = "#5FE3FF", WHITE = "#fff", PINK = "#FF7AB8", GREEN = "#34E3A6";
-const FPS = 30, W = 1080, SAFE = { l: 108, r: 972 }, HET = 57.0;
+const FPS = 30, W = 1080, SAFE = { l: 108, r: 972 }, HET = 52.75;
 export const CBDS_3METRO_FRAMES = Math.round((HET + 1.3) * FPS);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.25, 0.7, 0.25, 1), inout = Easing.bezier(0.45, 0, 0.55, 1);
@@ -42,8 +42,8 @@ const KEYS = [
   k(18.6, 2268, 3330, 0.45, 5, 0), k(20.4, 1520, 3430, 1.35, 30, -4), k(22.2, 1570, 3400, 1.75, 45, -10), k(24.4, 1625, 3380, 1.7, 42, -2),
   k(25.9, 2150, 3240, 0.95, 38, 8), k(27.0, 2850, 3300, 0.78, 32, 8), k(28.6, 2268, 3330, 0.46, 4, 0), k(31.0, 2268, 3330, 0.47, 8, 0),
   k(33.0, 1600, 3390, 1.3, 14, 0), k(34.6, 1585, 3400, 1.65, 44, 10), k(36.6, 1560, 3400, 1.5, 44, 16),
-  k(38.6, 2300, 2400, 0.34, 4, 0), k(46.4, 2320, 2320, 0.335, 4, 0), k(48.4, 2320, 2420, 0.37, 24, 4), k(51.2, 2330, 2380, 0.35, 12, 0),
-  k(53.0, 2330, 2310, 0.33, 3, 0), k(HET + 1.3, 2330, 2360, 0.345, 18, 4),
+  k(38.6, 2300, 2400, 0.34, 4, 0), k(42.15, 2320, 2320, 0.335, 4, 0), k(44.15, 2320, 2420, 0.37, 24, 4), k(46.95, 2330, 2380, 0.35, 12, 0),
+  k(48.75, 2330, 2310, 0.33, 3, 0), k(HET + 1.3, 2330, 2360, 0.345, 18, 4),
 ];
 export const cam3Metro = (t: number): Cam3 => { const [cx, cy, ls, tilt, head] = herm(KEYS, t); return { cx, cy, s: Math.exp(ls), tilt: Math.max(1, Math.min(46, tilt)), head }; };
 
@@ -81,7 +81,7 @@ const ve = (t: number) => (b: But3D) => {
   NHA_GA.forEach(([, L, a]) => { const op = win(t, a - 0.1, 25.3, 0.3); if (op > 0) { b.vung(L, GOLD, 0.55 * op); b.dai([...L, L[0]], { px: 5, color: GOLD, op, z: 25 }); b.cot(tam(L), 0, 34 * op, 9, GOLD, 0.7 * op); } });
   const T = tong(t);
   TUYEN.forEach((q, i) => {
-    const dang = win(t, q.a, q.b, 0.4), nhan6 = win(t, 44.0, 46.6, 0.3), op = Math.max(dang, T * (nhan6 > 0 && i < 2 ? 1 - 0.6 * nhan6 : 1), t > q.a ? 0.35 * (1 - T) : 0), sang = Math.max(dang * 0.8, T * 0.4 * (0.6 + 0.4 * Math.sin(t * 5 - i * 2)));
+    const dang = win(t, q.a, q.b, 0.4), nhan6 = win(t, 40.0, 42.35, 0.3), op = Math.max(dang, T * (nhan6 > 0 && i < 2 ? 1 - 0.6 * nhan6 : 1), t > q.a ? 0.35 * (1 - T) : 0), sang = Math.max(dang * 0.8, T * 0.4 * (0.6 + 0.4 * Math.sin(t * 5 - i * 2)));
     const u = t < 8 ? mo(t, q.moc, q.moc + 1.1) * (1 - (i > 0 ? mo(t, 7.6, 8.3) : 0)) : i === 0 ? 1 : q.a < t ? 1 : 0; if (u <= 0.001) return;
     // tuyến 1 đã vẽ sẵn từ cảnh toàn, khi nói tới thì vẽ lại từ ga đầu
     const v = t > q.a && t < q.ve[1] + 0.1 ? (i === 2 ? interpolate(t, [19.7, 20.6, 21.0, 22.3, 24.0, 25.2, 27.4], [0, 0.03, 0.05, dT3 / M6.total, dSB / M6.total, 0.24, 1], clamp) : mo(t, q.ve[0], q.ve[1])) : u, den = q.r.total * v; if (den < 2) return;
@@ -129,12 +129,11 @@ const CUM: Cum[] = [
   { tren: [["Gần 23 km,", 27.84], ["mà hơn", 29.32]], khoi: "18 KM NGẦM", tk: 29.74, manh: "dưới", tm: 30.72, tay: "lòng đất", tt: 30.86 },
   { tren: [["Cái khó", 31.78], ["nằm ngay", 32.08]], khoi: "ĐOẠN SÂN BAY", tk: 32.48 },
   { tren: [["Tuyến đi ngầm", 33.64], ["qua đất quốc phòng", 34.06]], khoi: "CHƯA DUYỆT", tk: 36.02, manh: "phương án", tm: 36.4, tay: "tuyến", tt: 36.6 },
-  { tren: [["Và đây là chỗ", 37.26], ["hai báo viết", 38.18]], khoi: "KHÁC NHAU", tk: 38.74 },
-  { tren: [["Báo Thanh Niên:", 39.7], ["làm lễ", 40.6]], khoi: "4/1, CẢ 3 TUYẾN", tk: 40.98 },
-  { tren: [["Báo Dân trí:", 42.98], ["metro số 6 chậm nhất", 44.12]], khoi: "QUÝ 2/2027", tk: 45.72 },
-  { tren: [["Còn thi công", 46.72], ["cả 3 tuyến,", 47.22]], khoi: "QUÝ 3/2027", tk: 49.02, manh: "thành phố", tm: 49.3, tay: "phấn đấu", tt: 49.5 },
-  { tren: [["Nhà bạn", 51.52], ["gần", 51.84]], khoi: "TUYẾN NÀO?", tk: 51.98, manh: "bình luận", tm: 52.84, tay: "nhé", tt: 53.14 },
-  { tren: [["Theo dõi kênh", 53.86], ["có ngày là báo", 54.24]], khoi: "CHUYỆN BĐS", tk: 54.56 },
+  { tren: [["Lễ khởi công", 37.24], ["dự kiến", 37.78]], khoi: "4/1, CẢ 3 TUYẾN", tk: 38.2 },
+  { tren: [["Riêng metro số 6", 40.0], ["chậm nhất", 40.9]], khoi: "QUÝ 2/2027", tk: 41.5 },
+  { tren: [["Còn thi công", 42.47], ["cả 3 tuyến,", 42.97]], khoi: "QUÝ 3/2027", tk: 44.77, manh: "thành phố", tm: 45.05, tay: "phấn đấu", tt: 45.25 },
+  { tren: [["Nhà bạn", 47.27], ["gần", 47.59]], khoi: "TUYẾN NÀO?", tk: 47.73, manh: "bình luận", tm: 48.59, tay: "nhé", tt: 48.89 },
+  { tren: [["Theo dõi kênh", 49.61], ["có ngày là báo", 49.99]], khoi: "CHUYỆN BĐS", tk: 50.31 },
 ];
 type The = [string, string, number][];
 const THE: { ra: number; the: The }[] = [
@@ -145,8 +144,8 @@ const THE: { ra: number; the: The }[] = [
   { ra: 31.6, the: [["Chiều dài", "≈ 22,9 km", 28.34], ["Đi ngầm", "18,7 km", 29.74], ["Trên cao", "4,2 km", 30.3]] },
 ];
 const DOCS: Doc[] = [
-  { src: "cbds_3m/doc/tn.jpg", ar: 1580 / 1640, a: 39.55, b: 42.95, rot: -0.7, tag: "Báo Thanh Niên, 26/12/2026", cam: [[39.55, 0.54, 0.42, 0.92], [40.4, 0.54, 0.44, 0.9], [41.3, 0.55, 0.55, 0.88], [42.95, 0.55, 0.56, 0.87]], marks: [[0.145, 0.676, 0.912, 0.708, 41.2], [0.145, 0.711, 0.238, 0.743, 41.8]] },
-  { src: "cbds_3m/doc/dt.jpg", ar: 2900 / 1640, a: 42.95, b: 46.6, rot: 0.7, tag: "Báo Dân trí, 26/12/2026", cam: [[42.95, 0.54, 0.41, 0.92], [43.8, 0.54, 0.42, 0.9], [45.0, 0.55, 1.35, 0.88], [46.6, 0.55, 1.36, 0.86]], marks: [[0.37, 1.482, 0.752, 1.518, 45.3]] },
+  { src: "cbds_3m/doc/tn.jpg", ar: 1580 / 1640, a: 37.7, b: 39.9, rot: -0.7, tag: "Báo Thanh Niên, 26/12/2026", cam: [[37.7, 0.54, 0.42, 0.92], [38.1, 0.54, 0.44, 0.9], [38.7, 0.55, 0.55, 0.88], [39.9, 0.55, 0.56, 0.87]], marks: [[0.145, 0.676, 0.912, 0.708, 38.6], [0.145, 0.711, 0.238, 0.743, 39.0]] },
+  { src: "cbds_3m/doc/dt.jpg", ar: 2900 / 1640, a: 39.9, b: 42.35, rot: 0.7, tag: "Báo Dân trí, 26/12/2026", cam: [[39.9, 0.54, 0.41, 0.92], [40.4, 0.54, 0.42, 0.9], [41.15, 0.55, 1.35, 0.88], [42.35, 0.55, 1.36, 0.86]], marks: [[0.37, 1.482, 0.752, 1.518, 41.3]] },
 ];
 
 /** thẻ bài báo: như DocCard nhưng tô vàng bằng màu trong suốt, không dùng mixBlendMode (swangle vẽ lỗi, làm tối cả dải quanh thẻ) */
@@ -167,7 +166,7 @@ const KT = 500, KH = 830;
 type Khuon = { src: string; a: number; b: number; tag: string; tu: [number, number, number]; den: [number, number, number]; rong: number; cao: number; kh?: number };
 const KHUNG: Khuon[] = [
   { src: "sb", a: 32.75, b: 34.7, tag: "Phương án 1 là phương án đề xuất. Đồ họa: Ngọc Tân / Dân trí", tu: [0.42, 0.5, 1.0], den: [0.6, 0.5, 1.0], rong: 1020, cao: 561, kh: 640 },
-  { src: "tb", a: 49.55, b: 51.3, tag: "Bàn giao đất cho metro số 2, 21/12. Ảnh: Phường Tam Bình / Thanh Niên", tu: [0.45, 0.6, 1.0], den: [0.55, 0.55, 1.08], rong: 2048, cao: 1242 },
+  { src: "tb", a: 45.3, b: 47.05, tag: "Bàn giao đất cho metro số 2, 21/12. Ảnh: Phường Tam Bình / Thanh Niên", tu: [0.45, 0.6, 1.0], den: [0.55, 0.55, 1.08], rong: 2048, cao: 1242 },
 ];
 const KhungTram: React.FC<{ q: Khuon; t: number }> = ({ q, t }) => {
   if (t < q.a - 0.001 || t > q.b + 0.25) return null; const kh = q.kh ?? KH;
@@ -194,7 +193,7 @@ export const Ghim3: React.FC<{ t: number; cam: Cam3 }> = ({ t, cam }) => <>{TUYE
 /** trục năm 2027: lễ khởi công ở đầu năm, thi công tận quý 3; đoạn giữa là thời gian chờ */
 const TRUC: { a: number; b: number; le: number; cho: [number, number]; tc: number }[] = [
   { a: 2.6, b: 7.9, le: 2.8, cho: [5.0, 7.0], tc: 7.0 },
-  { a: 46.8, b: 53.7, le: 46.9, cho: [47.6, 49.0], tc: 49.02 },
+  { a: 42.55, b: 49.45, le: 42.65, cho: [43.35, 44.75], tc: 44.77 },
 ];
 const Truc2027: React.FC<{ t: number }> = ({ t }) => <>{TRUC.map((r) => {
   const op = win(t, r.a, r.b, 0.35); if (op <= 0) return null;
@@ -216,7 +215,7 @@ export const Tieng3Metro: React.FC<{ sfx?: boolean }> = ({ sfx = true }) => <>
     <Tieng q={0} f="cs_cut/hit" v={0.6} />
     {TUYEN.map((q) => <Tieng key={"p" + q.so} q={q.moc} f="cs_cut/tap" v={0.5} d={12} />)}
     {CUM.filter((c) => c.tk > 0).map((c) => <Tieng key={c.tk} q={c.tk} f="cs_cut/snap" v={0.5} d={20} />)}
-    {[7.9, 13.0, 17.3, 24.8, 31.7, 37.2, 46.6].map((q) => <Tieng key={"s" + q} q={q - 0.1} f="cs_cut/swoosh" v={0.6} />)}
+    {[7.9, 13.0, 17.3, 24.8, 31.7, 37.2, 42.35].map((q) => <Tieng key={"s" + q} q={q - 0.1} f="cs_cut/swoosh" v={0.6} />)}
     {KHUNG.map((d) => <Tieng key={"k" + d.a} q={d.a} f="cs_foley/shutter" v={0.5} d={20} />)}
     {DOCS.map((d) => <Tieng key={"d" + d.a} q={d.a} f="cs_foley/paper_slide" v={0.7} />)}
     {DOCS.flatMap((d) => d.marks).map((m) => <Tieng key={"m" + m[4]} q={m[4]} f="cs_foley/pencil" v={0.45} d={14} />)}
@@ -244,7 +243,7 @@ export const CBDS3Metro: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: b
       {chuSan && CUM.map((c, i) => t >= c.tren[0][1] && (i + 1 === CUM.length || t < CUM[i + 1].tren[0][1] + 0.1) ? <CumChu key={i} t={t} ra={i + 1 < CUM.length ? CUM[i + 1].tren[0][1] - 0.28 : undefined} tren={c.tren} khoi={c.khoi} tk={c.tk} co={c.gon ? 150 : 190} manh={c.manh} tm={c.tm} tay={c.tay} tt={c.tt} coTay={118} mau={MAU.bac} y={160} /> : null)}
       {THE.map((q) => <DayThe key={q.ra} t={t} ra={q.ra} mau={MAU.bac} y={1510} w={q.the.length === 3 ? 276 : q.ra === 37.2 ? 864 : 414} h={142} the={q.the} />)}
       <Truc2027 t={t} />
-      {t > 53.8 && <div style={{ position: "absolute", left: 108, top: 1590, width: 864, display: "flex", justifyContent: "center", opacity: prog(t * FPS, 54.2 * FPS, 10) }}><div style={{ fontFamily: F, fontWeight: 800, fontSize: 40, color: WHITE, ...GLASS, padding: "14px 36px" }}>Theo dõi @chuyen..bds</div></div>}
+      {t > 49.55 && <div style={{ position: "absolute", left: 108, top: 1590, width: 864, display: "flex", justifyContent: "center", opacity: prog(t * FPS, 49.95 * FPS, 10) }}><div style={{ fontFamily: F, fontWeight: 800, fontSize: 40, color: WHITE, ...GLASS, padding: "14px 36px" }}>Theo dõi @chuyen..bds</div></div>}
       <div style={{ position: "absolute", left: 108, top: 1716, width: 864, textAlign: "center", fontFamily: F, fontWeight: 600, fontSize: 22, color: "rgba(255,255,255,0.9)", textShadow: shadow }}>Hướng tuyến minh họa theo quy hoạch. Các mốc thời gian là dự kiến</div>
       <div data-nosafe style={{ position: "absolute", left: 0, top: 1884, width: W, textAlign: "center", fontFamily: F, fontWeight: 500, fontSize: 17, color: "rgba(255,255,255,0.8)", textShadow: shadow }}>Nguồn: Thanh Niên, Dân trí, VietNamNet</div>
       <Tieng3Metro sfx={sfx} />
