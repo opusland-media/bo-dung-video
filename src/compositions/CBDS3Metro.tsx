@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, us
 import { loadFont } from "@remotion/google-fonts/BeVietnamPro";
 import { CumChu, DayThe, MAU, useChuSan } from "../components/CumChu";
 import { BanDo3D, But3D, Cam3, ORieng, chieu, mayBay, toaTau } from "../components/BanDo3D";
-import { Callout, Cum, Doc, DocCard, GLASS, Pt, doan, herm, huong, inSafe, lblW, mkRoute, prog, shadow, useSafeCheck, win } from "./CBDSMetroTTLT";
+import { Callout, Cum, Doc, GLASS, Pt, doan, herm, huong, inSafe, lblW, mkRoute, prog, shadow, useSafeCheck, win } from "./CBDSMetroTTLT";
 import CU from "./CBDS7DuAnHinh.json";
 import HINH from "./CBDS3MetroHinh.json";
 import O3D from "./CBDS3MetroO3D.json";
@@ -149,6 +149,19 @@ const DOCS: Doc[] = [
   { src: "cbds_3m/doc/dt.jpg", ar: 2900 / 1640, a: 42.95, b: 46.6, rot: 0.7, tag: "Báo Dân trí, 26/12/2026", cam: [[42.95, 0.54, 0.41, 0.92], [43.8, 0.54, 0.42, 0.9], [45.0, 0.55, 1.35, 0.88], [46.6, 0.55, 1.36, 0.86]], marks: [[0.37, 1.482, 0.752, 1.518, 45.3]] },
 ];
 
+/** thẻ bài báo: như DocCard nhưng tô vàng bằng màu trong suốt, không dùng mixBlendMode (swangle vẽ lỗi, làm tối cả dải quanh thẻ) */
+const TheBao: React.FC<{ d: Doc; t: number }> = ({ d, t }) => {
+  const DW = 972, DH = 880, kk = interpolate(t, [d.a, d.a + 0.4], [0, 1], { ...clamp, easing: ease }), out = interpolate(t, [d.b - 0.35, d.b], [0, 1], { ...clamp, easing: inout });
+  const g = (j: 1 | 2 | 3) => interpolate(t, d.cam.map((c) => c[0]), d.cam.map((c) => c[j]), { ...clamp, easing: inout }), pw = DW / g(3);
+  return <div style={{ position: "absolute", left: (W - DW) / 2, top: 480, width: DW, height: DH, overflow: "hidden", background: "#fff", boxShadow: "0 18px 50px rgba(0,0,0,.6)", opacity: 1 - out, transform: `translateY(${(1 - kk) * 1300 - out * 160}px) rotate(${d.rot * (2 - kk)}deg)` }}>
+    <div style={{ position: "absolute", left: DW / 2 - g(1) * pw, top: DH / 2 - g(2) * pw, width: pw, height: pw * d.ar }}>
+      <Img src={staticFile(d.src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none" }} />
+      {d.marks.map((m, i) => { const mk = interpolate(t, [m[4], m[4] + 0.4], [0, 1], { ...clamp, easing: inout }); return mk <= 0 ? null : <div key={i} style={{ position: "absolute", left: m[0] * pw, top: m[1] * pw, width: (m[2] - m[0]) * pw * mk, height: (m[3] - m[1]) * pw, background: "rgba(255,214,20,.45)", borderRadius: 4 }} />; })}
+    </div>
+    <div data-nosafe style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "12px 64px 14px", background: "rgba(10,16,15,0.88)", fontFamily: F, fontWeight: 600, fontSize: 24, color: WHITE }}>Nguồn: {d.tag}</div>
+  </div>;
+};
+
 /* ---------- ảnh trám ---------- */
 const KT = 500, KH = 830;
 type Khuon = { src: string; a: number; b: number; tag: string; tu: [number, number, number]; den: [number, number, number]; rong: number; cao: number; kh?: number };
@@ -227,7 +240,7 @@ export const CBDS3Metro: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: b
       <Ghim3 t={t} cam={cam} />
       {docDim > 0 && <AbsoluteFill style={{ background: `rgba(5,8,10,${(0.4 * docDim).toFixed(3)})` }} />}
       {KHUNG.map((q) => <KhungTram key={q.a} q={q} t={t} />)}
-      {DOCS.filter((q) => t > q.a && t < q.b).map((q) => <AbsoluteFill key={q.a} style={{ isolation: "isolate" }}><DocCard d={q} t={t} last /></AbsoluteFill>)}
+      {DOCS.filter((q) => t > q.a && t < q.b).map((q) => <AbsoluteFill key={q.a} style={{ isolation: "isolate" }}><TheBao d={q} t={t} /></AbsoluteFill>)}
       {chuSan && CUM.map((c, i) => t >= c.tren[0][1] && (i + 1 === CUM.length || t < CUM[i + 1].tren[0][1] + 0.1) ? <CumChu key={i} t={t} ra={i + 1 < CUM.length ? CUM[i + 1].tren[0][1] - 0.28 : undefined} tren={c.tren} khoi={c.khoi} tk={c.tk} co={c.gon ? 150 : 190} manh={c.manh} tm={c.tm} tay={c.tay} tt={c.tt} coTay={118} mau={MAU.bac} y={160} /> : null)}
       {THE.map((q) => <DayThe key={q.ra} t={t} ra={q.ra} mau={MAU.bac} y={1510} w={q.the.length === 3 ? 276 : q.ra === 37.2 ? 864 : 414} h={142} the={q.the} />)}
       <Truc2027 t={t} />
