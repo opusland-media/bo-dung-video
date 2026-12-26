@@ -1,6 +1,6 @@
 # Kịch bản 18: Nhà bạn có dính metro Thủ Dầu Một không? (BẢN NHÁP 26/12/2026, chờ anh Hoàng duyệt)
 
-Lời đọc: `18-nha-ban-co-dinh-khong.loi-doc.txt` (khoảng 75 giây, giọng Orus). Không lộ mặt, không thu giọng anh Hoàng.
+Lời đọc: `18-nha-ban-co-dinh-khong.loi-doc.txt` (khoảng 66 giây, giọng Orus). Không lộ mặt, không thu giọng anh Hoàng.
 Khác các video trước: đề tài lấy từ bình luận dưới video bồi thường (75.037 lượt xem FB), trả lời từng đường, có việc cụ thể để người xem làm.
 
 | Nhịp | Hình |
