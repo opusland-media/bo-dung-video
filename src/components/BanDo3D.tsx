@@ -118,7 +118,7 @@ export class But3D {
       const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 8), im = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: new THREE.Color(0.8 * sang, 0.82 * sang, 0.82 * sang), transparent: o.op < 1, opacity: o.op }), tr.length * 2);
       const m = new THREE.Matrix4(), qn = new THREE.Quaternion();
       tr.forEach(([p, h, w, n], i) => {
-        m.compose(new THREE.Vector3(p[0], h / 2, p[1]), qn.identity(), new THREE.Vector3(w * 0.2, h, w * 0.2)); im.setMatrixAt(i * 2, m);
+        const ht = h - w * 0.3; /* trụ dừng dưới mặt cầu, không chọc lên thành đốm trắng */ m.compose(new THREE.Vector3(p[0], ht / 2, p[1]), qn.identity(), new THREE.Vector3(w * 0.2, ht, w * 0.2)); im.setMatrixAt(i * 2, m);
         qn.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(n[1], n[0])); m.compose(new THREE.Vector3(p[0], h - w * 0.32, p[1]), qn, new THREE.Vector3(w * 0.72, w * 0.16, w * 0.26)); im.setMatrixAt(i * 2 + 1, m);
       });
       im.frustumCulled = false; im.renderOrder = 31; this.nhom.add(im); this.rac.push(g, im.material as THREE.Material, im);

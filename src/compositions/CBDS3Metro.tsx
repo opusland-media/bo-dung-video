@@ -48,13 +48,13 @@ const KEYS = [
 export const cam3Metro = (t: number): Cam3 => { const [cx, cy, ls, tilt, head] = herm(KEYS, t); return { cx, cy, s: Math.exp(ls), tilt: Math.max(1, Math.min(46, tilt)), head }; };
 
 /* ---------- vẽ ---------- */
-const veTuyen = (b: But3D, L: Pt[], c: string, px: number, op: number, sang: number, ngam: boolean, t: number) => {
+export const veTuyen = (b: But3D, L: Pt[], c: string, px: number, op: number, sang: number, ngam: boolean, t: number) => {
   if (op <= 0 || L.length < 2) return; const s = b.cam.s;
   b.dai(L, { px: px * (4 + 2 * sang), color: c, op: (0.28 + 0.3 * sang) * op, cong: true, z: 20 }); b.dai(L, { px: px * 1.65, color: "#05090B", op: 0.6 * op, z: 21 });
   b.dai(L, { px, color: c, op: (ngam ? 0.6 : 1) * op, z: 22 });
   b.dai(L, { px: px * 0.28, color: "#fff", op: 0.9 * op, z: 23, ...(ngam ? { dash: [16 / s, 14 / s, (-t * 26) / s] as [number, number, number] } : {}) });
 };
-const chayTau = (b: But3D, r: Rt, d: number, ngam: boolean, co = 60) => {
+export const chayTau = (b: But3D, r: Rt, d: number, ngam: boolean, co = 60) => {
   const L = co * b.w(r.at(d)); b.quang(r.at(d - L * 1.4), L * 3, ngam ? CYAN : "#FFE7A0", 0.5, 0, false, 24);
   for (let i = 0; i < 3; i++) { const c = d - L * (i + 0.5) * 1.02; if (c > 0) b.dat(toaTau(i !== 1, ngam, 0, i === 2), r.at(c), 0.1 * L, huong(r, c, L * 0.4) + (i === 2 ? Math.PI : 0), L, 36); }
 };
