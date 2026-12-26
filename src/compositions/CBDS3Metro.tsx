@@ -89,6 +89,8 @@ const ve = (t: number) => (b: But3D) => {
     ([[0, Math.min(den, n0), false], [n0, Math.min(den, n1), true], [n1, den, false]] as [number, number, boolean][]).forEach(([x, y, ng]) => { if (y - x > 1) veTuyen(b, doan(q.r, x, y, buoc), q.c, px, op, sang, ng, t); });
     if (v < 1 && t > 8) { const p = q.r.at(den), w = b.w(p); b.quang(p, 54 * w, q.c, 0.9, 0.1, false, 41); b.quang(p, 14 * w, "#fff", 1, 0.1, false, 42); }
   });
+  // tuyến sắp nói tới hiện mờ sẵn để bản đồ không trống trong lúc chờ nét vẽ chạy
+  TUYEN.slice(0, 2).forEach((q, i) => { const n = win(t, q.a - 0.6, q.ve[1] + 0.3, 0.35); if (n <= 0) return; const L = doan(q.r, 0, q.r.total * (i === 0 ? 1 : mo(t, 12.7, 13.6)), Math.max(3, 5 / s)); if (L.length < 2) return; b.dai(L, { px: 16, color: "#05090B", op: 0.5 * n, z: 19 }); b.dai(L, { px: 8, color: q.c, op: 0.75 * n, z: 19 }); });
   const n6 = win(t, 17.7, 27.8, 0.3); if (n6 > 0) { const d = M6.total * mo(t, 17.9, 19.1), L = doan(M6, 0, d, Math.max(3, 5 / s)); b.dai(L, { px: 16, color: "#05090B", op: 0.5 * n6, z: 19 }); b.dai(L, { px: 8, color: PINK, op: 0.75 * n6, z: 19 }); if (t < 19.15) { const p = M6.at(d), w = b.w(p); b.quang(p, 54 * w, PINK, 0.9, 0.1, false, 41); } }
   const g6 = win(t, 20.0, 37.2, 0.4); if (g6 > 0) GA6.forEach((g, i) => { const u = (i < 3 ? mo(t, 20 + i * 1.2, 20.4 + i * 1.2) : mo(t, 25 + i * 0.13, 25.3 + i * 0.13)) * g6, p = M6.at(g.d), w = b.w(p); if (u > 0) { b.quang(p, 17 * w * u, PINK, 0.9 * u, 0.1, false, 30); b.quang(p, 8 * w * u, "#fff", u, 0.12, false, 31); } });
   if (t > 11.0 && t < 13) { chayTau(b, M1, interpolate(t, [11, 13], [1500, 2600], clamp), false); }
@@ -168,7 +170,7 @@ const KhungTram: React.FC<{ q: Khuon; t: number }> = ({ q, t }) => {
 
 /** số thứ tự tuyến ghim lúc nhìn toàn thành phố */
 export const Ghim3: React.FC<{ t: number; cam: Cam3 }> = ({ t, cam }) => <>{TUYEN.map((q) => {
-  const op = tong(t) * (t < 8.4 ? mo(t, q.moc, q.moc + 0.35) : 1) * (1 - Math.max(0, ...DOCS.map((d) => win(t, d.a, d.b, 0.3)), ...KHUNG.map((d) => win(t, d.a, d.b + 0.2, 0.3)))); if (op <= 0.01) return null;
+  const op = tong(t) * (t < 8.4 ? mo(t, q.moc, q.moc + 0.35) : 1) * (1 - Math.max(0, win(t, DOCS[0].a, DOCS[1].b, 0.3), ...KHUNG.map((d) => win(t, d.a, d.b + 0.2, 0.3)))); if (op <= 0.01) return null;
   const p = chieu(cam, q.r.at(q.r.total * q.ghim)), n = Math.max(...q.ten.map((x) => x.length)) * 18 + 44, x0 = q.phai ? p.x - 30 : p.x - n, x1 = q.phai ? p.x + n : p.x + 30, mep = Math.max(0, Math.min(1, (x0 - 108) / 10, (972 - x1) / 10, (p.y - 430) / 30)); if (mep <= 0.01) return null;
   return <div key={q.so} style={{ position: "absolute", left: p.x, top: p.y, opacity: op * mep }}>
     <div style={{ position: "absolute", left: -29, top: -29, width: 58, height: 58, background: q.c, border: "4px solid #fff", boxSizing: "border-box", boxShadow: "0 6px 20px rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: F, fontWeight: 800, fontSize: 36, color: "#0B1014" }}>{q.so}</div>
@@ -211,7 +213,7 @@ export const Tieng3Metro: React.FC<{ sfx?: boolean }> = ({ sfx = true }) => <>
 
 export const CBDS3Metro: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: boolean; at?: number; quay?: (c: Cam3) => Cam3; net?: number }> = ({ safeCheck = false, sfx = true, bare = false, at, quay, net }) => {
   const f0 = useCurrentFrame(), f = at ?? f0, t = f / FPS, chuSan = useChuSan(); useSafeCheck(safeCheck, f0);
-  const cam = quay ? quay(cam3Metro(t)) : cam3Metro(t), docDim = Math.max(0, ...DOCS.map((q) => win(t, q.a, q.b, 0.35)));
+  const cam = quay ? quay(cam3Metro(t)) : cam3Metro(t), docDim = win(t, DOCS[0].a, DOCS[1].b, 0.35);
   return <AbsoluteFill style={{ background: "#05080A", overflow: "hidden" }}>
     <BanDo3D cam={cam} khung={f0} muMo={[0.96, 3]} nen={[{ src: "cbds_7da/z12.jpg", rect: Z12, lop: 0 }, { src: "cbds_7da/z14.jpg", rect: [0, 0, 4427, 5931], lop: 1, mep: 260 }]} o={(cam.s > 0.6 ? O3D : []) as unknown as ORieng[]} thuMucO="cbds_3m/o3d" moO={moO} dem={0} ve={ve(t)} net={net} />
     {!bare && <>
@@ -223,9 +225,9 @@ export const CBDS3Metro: React.FC<{ safeCheck?: boolean; sfx?: boolean; bare?: b
         return fa <= 0.01 ? null : <Callout key={i} at={[q.x, q.y]} title={L.t} kicker={L.k} color={L.c} a={fa} k={kk} right={right} upward={up} pin={1} />;
       })}
       <Ghim3 t={t} cam={cam} />
-      <AbsoluteFill style={{ background: "#05080A", opacity: 0.4 * docDim }} />
+      {docDim > 0 && <AbsoluteFill style={{ background: `rgba(5,8,10,${(0.4 * docDim).toFixed(3)})` }} />}
       {KHUNG.map((q) => <KhungTram key={q.a} q={q} t={t} />)}
-      {DOCS.filter((q) => t > q.a && t < q.b).map((q) => <DocCard key={q.a} d={q} t={t} last />)}
+      {DOCS.filter((q) => t > q.a && t < q.b).map((q) => <AbsoluteFill key={q.a} style={{ isolation: "isolate" }}><DocCard d={q} t={t} last /></AbsoluteFill>)}
       {chuSan && CUM.map((c, i) => t >= c.tren[0][1] && (i + 1 === CUM.length || t < CUM[i + 1].tren[0][1] + 0.1) ? <CumChu key={i} t={t} ra={i + 1 < CUM.length ? CUM[i + 1].tren[0][1] - 0.28 : undefined} tren={c.tren} khoi={c.khoi} tk={c.tk} co={c.gon ? 150 : 190} manh={c.manh} tm={c.tm} tay={c.tay} tt={c.tt} coTay={118} mau={MAU.bac} y={160} /> : null)}
       {THE.map((q) => <DayThe key={q.ra} t={t} ra={q.ra} mau={MAU.bac} y={1510} w={q.the.length === 3 ? 276 : q.ra === 37.2 ? 864 : 414} h={142} the={q.the} />)}
       <Truc2027 t={t} />
