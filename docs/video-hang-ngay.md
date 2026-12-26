@@ -27,7 +27,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 14 | Vành đai 3: 17 km trên cao dự kiến thông xe 26/12 (kịch bản 11, Tuổi Trẻ và Kiến Thức 23/12/2026) | Lời đọc ĐÃ DUYỆT 24/12/2026, anh Hoàng DUYỆT VIDEO 24/12, đã công khai 6h sáng 25/12 (kiểm tra 25/12, đúng giờ): FB video 2218667825443232, YouTube youtube.com/shorts/T1N0SpmZFA8 |
 | 15 | Nhà ở xã hội Bà Điểm (Happy Home, Vingroup): vợ chồng thu nhập 55 triệu có thể mua (kịch bản 12, `CBDSBaDiem`) | anh Hoàng duyệt, ĐÃ ĐĂNG 25/12/2026: FB facebook.com/154488524414527/videos/1019545090778908, YouTube youtube.com/shorts/AJGZ2-Q1wnc |
 | 16 | Nút giao An Phú: N1.1 dự kiến kịp Tết (3/2/2027), N1.2 quý 2/2027 (kịch bản 15, `CBDSAnPhu`) | anh Hoàng duyệt, ĐÃ ĐĂNG 25/12/2026: FB facebook.com/154488524414527/videos/1989850278658768, YouTube youtube.com/shorts/areYpu47cAY |
-| 17 | 7 dự án hơn 246.000 tỷ dự kiến khởi công (kịch bản 16, `CBDS7DuAn`) | ĐÃ HẸN 6h 26/12/2026 (anh Hoàng giao 25/12): FB facebook.com/154488524414527/videos/2035016051184859, YouTube youtube.com/shorts/7s_sJBN1vvg |
+| 17 | 7 dự án hơn 246.000 tỷ dự kiến khởi công (kịch bản 16, `CBDS7DuAn`) | ĐÃ ĐĂNG 6h 26/12/2026 (anh Hoàng giao 25/12): FB facebook.com/154488524414527/videos/2035016051184859, YouTube youtube.com/shorts/7s_sJBN1vvg |
 
 Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự làm chủ đề chưa duyệt.
 
