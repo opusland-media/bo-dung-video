@@ -28,7 +28,7 @@ Người dùng: anh Hoàng (kênh @chuyen..bds, fanpage "Chuyện BĐS"). Quyế
 | 15 | Nhà ở xã hội Bà Điểm (Happy Home, Vingroup): vợ chồng thu nhập 55 triệu có thể mua (kịch bản 12, `CBDSBaDiem`) | anh Hoàng duyệt, ĐÃ ĐĂNG 25/12/2026: FB facebook.com/154488524414527/videos/1019545090778908, YouTube youtube.com/shorts/AJGZ2-Q1wnc |
 | 16 | Nút giao An Phú: N1.1 dự kiến kịp Tết (3/2/2027), N1.2 quý 2/2027 (kịch bản 15, `CBDSAnPhu`) | anh Hoàng duyệt, ĐÃ ĐĂNG 25/12/2026: FB facebook.com/154488524414527/videos/1989850278658768, YouTube youtube.com/shorts/areYpu47cAY |
 | 17 | 7 dự án hơn 246.000 tỷ dự kiến khởi công (kịch bản 16, `CBDS7DuAn`) | ĐÃ ĐĂNG 6h 26/12/2026 (anh Hoàng giao 25/12): FB facebook.com/154488524414527/videos/2035016051184859, YouTube youtube.com/shorts/7s_sJBN1vvg |
-| 18 | 3 tuyến metro: lễ khởi công 4/1/2027, quý 3 mới thi công (kịch bản 17, `CBDS3Metro`) | đã dựng 26/12/2026, CHỜ ANH HOÀNG DUYỆT, chưa đăng |
+| 18 | 3 tuyến metro: lễ khởi công 4/1/2027, quý 3 mới thi công (kịch bản 17, `CBDS3Metro`) | đã đăng 26/12/2026 (10h33): FB https://www.facebook.com/reel/1694574782345216/, YT https://youtube.com/shorts/UCmffok9sUE |
 
 Hết hàng thì đề xuất 10 chủ đề mới cho anh duyệt, không tự làm chủ đề chưa duyệt.
 
