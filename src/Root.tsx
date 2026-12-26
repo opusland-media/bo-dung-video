@@ -66,6 +66,8 @@ import { CBDSMetroTTLT, TiengTTLT, CBDS_TTLT_FRAMES } from "./compositions/CBDSM
 import { CBDSVd25, CBDS_VD25_FRAMES } from "./compositions/CBDSVd25";
 import { CBDSVd2, CBDS_VD2_FRAMES } from "./compositions/CBDSVd2";
 import { CBDSThumbMetroTTLT, CBDSThumbMetroTTLTBac } from "./compositions/CBDSThumbMetroTTLT";
+import { CBDSThumb3Metro } from "./compositions/CBDSThumb3Metro";
+import { CBDS3Metro, Tieng3Metro, CBDS_3METRO_FRAMES } from "./compositions/CBDS3Metro";
 import { CBDS7DuAn, Tieng7DuAn, CBDS_7DUAN_FRAMES } from "./compositions/CBDS7DuAn";
 import { CBDSAnPhu, TiengAnPhu, CBDS_ANPHU_FRAMES } from "./compositions/CBDSAnPhu";
 import { CBDSVd3b, TiengVd3b, CBDS_VD3B_FRAMES } from "./compositions/CBDSVd3b";
@@ -313,6 +315,9 @@ export const Root: React.FC = () => {
       <Composition id="PhongCachThu" component={PhongCachThu} durationInFrames={10} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd25" component={CBDSThumbVd25} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="CBDSThumbVd2" component={CBDSThumbVd2} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDS3Metro" component={CBDS3Metro} durationInFrames={CBDS_3METRO_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
+      <Composition id="CBDSThumb3Metro" component={CBDSThumb3Metro} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="CBDS3MetroTieng" component={Tieng3Metro} durationInFrames={CBDS_3METRO_FRAMES} fps={30} width={108} height={192} defaultProps={{ sfx: true }} />
       <Composition id="CBDS7DuAn" component={CBDS7DuAn} durationInFrames={CBDS_7DUAN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
       <Composition id="CBDS7DuAnTieng" component={Tieng7DuAn} durationInFrames={CBDS_7DUAN_FRAMES} fps={30} width={108} height={192} defaultProps={{ sfx: true }} />
       <Composition id="CBDSAnPhu" component={CBDSAnPhu} durationInFrames={CBDS_ANPHU_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ safeCheck: false, sfx: true }} />
